@@ -3,46 +3,29 @@
 {% block title %}Mục Bài Học • 7 Chủ Đề &amp; 31 Bài Học - Tin học 11 Ứng dụng{% endblock %}
 
 {% block content %}
-<!-- =========================================================================
-     1. PRO MAX EDITORIAL HERO BANNER + COMPACT SEARCH BAR
-     ========================================================================= -->
-<section class="pro-hero-banner p-6 sm:p-7" data-hero-stagger>
-  <div class="pro-mesh-orb w-64 h-64 bg-teal-300 -top-20 -right-12" data-parallax="-14" aria-hidden="true"></div>
-  <div class="pro-mesh-orb pro-mesh-orb-2 w-52 h-52 bg-blue-300 -bottom-24 left-1/3" data-parallax="10" aria-hidden="true"></div>
+<!-- 1. CLEAN STUDIO HEADER + COMPACT SEARCH BAR -->
+<header class="studio-page-header" data-hero-stagger>
+  <h1>Chương Trình &amp; <span class="text-gradient-brand">Chủ Đề Bài Học</span></h1>
 
-  <div class="relative z-10 flex flex-col lg:flex-row lg:items-end justify-between gap-5">
-    <div class="max-w-2xl">
-      <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-teal-50 border border-teal-200 text-[#0F766E] text-xs font-extrabold uppercase tracking-wider mb-2.5">
-        <span class="w-2 h-2 rounded-full bg-[#0D9488] animate-live-dot" aria-hidden="true"></span>
-        <span>SGK Kết Nối Tri Thức • Tin Học 11 Ứng Dụng</span>
+  <search class="w-full lg:w-auto">
+    <form method="GET" action="{{ url_for('main.lessons_list') }}" class="flex flex-wrap items-center gap-2">
+      {% if selected_course_id %}
+        <input type="hidden" name="course_id" value="{{ selected_course_id }}">
+      {% endif %}
+      <div class="w-full sm:w-60">
+        <label for="lesson-search-q" class="sr-only">Tìm kiếm bài học</label>
+        <input type="search"
+               id="lesson-search-q"
+               name="q"
+               value="{{ search_query or '' }}"
+               placeholder="Tìm bài học (SQL, GIMP, Bài 14...)"
+               class="clay-input min-h-[40px] py-2 text-sm bg-white">
       </div>
-      <h1 class="font-display text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
-        Chương Trình &amp; <span class="text-gradient-brand">Chủ Đề Bài Học</span>
-      </h1>
-      <p class="text-sm sm:text-base text-slate-600 mt-1.5 leading-relaxed">
-        Chọn một <strong>Chủ đề trọng tâm</strong> bên dưới để mở toàn bộ bài học có Poster minh họa, lý thuyết cô đọng và học liệu thực hành.
-      </p>
-    </div>
 
-    <search class="w-full lg:w-auto">
-      <form method="GET" action="{{ url_for('main.lessons_list') }}" class="flex flex-wrap items-center gap-2">
-        {% if selected_course_id %}
-          <input type="hidden" name="course_id" value="{{ selected_course_id }}">
-        {% endif %}
-        <div class="w-full sm:w-64">
-          <label for="lesson-search-q" class="sr-only">Tìm kiếm bài học</label>
-          <input type="search"
-                 id="lesson-search-q"
-                 name="q"
-                 value="{{ search_query or '' }}"
-                 placeholder="Tìm bài học (SQL, GIMP, Bài 14...)"
-                 class="clay-input min-h-[42px] py-2 text-sm bg-white/95">
-        </div>
-
-        <div class="w-full sm:w-48">
-          <label for="lesson-filter-class" class="sr-only">Lọc theo lớp học</label>
-          <select id="lesson-filter-class" name="class_id" class="clay-select min-h-[42px] py-2 text-sm bg-white/95" onchange="this.form.submit()">
-            <option value="">Tất cả lớp &amp; Kho chung</option>
+      <div class="w-full sm:w-48">
+        <label for="lesson-filter-class" class="sr-only">Lọc theo lớp học</label>
+        <select id="lesson-filter-class" name="class_id" class="clay-select min-h-[40px] py-2 text-sm bg-white" onchange="this.form.submit()">
+          <option value="">Tất cả lớp &amp; Kho chung</option>
             {% for cl in classrooms %}
               <option value="{{ cl.id }}" {% if selected_class_id == cl.id %}selected{% endif %}>{{ cl.name }}</option>
             {% endfor %}
@@ -60,8 +43,7 @@
         {% endif %}
       </form>
     </search>
-  </div>
-</section>
+</header>
 
 {% set grouped_courses = lessons|groupby('course_id')|list %}
 {% set is_search_or_filtered = (search_query or selected_course_id) %}

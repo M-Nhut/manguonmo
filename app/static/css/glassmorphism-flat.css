@@ -1772,15 +1772,61 @@ body {
   border-color: rgba(11, 79, 216, 0.55);
 }
 
-/* Editorial Hero Banner Upgrade */
+/* Editorial Hero Banner (Crisp White Studio Surface — No Pastel Blob Clutter) */
 .pro-hero-banner {
   position: relative;
   overflow: hidden;
-  border-radius: 24px;
-  background: linear-gradient(135deg, #FFFFFF 0%, #F0FDFA 55%, #EFF6FF 100%);
-  border: 1.5px solid rgba(13, 148, 136, 0.22);
-  box-shadow: 0 16px 38px -18px rgba(13, 148, 136, 0.22), inset 0 1px 0 #FFFFFF;
+  border-radius: 20px;
+  background: #FFFFFF;
+  border: 1px solid rgba(203, 213, 225, 0.85);
+  box-shadow: var(--shadow-card);
+  margin-bottom: 20px;
+}
+
+/* Zero-Fluff Swiss Studio Workspace Page Header */
+.studio-page-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px 20px;
+  padding-bottom: 16px;
   margin-bottom: 22px;
+  border-bottom: 1px solid rgba(203, 213, 225, 0.78);
+}
+.studio-page-header h1 {
+  font-family: var(--font-display);
+  font-size: clamp(1.45rem, 1.25rem + 0.75vw, 1.9rem);
+  font-weight: 800;
+  color: #0F172A;
+  letter-spacing: -0.025em;
+  line-height: 1.2;
+  margin: 0;
+}
+.studio-inline-form {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px;
+  border-radius: 14px;
+  background: #FFFFFF;
+  border: 1.5px solid #CBD5E1;
+  box-shadow: var(--shadow-xs);
+  transition: border-color 0.18s ease, box-shadow 0.18s ease;
+}
+.studio-inline-form:focus-within {
+  border-color: #0D9488;
+  box-shadow: 0 0 0 3px rgba(13, 148, 136, 0.14);
+}
+.studio-inline-form input {
+  border: none !important;
+  outline: none !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  padding: 7px 11px !important;
+  min-height: 36px !important;
+  font-size: 0.875rem;
+  color: #0F172A;
 }
 
 .pro-hero-banner-dark {
@@ -1821,4 +1867,164 @@ body {
   color: #FFFFFF;
   border-color: transparent;
   box-shadow: 0 6px 16px -4px rgba(13, 148, 136, 0.42);
+}
+
+/* ==========================================================================
+   v4.0 SPATIAL KINETIC STUDIO — ELEVATED SURFACES, GUEST FLOATING NAV & 3D UI
+   ========================================================================== */
+
+/* Floating Glass Guest Navbar */
+.guest-nav-shell {
+  position: sticky;
+  top: 0;
+  z-index: 55;
+  background: rgba(242, 248, 250, 0.72);
+  backdrop-filter: blur(18px) saturate(160%);
+  -webkit-backdrop-filter: blur(18px) saturate(160%);
+  border-bottom: 1px solid rgba(203, 213, 225, 0.55);
+  transition: background-color 0.28s ease, box-shadow 0.28s ease, border-color 0.28s ease;
+}
+.guest-nav-shell.is-scrolled {
+  background: rgba(255, 255, 255, 0.92);
+  border-bottom-color: rgba(13, 148, 136, 0.22);
+  box-shadow: 0 12px 32px -14px rgba(15, 23, 42, 0.14);
+}
+
+.guest-nav-link {
+  position: relative;
+  padding: 8px 14px;
+  border-radius: 12px;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: #334155;
+  transition: color 0.18s ease, background-color 0.18s ease;
+}
+.guest-nav-link::after {
+  content: "";
+  position: absolute;
+  left: 14px;
+  right: 14px;
+  bottom: 4px;
+  height: 2px;
+  border-radius: 999px;
+  background: var(--gradient-brand);
+  transform: scaleX(0);
+  transform-origin: center;
+  transition: transform 0.24s var(--ease-out-expo);
+}
+.guest-nav-link:hover {
+  color: #0B4FD8;
+  background: rgba(11, 79, 216, 0.06);
+}
+.guest-nav-link:hover::after {
+  transform: scaleX(1);
+}
+
+/* Elevated Specular App Shell Sidebar & Topbar */
+.clay-sidebar {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.96) 0%, rgba(240, 253, 250, 0.92) 100%);
+  border-right: 1px solid rgba(13, 148, 136, 0.16);
+}
+.sidebar-link.active::before,
+a.sidebar-link.active::before {
+  content: "";
+  position: absolute;
+  left: -8px;
+  top: 22%;
+  bottom: 22%;
+  width: 3.5px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #2DD4BF, #0B4FD8);
+}
+
+.app-topbar.is-scrolled {
+  background: rgba(255, 255, 255, 0.94);
+  box-shadow: 0 10px 28px -14px rgba(15, 23, 42, 0.12);
+  border-bottom-color: rgba(13, 148, 136, 0.18);
+}
+
+/* Tactile Sheen on Primary Buttons */
+.clay-btn-primary {
+  position: relative;
+  overflow: hidden;
+}
+.clay-btn-primary::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  width: 42%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.28), transparent);
+  transform: translateX(-160%) skewX(-20deg);
+  pointer-events: none;
+}
+.clay-btn-primary:hover::after {
+  animation: shimmer-sweep 0.78s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.clay-btn:active {
+  transform: scale(0.975);
+}
+
+/* 3D Stage Mode Switcher Pills */
+.stage-mode-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 12px;
+  border-radius: 9999px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: rgba(226, 232, 240, 0.88);
+  background: rgba(15, 23, 42, 0.58);
+  border: 1px solid rgba(148, 163, 184, 0.28);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  cursor: pointer;
+  transition: all 0.2s var(--ease-out-expo);
+}
+.stage-mode-pill:hover {
+  color: #FFFFFF;
+  border-color: rgba(94, 234, 212, 0.6);
+  background: rgba(13, 148, 136, 0.25);
+}
+.stage-mode-pill.is-active {
+  color: #061326;
+  background: linear-gradient(135deg, #5EEAD4 0%, #38BDF8 100%);
+  border-color: transparent;
+  box-shadow: 0 6px 20px -4px rgba(45, 212, 191, 0.55);
+}
+
+/* Marquee Tech Badge Pill */
+.marquee-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 16px;
+  border-radius: 9999px;
+  background: rgba(255, 255, 255, 0.92);
+  border: 1px solid rgba(203, 213, 225, 0.8);
+  box-shadow: var(--shadow-xs);
+  font-size: 0.8125rem;
+  font-weight: 700;
+  color: #1E293B;
+  white-space: nowrap;
+}
+
+/* Spatial Bento Capability Card */
+.spatial-bento-card {
+  position: relative;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.98) 0%, rgba(248, 252, 253, 0.95) 100%);
+  border: 1.5px solid rgba(203, 213, 225, 0.78);
+  border-radius: 22px;
+  box-shadow: var(--shadow-card);
+  transition: transform 0.28s var(--ease-out-expo), box-shadow 0.28s ease, border-color 0.22s ease;
+}
+.spatial-bento-card:hover {
+  border-color: rgba(13, 148, 136, 0.45);
+  box-shadow: var(--shadow-hover);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .clay-btn-primary:hover::after {
+    animation: none !important;
+  }
 }

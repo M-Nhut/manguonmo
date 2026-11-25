@@ -130,10 +130,10 @@
   }
   #arena-stage-root.is-in-match,
   #arena-stage-root.is-expanded {
-    background: #0B1120 !important;
-    border-color: #1E293B !important;
-    color: #F8FAFC !important;
-    box-shadow: 0 24px 54px -18px rgba(2, 6, 23, 0.55);
+    background: #F8FAFC !important;
+    border-color: rgba(13, 148, 136, 0.38) !important;
+    color: #0F172A !important;
+    box-shadow: 0 22px 48px -18px rgba(15, 23, 42, 0.16);
   }
   .esports-stage-card.is-expanded {
     position: fixed !important;
@@ -143,8 +143,8 @@
     height: calc(100dvh - 20px) !important;
     max-height: calc(100dvh - 20px) !important;
     margin: auto !important;
-    background: #070B14 !important;
-    border: 2px solid rgba(56, 189, 248, 0.55) !important;
+    background: #F8FAFC !important;
+    border: 2px solid rgba(13, 148, 136, 0.48) !important;
     display: flex !important;
     flex-direction: column !important;
     overflow-y: auto !important;
@@ -161,7 +161,7 @@
     display: none !important;
   }
 
-  /* Compact Fit-To-Screen HUD inside Active Match Stage */
+  /* Compact Fit-To-Screen Light Studio HUD inside Active Match Stage */
   #arena-hud-bar.arena-hud-bar:not(.hidden) {
     padding: 9px 14px !important;
     display: flex;
@@ -170,6 +170,8 @@
     justify-content: space-between;
     gap: 8px;
     flex-shrink: 0;
+    background: #FFFFFF !important;
+    border-bottom: 1.5px solid #E2E8F0 !important;
   }
 
   /* Post-Match Result Card keeps crisp Aero-Teal Studio contrast */
@@ -185,20 +187,22 @@
     padding: 10px 12px 12px;
     display: flex;
     flex-direction: column;
-    gap: 8px;
+    gap: 10px;
     flex: 1;
     min-height: 0;
+    background: #F8FAFC;
   }
   .arena-canvas-wrap {
     position: relative;
     width: 100%;
-    background: #060B16;
-    border: 2px solid #1E293B;
+    background: #E0F2FE;
+    border: 2px solid rgba(13, 148, 136, 0.32);
     border-radius: 16px;
     overflow: hidden;
     display: flex;
     align-items: center;
     justify-content: center;
+    box-shadow: 0 10px 26px -12px rgba(15, 23, 42, 0.16);
   }
   .arena-game-canvas {
     display: block;
@@ -207,7 +211,7 @@
     aspect-ratio: 960 / 400;
     max-height: clamp(185px, 34dvh, 305px);
     object-fit: contain;
-    background: #060B16;
+    background: #0F172A;
   }
   .esports-stage-card.is-expanded .arena-game-canvas {
     max-height: clamp(195px, 36dvh, 325px);
@@ -228,9 +232,9 @@
     width: 38px;
     height: 38px;
     border-radius: 10px;
-    background: rgba(15, 23, 42, 0.8);
-    border: 1.5px solid rgba(56, 189, 248, 0.55);
-    color: #F8FAFC;
+    background: rgba(255, 255, 255, 0.92);
+    border: 1.5px solid rgba(13, 148, 136, 0.55);
+    color: #0F172A;
     font-size: 14px;
     font-weight: 800;
     display: inline-flex;
@@ -241,22 +245,23 @@
     -webkit-user-select: none;
   }
   .arena-dpad-btn:active {
-    background: rgba(13, 148, 136, 0.88);
-    border-color: #2DD4BF;
+    background: #0D9488;
+    border-color: #0F766E;
+    color: #FFFFFF;
   }
   @media (min-width: 900px) {
     .arena-touch-dpad { display: none !important; }
   }
 
-  /* KNOWLEDGE-FIRST FULL-WIDTH CONSOLE: SLIM SKILL STRIP + LARGE QUESTION CARD */
+  /* BRIGHT STUDY-FIRST CONSOLE: SLIM SKILL STRIP + HIGH-CONTRAST WHITE QUESTION CARD */
   .game-bottom-console {
     display: flex;
     flex-direction: column;
-    gap: 8px;
-    background: #0B1222;
-    border: 1.5px solid #1E293B;
-    border-radius: 16px;
-    padding: 9px 12px 12px;
+    gap: 9px;
+    background: #F1F5F9;
+    border: 1.5px solid #CBD5E1;
+    border-radius: 18px;
+    padding: 10px 12px 12px;
     flex: 1;
     min-height: 0;
   }
@@ -267,10 +272,10 @@
     justify-content: space-between;
     gap: 8px;
     padding-bottom: 8px;
-    border-bottom: 1px solid rgba(51, 65, 85, 0.7);
+    border-bottom: 1px solid #CBD5E1;
   }
 
-  /* Compact Inline MOBA Skill Buttons with Live Cooldown Sweep */
+  /* Compact Inline Bright Skill Buttons with Live Cooldown Sweep */
   .moba-skill-bar {
     display: flex;
     flex-wrap: wrap;
@@ -280,8 +285,8 @@
   .moba-skill-slot {
     position: relative;
     border-radius: 11px;
-    background: linear-gradient(180deg, #1E293B 0%, #0F172A 100%);
-    border: 1.5px solid #334155;
+    background: #FFFFFF;
+    border: 1.5px solid #CBD5E1;
     padding: 5px 10px 5px 6px;
     display: inline-flex;
     align-items: center;
@@ -289,20 +294,22 @@
     cursor: pointer;
     overflow: hidden;
     transition: transform 0.12s ease, border-color 0.15s ease, box-shadow 0.15s ease;
-    color: #F8FAFC;
+    color: #0F172A;
     text-align: left;
+    box-shadow: 0 2px 6px rgba(15, 23, 42, 0.05);
   }
   .moba-skill-slot:hover:not(.on-cd) {
-    border-color: #38BDF8;
+    border-color: #0D9488;
+    background: #F0FDFA;
     transform: translateY(-1px);
   }
   .moba-skill-slot.ready-glow {
-    border-color: #FACC15;
-    box-shadow: 0 0 12px rgba(250, 204, 21, 0.38);
+    border-color: #D97706;
+    box-shadow: 0 0 12px rgba(217, 119, 6, 0.25);
   }
   .moba-skill-slot.on-cd {
-    opacity: 0.72;
-    border-color: #475569;
+    opacity: 0.68;
+    border-color: #CBD5E1;
   }
   .moba-skill-icon {
     width: 30px;
@@ -310,53 +317,55 @@
     object-fit: contain;
     border-radius: 7px;
     flex-shrink: 0;
+    background: #0F172A;
+    padding: 2px;
   }
   .moba-skill-cd-overlay {
     position: absolute;
     inset: 0;
-    background: rgba(2, 6, 23, 0.80);
+    background: rgba(15, 23, 42, 0.78);
     display: flex;
     align-items: center;
     justify-content: center;
     font-size: 13px;
     font-weight: 900;
-    color: #38BDF8;
+    color: #5EEAD4;
     pointer-events: none;
   }
   .moba-skill-cd-overlay.hidden { display: none !important; }
 
-  /* BIG, FULL-WIDTH, HIGH-CONTRAST KNOWLEDGE QUIZ PANEL (HERO OF THE SCREEN!) */
+  /* BIG, BRIGHT, FULL-WIDTH STUDY-FIRST KNOWLEDGE QUIZ CARD */
   .arena-compact-quiz-dock {
-    background: linear-gradient(160deg, #111D35 0%, #0C1528 100%);
-    border: 2px solid rgba(56, 189, 248, 0.65);
+    background: #FFFFFF;
+    border: 2px solid rgba(13, 148, 136, 0.45);
     border-radius: 16px;
-    padding: 13px 16px;
-    color: #F8FAFC;
+    padding: 14px 16px;
+    color: #0F172A;
     display: flex;
     flex-direction: column;
     justify-content: space-between;
     gap: 10px;
-    box-shadow: 0 10px 28px rgba(2, 6, 23, 0.45), inset 0 1px 0 rgba(125, 211, 252, 0.15);
+    box-shadow: 0 8px 24px -10px rgba(15, 23, 42, 0.1);
     flex: 1;
   }
   .arena-compact-quiz-dock.gate-alert,
   .arena-compact-quiz-dock.focus-reading {
-    border-color: #FACC15;
-    box-shadow: 0 0 28px rgba(250, 204, 21, 0.36);
+    border-color: #D97706;
+    box-shadow: 0 0 24px rgba(217, 119, 6, 0.24);
     animation: quizPulseAlert 1.5s ease-in-out infinite;
   }
   @keyframes quizPulseAlert {
-    0%, 100% { box-shadow: 0 0 16px rgba(250, 204, 21, 0.28); }
-    50% { box-shadow: 0 0 30px rgba(250, 204, 21, 0.58); }
+    0%, 100% { box-shadow: 0 0 14px rgba(217, 119, 6, 0.18); }
+    50% { box-shadow: 0 0 26px rgba(217, 119, 6, 0.38); }
   }
   .arena-quiz-question-text {
     font-size: clamp(1.06rem, 0.96rem + 0.45vw, 1.32rem);
-    font-weight: 900;
-    color: #FFFFFF;
-    line-height: 1.42;
+    font-weight: 800;
+    color: #0F172A;
+    line-height: 1.45;
     white-space: normal;
     padding-left: 12px;
-    border-left: 4px solid #38BDF8;
+    border-left: 4px solid #0D9488;
     letter-spacing: -0.01em;
   }
   .arena-compact-quiz-grid {
@@ -374,9 +383,9 @@
     min-height: 54px;
     padding: 11px 14px;
     border-radius: 13px;
-    background: #162238;
-    border: 1.5px solid #334155;
-    color: #F8FAFC;
+    background: #F8FAFC;
+    border: 1.5px solid #CBD5E1;
+    color: #0F172A;
     font-size: clamp(0.92rem, 0.86rem + 0.25vw, 1.04rem);
     font-weight: 700;
     text-align: left;
@@ -386,21 +395,21 @@
     white-space: normal;
   }
   .arena-compact-opt-btn:hover:not(:disabled) {
-    background: #1E3A8A;
-    border-color: #60A5FA;
-    box-shadow: 0 6px 18px rgba(37, 99, 235, 0.35);
+    background: #F0FDFA;
+    border-color: #0D9488;
+    box-shadow: 0 6px 16px -6px rgba(13, 148, 136, 0.26);
     transform: translateY(-1px);
   }
   .arena-compact-opt-btn:disabled { cursor: not-allowed; }
   .arena-compact-opt-btn.opt-correct {
-    background: rgba(16, 185, 129, 0.26) !important;
-    border-color: #34D399 !important;
-    color: #ECFDF5 !important;
+    background: #ECFDF5 !important;
+    border-color: #059669 !important;
+    color: #065F46 !important;
   }
   .arena-compact-opt-btn.opt-wrong {
-    background: rgba(244, 63, 94, 0.26) !important;
-    border-color: #FB7185 !important;
-    color: #FFE4E6 !important;
+    background: #FFF1F2 !important;
+    border-color: #E11D48 !important;
+    color: #9F1239 !important;
   }
   .arena-compact-opt-key {
     display: inline-flex;
@@ -409,73 +418,74 @@
     min-width: 32px;
     height: 32px;
     border-radius: 9px;
-    background: linear-gradient(135deg, #2563EB, #4F46E5);
+    background: linear-gradient(135deg, #0D9488, #0B4FD8);
     color: #FFFFFF;
     font-size: 14px;
     font-weight: 900;
     flex-shrink: 0;
   }
   .arena-explain-strip {
-    padding: 9px 13px;
-    border-radius: 11px;
+    padding: 10px 14px;
+    border-radius: 12px;
     font-size: 13.5px;
     font-weight: 700;
-    line-height: 1.45;
-    background: rgba(15, 23, 42, 0.94);
-    border: 1.5px solid rgba(56, 189, 248, 0.4);
-    color: #BAE6FD;
+    line-height: 1.48;
+    background: #F0F9FF;
+    border: 1.5px solid #BAE6FD;
+    color: #0369A1;
   }
   .arena-explain-strip.is-correct {
-    background: rgba(6, 78, 59, 0.45);
-    border-color: rgba(52, 211, 153, 0.55);
-    color: #A7F3D0;
+    background: #ECFDF5;
+    border-color: #A7F3D0;
+    color: #065F46;
   }
   .arena-explain-strip.is-wrong {
-    background: rgba(136, 19, 55, 0.45);
-    border-color: rgba(251, 113, 133, 0.55);
-    color: #FECDD3;
+    background: #FFF1F2;
+    border-color: #FECDD3;
+    color: #9F1239;
   }
 
-  /* Speed Blitz Fever Mode & Progress Dots */
+  /* Speed Blitz Fever Mode & Bright Progress Dots */
   .blitz-fever-frame {
-    border: 2px solid #F59E0B !important;
-    box-shadow: 0 0 26px rgba(245, 158, 11, 0.35);
+    border: 2px solid #D97706 !important;
+    box-shadow: 0 0 24px rgba(217, 119, 6, 0.22);
   }
   .blitz-dot {
-    height: 7px;
+    height: 8px;
     flex: 1;
     border-radius: 999px;
-    background: #1E293B;
+    background: #CBD5E1;
     transition: background-color 0.2s ease, transform 0.2s ease;
   }
-  .blitz-dot.is-current { background: #FACC15; transform: scaleY(1.3); }
-  .blitz-dot.is-hit { background: #10B981; }
-  .blitz-dot.is-miss { background: #F43F5E; }
+  .blitz-dot.is-current { background: #0D9488; transform: scaleY(1.3); }
+  .blitz-dot.is-hit { background: #059669; }
+  .blitz-dot.is-miss { background: #E11D48; }
 
-  /* SQL Schema Preview Table */
+  /* Bright SQL Schema Preview Table */
   .sql-schema-table {
     width: 100%;
     border-collapse: collapse;
     font-family: var(--font-mono);
-    font-size: 11px;
+    font-size: 11.5px;
   }
   .sql-schema-table th {
-    background: rgba(30, 41, 59, 0.95);
-    color: #7DD3FC;
-    padding: 5px 8px;
+    background: #F1F5F9;
+    color: #0F766E;
+    padding: 6px 8px;
     text-align: left;
-    border-bottom: 1px solid #334155;
+    border-bottom: 1.5px solid #CBD5E1;
     font-weight: 800;
   }
   .sql-schema-table td {
-    padding: 4px 8px;
-    color: #CBD5E1;
-    border-bottom: 1px solid rgba(51, 65, 85, 0.5);
+    padding: 5px 8px;
+    color: #334155;
+    border-bottom: 1px solid #E2E8F0;
   }
   .sql-chip-hint {
-    border-color: #FACC15 !important;
-    box-shadow: 0 0 14px rgba(250, 204, 21, 0.55) !important;
-    color: #FEF08A !important;
+    border-color: #D97706 !important;
+    background: #FFFBEB !important;
+    box-shadow: 0 0 14px rgba(217, 119, 6, 0.35) !important;
+    color: #92400E !important;
   }
 
   /* Aero-Teal Weekly Leaderboard Card & Top-3 Podium */
@@ -774,9 +784,8 @@
         <h1 id="arena-hero-title" class="font-display text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900">
           <span class="text-gradient-brand">Đấu Trường Tin Học 11</span>
         </h1>
-        <p class="text-slate-600 text-sm mt-1.5 leading-relaxed">
-          Chủ đề tuần này: <strong class="text-[#0F766E]">{{ weekly_campaign.title }}</strong>.
-          Đồ họa xương khớp <strong class="text-slate-900">60 FPS siêu mượt</strong>, kỹ năng có hồi chiêu cân bằng, kèm <strong class="text-slate-900">hệ thống giải thích kiến thức &amp; ôn tập câu sai</strong> ngay trong từng màn chơi!
+        <p class="text-[#0F766E] text-sm font-bold mt-1">
+          {{ weekly_campaign.title }}
         </p>
 
         <!-- WALLET & SHOP LAUNCH BAR -->
@@ -923,41 +932,44 @@
     <!-- LEFT COLUMN: HYBRID STAGE CARD (LIGHT PRE-MATCH LOBBY / DARK ACTIVE CONSOLE) -->
     <div class="arena-stage-card esports-stage-card" id="arena-stage-root">
 
-      <!-- TOP HUD BAR (Hidden before match start) -->
-      <div id="arena-hud-bar" class="arena-hud-bar hidden" style="background:#0F172A;border-bottom:1px solid #1E293B;">
+      <!-- TOP HUD BAR (Bright Study Studio Bar — Hidden before match start) -->
+      <div id="arena-hud-bar" class="arena-hud-bar hidden">
         <div class="flex items-center gap-2 flex-wrap">
-          <div class="px-2.5 py-1 rounded-xl bg-slate-900 border border-slate-700 text-xs font-black text-sky-300">
-            ĐIỂM: <span id="hud-score" class="text-white text-sm">0</span>
+          <div class="px-2.5 py-1 rounded-xl bg-blue-50 border border-blue-200 text-xs font-black text-[#0B4FD8]">
+            ĐIỂM: <span id="hud-score" class="text-slate-900 text-sm">0</span>
           </div>
-          <div class="px-2.5 py-1 rounded-xl bg-amber-500/15 border border-amber-400/35 text-xs font-black text-amber-300">
-            💰 VÀNG: <span id="hud-coins" class="text-white text-sm">240</span>
+          <div class="px-2.5 py-1 rounded-xl bg-amber-50 border border-amber-200 text-xs font-black text-[#B45309]">
+            💰 VÀNG: <span id="hud-coins" class="text-slate-900 text-sm">240</span>
           </div>
-          <div id="hud-combo-pill" class="px-2.5 py-1 rounded-xl bg-rose-500/15 border border-rose-400/35 text-xs font-black text-rose-300">
-            🔥 COMBO <span id="hud-combo" class="text-white">x1</span>
+          <div id="hud-combo-pill" class="px-2.5 py-1 rounded-xl bg-rose-50 border border-rose-200 text-xs font-black text-[#BE123C]">
+            🔥 COMBO <span id="hud-combo" class="text-slate-900">x1</span>
           </div>
-          <div class="px-2.5 py-1 rounded-xl bg-slate-900 border border-slate-700 text-xs font-extrabold text-emerald-300">
-            TIẾN ĐỘ: <span id="hud-progress" class="text-white">Ải 1 / 3</span>
+          <div class="px-2.5 py-1 rounded-xl bg-emerald-50 border border-emerald-200 text-xs font-extrabold text-[#047857]">
+            🎓 NẮM VỮNG: <span id="hud-mastery" class="text-slate-900 font-mono">0/0</span>
+          </div>
+          <div class="px-2.5 py-1 rounded-xl bg-slate-100 border border-slate-200 text-xs font-extrabold text-slate-700">
+            TIẾN ĐỘ: <span id="hud-progress" class="text-slate-900">Ải 1 / 3</span>
           </div>
         </div>
 
         <div class="flex items-center gap-1.5 flex-wrap">
-          <div class="px-2.5 py-1 rounded-xl bg-slate-900 border border-sky-500/40 text-xs font-black text-sky-200">
+          <div class="px-2.5 py-1 rounded-xl bg-teal-50 border border-teal-200 text-xs font-black text-[#0F766E]">
             ⏱ <span id="hud-timer">150s</span>
           </div>
           <button type="button" id="btn-sfx-toggle" onclick="toggleArenaSfx()"
-            class="px-2.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-xs font-extrabold text-emerald-300 cursor-pointer" title="Bật / Tắt âm thanh hiệu ứng">
+            class="px-2.5 py-1.5 rounded-xl bg-white hover:bg-slate-100 border border-slate-300 text-xs font-extrabold text-[#047857] cursor-pointer" title="Bật / Tắt âm thanh hiệu ứng">
             🔊 SFX
           </button>
           <button type="button" onclick="openArenaShopModal()"
-            class="px-2.5 py-1.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-black cursor-pointer">
+            class="px-2.5 py-1.5 rounded-xl bg-amber-100 hover:bg-amber-200 border border-amber-300 text-[#92400E] text-xs font-black cursor-pointer">
             🛒 Shop
           </button>
           <button type="button" id="btn-toggle-expand" onclick="toggleTheaterExpand()"
-            class="px-2.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-xs font-extrabold text-sky-300 cursor-pointer">
+            class="px-2.5 py-1.5 rounded-xl bg-white hover:bg-teal-50 border border-slate-300 text-xs font-extrabold text-[#0F766E] cursor-pointer">
             ⛶ Phóng to [F]
           </button>
           <button type="button" onclick="returnToLobby()"
-            class="px-2.5 py-1.5 rounded-xl bg-rose-500/20 hover:bg-rose-500/30 border border-rose-500/40 text-xs font-extrabold text-rose-300 cursor-pointer">
+            class="px-2.5 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 border border-rose-200 text-xs font-extrabold text-[#BE123C] cursor-pointer">
             ✕ Thoát
           </button>
         </div>
@@ -1029,18 +1041,16 @@
            ================================================================= -->
       <div id="stage-panel-boss_rpg" role="tabpanel" hidden>
         <div class="arena-stage-body">
-          <!-- Compact Control Hint Strip -->
-          <div class="flex flex-wrap items-center justify-between gap-2 text-[11px] font-bold text-slate-300">
+          <!-- Compact Control Hint Strip (Bright Academic) -->
+          <div class="flex flex-wrap items-center justify-between gap-2 text-[11px] font-bold text-slate-700">
             <div class="flex flex-wrap items-center gap-1.5">
-              <span class="px-1.5 py-0.5 rounded bg-slate-800 border border-slate-600 text-white font-black">A/D</span> Chạy
-              <span class="px-1.5 py-0.5 rounded bg-slate-800 border border-slate-600 text-white font-black">Ctrl+A/D</span> Đi bộ
-              <span class="px-1.5 py-0.5 rounded bg-blue-600 text-white font-black">W/Space</span> Nhảy Đôi
-              <span class="px-1.5 py-0.5 rounded bg-emerald-700 text-white font-black">S</span> Trượt/Đập Đất
-              <span class="px-1.5 py-0.5 rounded bg-indigo-600 text-white font-black">Shift</span> Né Hoàn Hảo
-              <span class="px-1.5 py-0.5 rounded bg-rose-600 text-white font-black">J/K/L</span> Combo &amp; Chiêu
+              <span class="px-1.5 py-0.5 rounded bg-white border border-slate-300 text-slate-900 font-black">A/D</span> Chạy
+              <span class="px-1.5 py-0.5 rounded bg-white border border-slate-300 text-slate-900 font-black">W/Space</span> Nhảy
+              <span class="px-1.5 py-0.5 rounded bg-teal-50 border border-teal-200 text-[#0F766E] font-black">Shift</span> Né
+              <span class="px-1.5 py-0.5 rounded bg-blue-50 border border-blue-200 text-[#0B4FD8] font-black">J/K/L</span> Chiêu
             </div>
-            <div class="text-amber-300 font-extrabold">
-              📘 Bấm <span class="px-1.5 py-0.5 rounded bg-amber-400/20 border border-amber-400/40">[1-4]</span> trả lời câu hỏi bên dưới để nạp ⚡, mở Cổng &amp; phá Khiên Boss!
+            <div class="text-[#0F766E] font-extrabold">
+              📘 Bấm <span class="px-1.5 py-0.5 rounded bg-teal-50 border border-teal-200">[1-4]</span> trả lời câu hỏi để nạp ⚡, mở Cổng &amp; phá Khiên Boss!
             </div>
           </div>
 
@@ -1057,67 +1067,71 @@
             </div>
           </div>
 
-          <!-- BOTTOM KNOWLEDGE-FIRST CONSOLE: SLIM SKILL BAR + FULL-WIDTH BIG QUESTION CARD -->
+          <!-- BOTTOM BRIGHT STUDY-FIRST CONSOLE: SLIM SKILL BAR + BIG WHITE QUESTION CARD -->
           <div class="game-bottom-console">
             <div class="arena-skill-strip">
-              <div class="flex items-center gap-3 text-xs font-black">
-                <span class="px-2.5 py-1 rounded-lg bg-sky-500/15 border border-sky-400/35 text-sky-300">⚡ Nội Năng: <span id="plat-mp-text" class="text-white">1 / 4</span></span>
-                <span class="px-2.5 py-1 rounded-lg bg-rose-500/15 border border-rose-400/35 text-rose-300">❤️ Máu: <span id="plat-hp-text" class="text-white">5 / 5</span></span>
-                <span id="plat-surge-pill" class="hidden px-2.5 py-1 rounded-lg bg-amber-400/20 border border-amber-400/50 text-amber-300 text-[11px]">🔥 BÙNG NỔ TRI THỨC</span>
+              <div class="flex items-center gap-2.5 text-xs font-black">
+                <span class="px-2.5 py-1 rounded-lg bg-teal-50 border border-teal-200 text-[#0F766E]">⚡ Nội Năng: <span id="plat-mp-text" class="text-slate-900">1 / 4</span></span>
+                <span class="px-2.5 py-1 rounded-lg bg-rose-50 border border-rose-200 text-[#BE123C]">❤️ Máu: <span id="plat-hp-text" class="text-slate-900">5 / 5</span></span>
+                <span id="plat-surge-pill" class="hidden px-2.5 py-1 rounded-lg bg-amber-50 border border-amber-300 text-[#B45309] text-[11px]">🔥 BÙNG NỔ TRI THỨC</span>
               </div>
 
               <div class="moba-skill-bar">
                 <button type="button" id="slot-plat-j" onclick="triggerPlatformerSkill(1)" class="moba-skill-slot">
                   <img src="{{ url_for('static', filename='img/arena/assets/icon_skill_slash.png') }}?v=9" alt="Đánh thường" class="moba-skill-icon" />
                   <div class="leading-tight">
-                    <div class="text-[11px] font-black text-white">[J] Combo</div>
-                    <div class="text-[9.5px] font-bold text-emerald-400">0⚡ • 0.35s</div>
+                    <div class="text-[11px] font-black text-slate-900">[J] Combo</div>
+                    <div class="text-[9.5px] font-bold text-[#047857]">0⚡ • 0.35s</div>
                   </div>
                   <div id="cd-plat-j" class="moba-skill-cd-overlay hidden">0.4</div>
                 </button>
                 <button type="button" id="slot-plat-dash" onclick="triggerPlatformerDash()" class="moba-skill-slot">
                   <img src="{{ url_for('static', filename='img/arena/assets/icon_mana_crystal.png') }}?v=9" alt="Lướt né" class="moba-skill-icon" />
                   <div class="leading-tight">
-                    <div class="text-[11px] font-black text-white">[Shift] Né</div>
-                    <div class="text-[9.5px] font-bold text-sky-400">0⚡ • 3.2s</div>
+                    <div class="text-[11px] font-black text-slate-900">[Shift] Né</div>
+                    <div class="text-[9.5px] font-bold text-[#0B4FD8]">0⚡ • 3.2s</div>
                   </div>
                   <div id="cd-plat-dash" class="moba-skill-cd-overlay hidden">3.2</div>
                 </button>
                 <button type="button" id="slot-plat-k" onclick="triggerPlatformerSkill(2)" class="moba-skill-slot">
                   <img id="icon-plat-k" src="{{ url_for('static', filename='img/arena/assets/icon_skill_k_yasuo.png') }}?v=9" alt="Kỹ năng K" class="moba-skill-icon" />
                   <div class="leading-tight">
-                    <div class="text-[11px] font-black text-white" id="plat-skill2-short">[K] Lốc Xoáy</div>
-                    <div class="text-[9.5px] font-bold text-amber-300">1⚡ • 7.5s</div>
+                    <div class="text-[11px] font-black text-slate-900" id="plat-skill2-short">[K] Lốc Xoáy</div>
+                    <div class="text-[9.5px] font-bold text-[#B45309]">1⚡ • 7.5s</div>
                   </div>
                   <div id="cd-plat-k" class="moba-skill-cd-overlay hidden">7.5</div>
                 </button>
                 <button type="button" id="slot-plat-l" onclick="triggerPlatformerSkill(3)" class="moba-skill-slot">
                   <img src="{{ url_for('static', filename='img/arena/assets/icon_skill_ult.png') }}?v=9" alt="Tuyệt kỹ L" class="moba-skill-icon" />
                   <div class="leading-tight">
-                    <div class="text-[11px] font-black text-white" id="plat-skill3-short">[L] Phong Thần</div>
-                    <div class="text-[9.5px] font-bold text-rose-300">2⚡ • 16s</div>
+                    <div class="text-[11px] font-black text-slate-900" id="plat-skill3-short">[L] Phong Thần</div>
+                    <div class="text-[9.5px] font-bold text-[#BE123C]">2⚡ • 16s</div>
                   </div>
                   <div id="cd-plat-l" class="moba-skill-cd-overlay hidden">16</div>
                 </button>
                 <button type="button" id="btn-plat-focus-read" onclick="toggleKnowledgeFocusPause()"
-                  class="px-3 py-2 rounded-xl bg-amber-400/20 hover:bg-amber-400/30 border border-amber-400/50 text-amber-200 text-[11px] font-black cursor-pointer">
+                  class="px-3 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-300 text-[#92400E] text-[11px] font-black cursor-pointer">
                   ⏸️ Đọc câu hỏi [Q]
                 </button>
               </div>
             </div>
 
-            <!-- FULL-WIDTH BIG KNOWLEDGE QUESTION PANEL -->
+            <!-- FULL-WIDTH BRIGHT KNOWLEDGE QUESTION PANEL -->
             <div id="boss-quiz-overlay" class="arena-compact-quiz-dock">
               <div class="flex flex-wrap items-center justify-between gap-2">
                 <div class="flex flex-wrap items-center gap-2">
-                  <span id="plat-quiz-status-badge" class="px-2.5 py-1 rounded-lg bg-sky-500 text-slate-950 text-[11px] font-black uppercase shrink-0">
+                  <span id="plat-quiz-status-badge" class="px-2.5 py-1 rounded-lg bg-[#0D9488] text-white text-[11px] font-black uppercase shrink-0">
                     📚 CÂU HỎI KIẾN THỨC TIN HỌC 11
                   </span>
-                  <span id="plat-quiz-topic-tag" class="px-2.5 py-1 rounded-lg bg-slate-800 border border-slate-700 text-sky-300 text-[11px] font-extrabold shrink-0">
+                  <span id="plat-quiz-topic-tag" class="px-2.5 py-1 rounded-lg bg-teal-50 border border-teal-200 text-[#0F766E] text-[11px] font-extrabold shrink-0">
                     Tin học 11
                   </span>
+                  <button type="button" onclick="useStudyHintForMode('plat')"
+                    class="px-2.5 py-1 rounded-lg bg-amber-50 hover:bg-amber-100 border border-amber-300 text-[#92400E] text-[11px] font-extrabold cursor-pointer">
+                    💡 Gợi ý SGK (50/50)
+                  </button>
                 </div>
-                <span id="plat-quiz-feedback" class="text-xs font-black text-amber-300 shrink-0 text-right">Bấm phím [1-4] hoặc chọn đáp án</span>
+                <span id="plat-quiz-feedback" class="text-xs font-black text-[#0F766E] shrink-0 text-right">Bấm phím [1-4] hoặc chọn đáp án</span>
               </div>
               <div id="boss-quiz-question" class="arena-quiz-question-text">
                 Đang tải câu hỏi kiến thức Tin học 11...
@@ -1134,13 +1148,13 @@
            ================================================================= -->
       <div id="stage-panel-space_shooter" role="tabpanel" hidden>
         <div class="arena-stage-body">
-          <div class="flex flex-wrap items-center justify-between gap-2 text-[11px] font-bold text-slate-300">
+          <div class="flex flex-wrap items-center justify-between gap-2 text-[11px] font-bold text-slate-700">
             <div class="flex flex-wrap items-center gap-1.5">
-              <span class="px-1.5 py-0.5 rounded bg-slate-800 border border-slate-600 text-white font-black">Chuột / WASD</span> Lái chiến cơ nghiêng cánh né đạn
-              <span class="px-1.5 py-0.5 rounded bg-rose-600 text-white font-black">Auto-Fire</span> Bắn hạ máy bay Đáp Án Đúng hoặc bấm [1-4]
+              <span class="px-1.5 py-0.5 rounded bg-white border border-slate-300 text-slate-900 font-black">Chuột / WASD</span> Lái chiến cơ né đạn
+              <span class="px-1.5 py-0.5 rounded bg-rose-50 border border-rose-200 text-[#BE123C] font-black">Auto-Fire</span> Bắn hạ máy bay Đáp Án Đúng hoặc bấm [1-4]
             </div>
-            <div class="text-amber-300 font-extrabold">
-              ⚡ Nhặt vật phẩm rơi (Overdrive / Sửa Giáp) &amp; phá Khiên Pháo Đài Bay Boss!
+            <div class="text-[#0F766E] font-extrabold">
+              ⚡ Trả lời đúng nạp Năng Lượng &amp; phá Khiên Pháo Đài Bay Boss!
             </div>
           </div>
 
@@ -1150,30 +1164,30 @@
 
           <div class="game-bottom-console">
             <div class="arena-skill-strip">
-              <div class="flex items-center gap-3 text-xs font-black">
-                <span class="px-2.5 py-1 rounded-lg bg-sky-500/15 border border-sky-400/35 text-sky-300">⚡ Năng Lượng: <span id="shooter-emp-charges" class="text-white">1 / 4</span></span>
-                <span class="px-2.5 py-1 rounded-lg bg-rose-500/15 border border-rose-400/35 text-rose-300">❤️ Giáp: <span id="shooter-hp-text" class="text-white">4 / 4</span></span>
-                <span id="shooter-overdrive-pill" class="hidden px-2.5 py-1 rounded-lg bg-orange-500/25 border border-orange-400/50 text-orange-300 text-[11px]">🔥 OVERDRIVE</span>
+              <div class="flex items-center gap-2.5 text-xs font-black">
+                <span class="px-2.5 py-1 rounded-lg bg-teal-50 border border-teal-200 text-[#0F766E]">⚡ Năng Lượng: <span id="shooter-emp-charges" class="text-slate-900">1 / 4</span></span>
+                <span class="px-2.5 py-1 rounded-lg bg-rose-50 border border-rose-200 text-[#BE123C]">❤️ Giáp: <span id="shooter-hp-text" class="text-slate-900">4 / 4</span></span>
+                <span id="shooter-overdrive-pill" class="hidden px-2.5 py-1 rounded-lg bg-amber-50 border border-amber-300 text-[#B45309] text-[11px]">🔥 OVERDRIVE</span>
               </div>
               <div class="moba-skill-bar">
                 <button type="button" id="slot-air-emp" onclick="triggerShooterUltimateEMP()" class="moba-skill-slot">
                   <img src="{{ url_for('static', filename='img/arena/assets/icon_skill_ult.png') }}?v=9" alt="Tên lửa" class="moba-skill-icon" />
                   <div class="leading-tight">
-                    <div class="text-[11px] font-black text-white">[E] Tên Lửa Tầm Nhiệt</div>
-                    <div class="text-[9.5px] font-bold text-amber-300">1⚡ • Hồi chiêu 11s</div>
+                    <div class="text-[11px] font-black text-slate-900">[E] Tên Lửa Tầm Nhiệt</div>
+                    <div class="text-[9.5px] font-bold text-[#B45309]">1⚡ • Hồi chiêu 11s</div>
                   </div>
                   <div id="cd-air-emp" class="moba-skill-cd-overlay hidden">11s</div>
                 </button>
                 <button type="button" id="slot-air-shield" onclick="triggerShooterShield()" class="moba-skill-slot">
                   <img src="{{ url_for('static', filename='img/arena/assets/prop_knowledge_gate.png') }}?v=9" alt="Khiên" class="moba-skill-icon" />
                   <div class="leading-tight">
-                    <div class="text-[11px] font-black text-white">[R] Khiên Năng Lượng</div>
-                    <div class="text-[9.5px] font-bold text-sky-300">1⚡ • Hồi chiêu 14s</div>
+                    <div class="text-[11px] font-black text-slate-900">[R] Khiên Năng Lượng</div>
+                    <div class="text-[9.5px] font-bold text-[#0B4FD8]">1⚡ • Hồi chiêu 14s</div>
                   </div>
                   <div id="cd-air-shield" class="moba-skill-cd-overlay hidden">14s</div>
                 </button>
                 <button type="button" id="btn-air-focus-read" onclick="toggleKnowledgeFocusPause()"
-                  class="px-3 py-2 rounded-xl bg-amber-400/20 hover:bg-amber-400/30 border border-amber-400/50 text-amber-200 text-[11px] font-black cursor-pointer">
+                  class="px-3 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-300 text-[#92400E] text-[11px] font-black cursor-pointer">
                   ⏸️ Đọc câu hỏi [Q]
                 </button>
               </div>
@@ -1181,10 +1195,16 @@
 
             <div id="shooter-quiz-dock" class="arena-compact-quiz-dock">
               <div class="flex flex-wrap items-center justify-between gap-2">
-                <span id="shooter-radar-badge" class="px-2.5 py-1 rounded-lg bg-rose-600 text-white text-[11px] font-black uppercase shrink-0">
-                  🎯 CÂU HỎI KIẾN THỨC • RADAR MỤC TIÊU
-                </span>
-                <span id="shooter-quiz-feedback" class="text-xs font-black text-amber-300 shrink-0 text-right">Bắn máy bay đúng hoặc bấm [1-4]</span>
+                <div class="flex flex-wrap items-center gap-2">
+                  <span id="shooter-radar-badge" class="px-2.5 py-1 rounded-lg bg-[#0B4FD8] text-white text-[11px] font-black uppercase shrink-0">
+                    🎯 CÂU HỎI KIẾN THỨC • RADAR MỤC TIÊU
+                  </span>
+                  <button type="button" onclick="useStudyHintForMode('air')"
+                    class="px-2.5 py-1 rounded-lg bg-amber-50 hover:bg-amber-100 border border-amber-300 text-[#92400E] text-[11px] font-extrabold cursor-pointer">
+                    💡 Gợi ý SGK (50/50)
+                  </button>
+                </div>
+                <span id="shooter-quiz-feedback" class="text-xs font-black text-[#0F766E] shrink-0 text-right">Bắn máy bay đúng hoặc bấm [1-4]</span>
               </div>
               <div id="shooter-question-banner" class="arena-quiz-question-text">
                 Đang tải câu hỏi...
@@ -1197,33 +1217,33 @@
       </div>
 
       <!-- =================================================================
-           GAME 3: ĐẤU TRƯỜNG TIA CHỚP 60S (FEVER + 3 LIFELINES + EXPLAIN)
+           GAME 3: ĐẤU TRƯỜNG TIA CHỚP 60S (BRIGHT STUDY EDITION)
            ================================================================= -->
       <div id="stage-panel-blitz" role="tabpanel" hidden>
-        <div class="p-4 sm:p-5">
+        <div class="p-4 sm:p-6 bg-[#F8FAFC]">
           <div class="flex flex-wrap items-center justify-between gap-2.5 mb-3">
             <div class="flex flex-wrap items-center gap-2">
-              <span id="blitz-q-topic" class="px-3 py-1 rounded-full text-xs font-black bg-sky-500/20 text-sky-300 border border-sky-400/40">
+              <span id="blitz-q-topic" class="px-3 py-1 rounded-full text-xs font-black bg-teal-50 text-[#0F766E] border border-teal-200">
                 Chủ đề Tin 11
               </span>
-              <span id="blitz-streak-badge" class="px-3 py-1 rounded-full text-xs font-black bg-amber-500/20 text-amber-300 border border-amber-400/40">
+              <span id="blitz-streak-badge" class="px-3 py-1 rounded-full text-xs font-black bg-amber-50 text-[#B45309] border border-amber-200">
                 ⚡ Chuỗi thắng: 0
               </span>
-              <span id="blitz-speed-badge" class="px-3 py-1 rounded-full text-xs font-black bg-emerald-500/20 text-emerald-300 border border-emerald-400/40">
+              <span id="blitz-speed-badge" class="px-3 py-1 rounded-full text-xs font-black bg-emerald-50 text-[#047857] border border-emerald-200">
                 🚀 Thưởng nhanh: +60đ
               </span>
             </div>
             <div class="flex flex-wrap items-center gap-1.5">
               <button type="button" id="btn-blitz-5050" onclick="useBlitzFiftyFifty()"
-                class="px-2.5 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-black transition cursor-pointer">
+                class="px-2.5 py-1.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 text-indigo-700 text-xs font-black transition cursor-pointer">
                 🎯 50/50 (<span id="blitz-5050-left">2</span>)
               </button>
               <button type="button" id="btn-blitz-freeze" onclick="useBlitzFreeze()"
-                class="px-2.5 py-1.5 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white text-xs font-black transition cursor-pointer">
+                class="px-2.5 py-1.5 rounded-xl bg-teal-50 hover:bg-teal-100 border border-teal-200 text-[#0F766E] text-xs font-black transition cursor-pointer">
                 ❄️ +8s (<span id="blitz-freeze-left">1</span>)
               </button>
               <button type="button" id="btn-blitz-shield" onclick="useBlitzStreakShield()"
-                class="px-2.5 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-black transition cursor-pointer">
+                class="px-2.5 py-1.5 rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-300 text-[#92400E] text-xs font-black transition cursor-pointer">
                 🛡️ Khiên Chuỗi (<span id="blitz-shield-left">1</span>)
               </button>
             </div>
@@ -1232,14 +1252,14 @@
           <!-- 10-Dot Live Progress Bar -->
           <div id="blitz-dots-row" class="flex items-center gap-1.5 mb-4"></div>
 
-          <div id="blitz-question-card" class="p-5 sm:p-6 rounded-2xl bg-slate-900 border-2 border-sky-500/45 mb-5 shadow-inner transition-all">
+          <div id="blitz-question-card" class="p-5 sm:p-6 rounded-2xl bg-white border-2 border-[#0D9488]/40 mb-5 shadow-sm transition-all">
             <div class="flex items-center justify-between gap-2 mb-2">
-              <span class="text-xs font-black uppercase tracking-wider text-sky-400">📚 Câu Hỏi Kiến Thức Tin Học 11 (Phím [1-4]):</span>
-              <span id="blitz-fever-badge" class="hidden px-2.5 py-0.5 rounded-full bg-gradient-to-r from-amber-400 to-rose-500 text-slate-950 text-[11px] font-black uppercase animate-pulse motion-reduce:animate-none">
+              <span class="text-xs font-black uppercase tracking-wider text-[#0F766E]">📚 Câu Hỏi Kiến Thức Tin Học 11 (Phím [1-4]):</span>
+              <span id="blitz-fever-badge" class="hidden px-2.5 py-0.5 rounded-full bg-gradient-to-r from-amber-500 to-rose-500 text-white text-[11px] font-black uppercase animate-pulse motion-reduce:animate-none">
                 🔥 FEVER MODE ACTIVE
               </span>
             </div>
-            <p class="text-xl sm:text-2xl font-black text-white leading-snug" id="blitz-q-text">Đang chuẩn bị câu hỏi...</p>
+            <p class="text-xl sm:text-2xl font-extrabold text-slate-900 leading-snug" id="blitz-q-text">Đang chuẩn bị câu hỏi...</p>
           </div>
 
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5" id="blitz-options-container"></div>
@@ -1248,7 +1268,7 @@
           <div id="blitz-explain-box" class="hidden mt-4 p-4 rounded-2xl border flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div class="text-sm sm:text-base font-bold leading-relaxed" id="blitz-explain-text"></div>
             <button type="button" onclick="advanceBlitzQuestionNow()"
-              class="px-5 py-2.5 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 text-sm font-black shrink-0 cursor-pointer">
+              class="px-5 py-2.5 rounded-xl bg-[#0D9488] hover:bg-[#0F766E] text-white text-sm font-black shrink-0 cursor-pointer">
               Câu tiếp [Space] →
             </button>
           </div>
@@ -1256,63 +1276,63 @@
       </div>
 
       <!-- =================================================================
-           GAME 4: THỢ SĂN LỆNH SQL (LIVE SCHEMA PREVIEW + STEP HINT)
+           GAME 4: PHÒNG LAB TRUY VẤN SQL (BRIGHT STUDY SQL LAB)
            ================================================================= -->
       <div id="stage-panel-sql_puzzle" role="tabpanel" hidden>
-        <div class="p-4 sm:p-5">
+        <div class="p-4 sm:p-6 bg-[#F8FAFC]">
           <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
             <div class="flex items-center gap-2">
-              <span class="px-3 py-1 rounded-full text-xs font-black bg-violet-500/20 text-violet-300 border border-violet-400/40">
-                💻 CYBER SQL LAB — CHỦ ĐỀ F
+              <span class="px-3 py-1 rounded-full text-xs font-black bg-indigo-50 text-indigo-700 border border-indigo-200">
+                💻 PHÒNG LAB SQL — CHỦ ĐỀ F
               </span>
-              <span id="sql-title-badge" class="text-xs font-extrabold text-white"></span>
+              <span id="sql-title-badge" class="text-xs font-extrabold text-slate-800"></span>
             </div>
-            <span id="sql-hint-badge" class="px-3 py-1 rounded-full text-xs font-bold bg-slate-800 text-amber-300 border border-slate-700 font-mono">
+            <span id="sql-hint-badge" class="px-3 py-1 rounded-full text-xs font-bold bg-amber-50 text-[#92400E] border border-amber-200 font-mono">
               Gợi ý: SELECT → FROM → WHERE
             </span>
           </div>
 
           <div class="grid grid-cols-1 lg:grid-cols-12 gap-3.5 mb-4 min-w-0">
-            <div class="lg:col-span-7 min-w-0 p-5 rounded-2xl bg-slate-900 border-2 border-violet-500/50">
-              <div class="text-xs font-black uppercase tracking-wider text-sky-400 mb-1.5">📚 Nhiệm Vụ Truy Vấn Cơ Sở Dữ Liệu:</div>
-              <p class="text-lg sm:text-xl font-black text-white leading-snug" id="sql-prompt-text">Đang tải thử thách SQL...</p>
+            <div class="lg:col-span-7 min-w-0 p-5 rounded-2xl bg-white border-2 border-indigo-200 shadow-xs">
+              <div class="text-xs font-black uppercase tracking-wider text-[#0F766E] mb-1.5">📚 Nhiệm Vụ Truy Vấn Cơ Sở Dữ Liệu:</div>
+              <p class="text-lg sm:text-xl font-extrabold text-slate-900 leading-snug" id="sql-prompt-text">Đang tải thử thách SQL...</p>
             </div>
             <!-- Live Simulated Database Table Preview -->
-            <div class="lg:col-span-5 min-w-0 max-w-full p-3.5 rounded-2xl bg-slate-950 border border-slate-700 overflow-x-auto">
-              <div class="text-xs font-black uppercase tracking-wider text-emerald-400 mb-2" id="sql-schema-table-title">
+            <div class="lg:col-span-5 min-w-0 max-w-full p-3.5 rounded-2xl bg-white border border-slate-200 shadow-xs overflow-x-auto">
+              <div class="text-xs font-black uppercase tracking-wider text-[#047857] mb-2" id="sql-schema-table-title">
                 📊 Cấu trúc bảng dữ liệu mẫu
               </div>
               <table class="sql-schema-table text-[12.5px]" id="sql-schema-preview-table"></table>
             </div>
           </div>
 
-          <div class="text-[11px] font-black uppercase tracking-wider text-slate-400 mb-1.5">
+          <div class="text-[11px] font-black uppercase tracking-wider text-slate-600 mb-1.5">
             &gt;_ Câu lệnh SQL đang lắp ghép (Bấm vào thẻ đã chọn để gỡ ra):
           </div>
           <div id="sql-placed-zone"
-            class="min-h-[64px] p-3 rounded-2xl bg-slate-950 border-2 border-dashed border-sky-500/45 flex flex-wrap gap-2 items-center mb-3.5"></div>
+            class="min-h-[64px] p-3 rounded-2xl bg-white border-2 border-dashed border-[#0D9488]/55 flex flex-wrap gap-2 items-center mb-3.5 shadow-xs"></div>
 
           <div class="flex items-center justify-between gap-2 mb-1.5">
-            <span class="text-[11px] font-black uppercase tracking-wider text-slate-400">
-              Kho Mệnh Đề SQL (Lưu ý: có mệnh đề gây nhiễu — chỉ chọn đúng thứ tự!):
+            <span class="text-[11px] font-black uppercase tracking-wider text-slate-600">
+              Kho Mệnh Đề SQL (chỉ chọn đúng thứ tự mệnh đề):
             </span>
             <button type="button" onclick="hintNextSqlToken()"
-              class="px-2.5 py-1 rounded-lg bg-amber-400/20 hover:bg-amber-400/30 border border-amber-400/40 text-amber-300 text-[11px] font-black cursor-pointer">
+              class="px-2.5 py-1 rounded-lg bg-amber-50 hover:bg-amber-100 border border-amber-300 text-[#92400E] text-[11px] font-black cursor-pointer">
               💡 Gợi ý thẻ tiếp theo
             </button>
           </div>
           <div id="sql-bank-zone"
-            class="min-h-[70px] p-3 rounded-2xl bg-slate-900/90 border border-slate-700 flex flex-wrap gap-2 items-center"></div>
+            class="min-h-[70px] p-3 rounded-2xl bg-slate-100 border border-slate-200 flex flex-wrap gap-2 items-center"></div>
 
           <div id="sql-feedback-line" class="mt-3 text-xs font-extrabold min-h-[22px]"></div>
 
           <div class="flex items-center justify-end gap-2.5 mt-3">
             <button type="button" onclick="resetCurrentSqlPuzzle()"
-              class="px-4 py-2.5 rounded-xl border border-slate-600 bg-slate-800 hover:bg-slate-700 text-xs font-extrabold text-slate-200 cursor-pointer">
+              class="px-4 py-2.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-100 text-xs font-extrabold text-slate-700 cursor-pointer">
               ↺ Xếp lại
             </button>
             <button type="button" onclick="checkSqlPuzzleAnswer()"
-              class="px-6 py-2.5 rounded-xl bg-gradient-to-r from-violet-600 to-blue-600 hover:brightness-110 text-white text-xs font-black shadow-lg cursor-pointer">
+              class="clay-btn clay-btn-primary clay-btn-sm px-6 py-2.5 text-xs font-black cursor-pointer">
               ▶ CHẠY TRUY VẤN SQL →
             </button>
           </div>
@@ -2606,7 +2626,28 @@
     document.getElementById('hud-coins').textContent = shopState.coins;
     const mult = Math.min(4, 1 + Math.floor(matchCombo / 2));
     document.getElementById('hud-combo').textContent = 'x' + mult;
+    const masteryEl = document.getElementById('hud-mastery');
+    if (masteryEl) masteryEl.textContent = `${matchCorrect}/${matchTotal}`;
     if (progressText) document.getElementById('hud-progress').textContent = progressText;
+  }
+
+  function useStudyHintForMode(modeKey) {
+    const isPlat = modeKey === 'plat';
+    const q = isPlat ? (platState && platState.currentQuestion) : (airState && airState.currentQuestion);
+    const optContainerId = isPlat ? 'boss-quiz-options' : 'shooter-options-bar';
+    const fbId = isPlat ? 'plat-quiz-feedback' : 'shooter-quiz-feedback';
+    if (!q) return;
+    const btns = Array.from(document.querySelectorAll(`#${optContainerId} button`));
+    if (btns.length < 4) return;
+    const wrongIdxs = [0, 1, 2, 3].filter(i => i !== q.correct && btns[i] && !btns[i].disabled);
+    if (wrongIdxs.length < 2) return;
+    shuffleArray(wrongIdxs).slice(0, 2).forEach(i => {
+      btns[i].disabled = true;
+      btns[i].style.opacity = '0.32';
+      btns[i].style.textDecoration = 'line-through';
+    });
+    const fb = document.getElementById(fbId);
+    if (fb) fb.textContent = `💡 Gợi ý SGK (${q.topic || 'Tin học 11'}): Đã loại 2 đáp án nhiễu!`;
   }
 
   function startCountdownTimer(seconds) {
@@ -4407,17 +4448,17 @@
     const container = document.getElementById('blitz-options-container');
     container.innerHTML = '';
     const letters = ['A', 'B', 'C', 'D'];
-    const colors = ['#2563EB', '#4F46E5', '#D97706', '#059669'];
+    const colors = ['#0D9488', '#0B4FD8', '#D97706', '#4F46E5'];
     q.options.forEach((optText, i) => {
       const btn = document.createElement('button');
       btn.type = 'button';
-      btn.className = 'p-4 sm:p-5 rounded-2xl bg-slate-900 hover:bg-blue-900/50 border-2 border-slate-700 hover:border-sky-400 text-left flex items-start gap-3.5 transition cursor-pointer';
+      btn.className = 'p-4 sm:p-5 rounded-2xl bg-white hover:bg-teal-50/70 border-2 border-slate-200 hover:border-[#0D9488] text-left flex items-start gap-3.5 transition cursor-pointer shadow-xs';
       const badgeSpan = document.createElement('span');
       badgeSpan.className = 'w-10 h-10 rounded-xl text-white font-black text-base flex items-center justify-center shrink-0';
       badgeSpan.style.background = colors[i];
       badgeSpan.textContent = letters[i];
       const textSpan = document.createElement('span');
-      textSpan.className = 'text-base sm:text-lg font-bold text-slate-100 leading-snug';
+      textSpan.className = 'text-base sm:text-lg font-bold text-slate-900 leading-snug';
       textSpan.textContent = optText;
       btn.appendChild(badgeSpan); btn.appendChild(textSpan);
       btn.onclick = () => handleBlitzAnswer(i, q.correct, btn);
@@ -4448,7 +4489,7 @@
 
     if (chosen === correct) {
       ArenaSFX.correct();
-      btnEl.style.borderColor = '#22C55E'; btnEl.style.background = 'rgba(22, 163, 74, 0.25)';
+      btnEl.style.borderColor = '#059669'; btnEl.style.background = '#ECFDF5';
       blitzResults[blitzIdx] = 'hit';
       matchCorrect++; matchCombo++; matchMaxCombo = Math.max(matchMaxCombo, matchCombo);
       const mult = Math.min(4, 1 + Math.floor(matchCombo / 2));
@@ -4456,13 +4497,13 @@
       matchScore += gain;
       matchCoinsEarned += 24; addArenaCoins(24);
       document.getElementById('blitz-speed-badge').textContent = speedBonus > 0 ? `🚀 Siêu nhanh +${speedBonus}đ!` : '✓ Chuẩn xác!';
-      expBox.className = 'mt-4 p-3.5 rounded-2xl border border-emerald-500/50 bg-emerald-950/40 text-emerald-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3';
+      expBox.className = 'mt-4 p-3.5 rounded-2xl border border-emerald-300 bg-emerald-50 text-[#065F46] flex flex-col sm:flex-row sm:items-center justify-between gap-3';
       expTxt.textContent = `✓ CHÍNH XÁC (+${gain}đ)! 💡 ${q.explanation}`;
       blitzAdvanceTimeout = setTimeout(() => { blitzIdx++; renderBlitzQuestion(); }, 1800);
     } else {
       ArenaSFX.wrong();
-      btnEl.style.borderColor = '#EF4444'; btnEl.style.background = 'rgba(220, 38, 38, 0.25)';
-      if (allBtns[correct]) { allBtns[correct].style.borderColor = '#22C55E'; allBtns[correct].style.background = 'rgba(22, 163, 74, 0.2)'; }
+      btnEl.style.borderColor = '#E11D48'; btnEl.style.background = '#FFF1F2';
+      if (allBtns[correct]) { allBtns[correct].style.borderColor = '#059669'; allBtns[correct].style.background = '#ECFDF5'; }
       blitzResults[blitzIdx] = 'miss';
       recordMatchMistake(q.question, `${letters[chosen]}. ${q.options[chosen]}`, `${letters[correct]}. ${q.options[correct]}`, q.explanation);
       if (blitzShieldActive) {
@@ -4472,7 +4513,7 @@
         matchCombo = 0;
         document.getElementById('blitz-speed-badge').textContent = `✗ Đáp án đúng: ${letters[correct]}`;
       }
-      expBox.className = 'mt-4 p-3.5 rounded-2xl border border-rose-500/50 bg-rose-950/40 text-rose-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3';
+      expBox.className = 'mt-4 p-3.5 rounded-2xl border border-rose-300 bg-rose-50 text-[#9F1239] flex flex-col sm:flex-row sm:items-center justify-between gap-3';
       expTxt.textContent = `📘 Đáp án đúng là ${letters[correct]}. ${q.options[correct]} — ${q.explanation}`;
       blitzAdvanceTimeout = setTimeout(() => { blitzIdx++; renderBlitzQuestion(); }, 3200);
     }
@@ -4572,7 +4613,7 @@
       sqlHintTokenText = ch.tokens[nextIdx];
       ArenaSFX.coin();
       fb.textContent = `💡 Thẻ tiếp theo cần chọn (#${nextIdx + 1}) đang phát sáng màu vàng bên dưới!`;
-      fb.className = 'mt-3 text-xs font-black text-amber-300 min-h-[22px]';
+      fb.className = 'mt-3 text-xs font-black text-[#B45309] min-h-[22px]';
       renderSqlTokens();
     }
   }
@@ -4585,8 +4626,8 @@
     placedTokens.forEach((item, idx) => {
       const chip = document.createElement('button');
       chip.type = 'button';
-      chip.className = 'px-4 py-2.5 rounded-xl font-mono text-sm sm:text-[15px] font-black cursor-pointer transition hover:brightness-110 ' +
-        (isSqlKeyword(item.text) ? 'bg-blue-600 text-white' : 'bg-amber-400 text-slate-950');
+      chip.className = 'px-4 py-2.5 rounded-xl font-mono text-sm sm:text-[15px] font-black cursor-pointer transition hover:brightness-105 shadow-xs ' +
+        (isSqlKeyword(item.text) ? 'bg-[#0B4FD8] text-white' : 'bg-amber-100 border border-amber-300 text-[#92400E]');
       chip.textContent = item.text;
       chip.onclick = () => { placedTokens.splice(idx, 1); bankTokens.push(item); renderSqlTokens(); };
       pZone.appendChild(chip);
@@ -4596,7 +4637,7 @@
       const chip = document.createElement('button');
       chip.type = 'button';
       const isHinted = sqlHintTokenText && item.text === sqlHintTokenText;
-      chip.className = 'px-4 py-2.5 rounded-xl font-mono text-sm sm:text-[15px] font-extrabold border-2 border-slate-600 bg-slate-800 hover:border-sky-400 text-slate-100 cursor-pointer transition ' +
+      chip.className = 'px-4 py-2.5 rounded-xl font-mono text-sm sm:text-[15px] font-extrabold border-2 border-slate-300 bg-white hover:border-[#0D9488] hover:bg-teal-50 text-slate-900 cursor-pointer transition shadow-xs ' +
         (isHinted ? 'sql-chip-hint' : '');
       chip.textContent = item.text;
       chip.onclick = () => {
@@ -4621,7 +4662,7 @@
       matchCorrect++; matchCombo++; matchMaxCombo = Math.max(matchMaxCombo, matchCombo);
       matchScore += 230; matchCoinsEarned += 38; addArenaCoins(38);
       fb.textContent = `✓ QUERY 200 OK! +230Đ • +38💰 — 💡 ${ch.explanation}`;
-      fb.className = 'mt-3 text-xs font-black text-emerald-400 min-h-[22px]';
+      fb.className = 'mt-3 text-xs font-black text-[#047857] min-h-[22px]';
       setTimeout(() => { sqlIdx++; loadSqlChallenge(); }, 1350);
     } else {
       ArenaSFX.wrong();

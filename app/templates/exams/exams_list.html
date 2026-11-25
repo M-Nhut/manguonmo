@@ -2,29 +2,20 @@
 {% block title %}Mục Kiểm Tra &amp; Phòng Thi - Tin học 11{% endblock %}
 
 {% block content %}
-<section class="pro-hero-banner p-6 sm:p-7" data-hero-stagger>
-  <div class="pro-mesh-orb w-60 h-60 bg-teal-300 -top-20 -right-12" data-parallax="-12" aria-hidden="true"></div>
-  <div class="relative z-10 flex flex-wrap justify-between items-center gap-4">
-    <div>
-      <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-teal-50 border border-teal-200 text-[#0F766E] text-xs font-extrabold uppercase tracking-wider mb-2">
-        <span class="w-2 h-2 rounded-full bg-[#0D9488] animate-live-dot" aria-hidden="true"></span>
-        Hệ Thống Khảo Thí &amp; Giám Sát Chống Gian Lận
-      </span>
-      <h1 class="font-display text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">Mục Kiểm Tra &amp; Phòng Thi</h1>
-    </div>
+<header class="studio-page-header" data-hero-stagger>
+  <h1>Mục Kiểm Tra &amp; Phòng Thi</h1>
 
-    <div class="flex flex-wrap items-center gap-2.5">
-      <a href="{{ url_for('main.practice_hub') }}" class="clay-btn clay-btn-secondary clay-btn-sm">
-        Góc Ôn Luyện (Đề 30 câu)
-      </a>
-      {% if (current_user.is_teacher or current_user.is_admin) and classrooms %}
-      <a href="{{ url_for('main.create_exam', class_id=classrooms[0].id) }}" class="clay-btn clay-btn-primary clay-btn-sm">
-        + Tạo Đề Thi Mới
-      </a>
-      {% endif %}
-    </div>
+  <div class="flex flex-wrap items-center gap-2.5">
+    <a href="{{ url_for('main.practice_hub') }}" class="clay-btn clay-btn-secondary clay-btn-sm">
+      Góc Ôn Luyện (Đề 30 câu)
+    </a>
+    {% if (current_user.is_teacher or current_user.is_admin) and classrooms %}
+    <a href="{{ url_for('main.create_exam', class_id=classrooms[0].id) }}" data-magnetic="0.14" class="clay-btn clay-btn-primary clay-btn-sm">
+      + Tạo Đề Thi Mới
+    </a>
+    {% endif %}
   </div>
-</section>
+</header>
 
 {% if exams %}
 <div class="grid grid-cols-1 md:grid-cols-2 gap-5" data-reveal-group>

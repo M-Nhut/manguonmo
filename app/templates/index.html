@@ -4,53 +4,59 @@
 
 {% block content %}
 <!-- =========================================================================
-     1. HERO SECTION — LUMINOUS EDTECH SPLIT + FLOATING GLASS BADGES
+     1. HERO SECTION — INTERACTIVE 3D SPATIAL STUDIO + MAGNETIC CTAs
      ========================================================================= -->
-<section class="relative pt-10 pb-12 lg:pt-14 lg:pb-16 overflow-hidden">
-  <div class="pro-mesh-orb w-80 h-80 bg-teal-300/60 -top-24 -left-16" data-parallax="-14" aria-hidden="true"></div>
-  <div class="pro-mesh-orb pro-mesh-orb-2 w-72 h-72 bg-blue-300/60 top-12 -right-12" data-parallax="12" aria-hidden="true"></div>
+<section class="relative pt-8 pb-12 lg:pt-12 lg:pb-16 overflow-hidden">
+  <!-- Atmospheric Parallax Orbs + Subtle Dot Grid -->
+  <div class="absolute inset-0 spatial-dot-grid opacity-55 pointer-events-none" aria-hidden="true"></div>
+  <div class="pro-mesh-orb w-96 h-96 bg-teal-300/60 -top-28 -left-20" data-parallax="-14" aria-hidden="true"></div>
+  <div class="pro-mesh-orb pro-mesh-orb-2 w-80 h-80 bg-blue-300/60 top-10 -right-16" data-parallax="12" aria-hidden="true"></div>
+  <div class="pro-mesh-orb pro-mesh-orb-3 w-64 h-64 bg-amber-200/50 bottom-0 left-1/3" data-parallax="-8" aria-hidden="true"></div>
+
   <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center relative z-10">
 
-    <!-- Left 6 Cols: High-Impact Copy, Primary CTAs & 1-Click Demo -->
+    <!-- Left 6 Cols: Editorial Copy, Magnetic CTAs & 1-Click Role Demo -->
     <div class="lg:col-span-6 space-y-6">
-      <div data-hero-stagger class="inline-flex items-center gap-2.5 px-3.5 py-1.5 rounded-full bg-white/90 border border-blue-200 shadow-xs text-[#0B4FD8] text-xs font-bold tracking-wide uppercase">
-        <span class="w-2 h-2 rounded-full bg-[#0B4FD8] animate-live-dot" aria-hidden="true"></span>
+      <div data-hero-stagger class="inline-flex items-center gap-2.5 px-3.5 py-1.5 rounded-full bg-white/95 border border-teal-200/90 shadow-xs text-[#0F766E] text-xs font-bold tracking-wide uppercase">
+        <span class="w-2 h-2 rounded-full bg-[#0D9488] animate-live-dot" aria-hidden="true"></span>
         <span>Tin Học 11 • Chương trình GDPT 2018</span>
       </div>
 
-      <h1 data-hero-stagger class="font-display text-4xl sm:text-5xl font-extrabold text-slate-900 tracking-tight leading-[1.12]">
+      <h1 data-hero-stagger class="font-display text-4xl sm:text-5xl xl:text-[3.35rem] font-extrabold text-slate-900 tracking-tight leading-[1.1]">
         Học Tin học 11
-        <span class="block text-gradient-brand mt-1.5">trực quan &amp; bứt phá điểm số.</span>
+        <span class="block text-gradient-brand mt-1.5">trực quan 3D &amp; bứt phá điểm số.</span>
       </h1>
 
       <p data-hero-stagger class="text-base sm:text-lg text-slate-600 leading-relaxed max-w-xl">
-        Kho 31 bài giảng chuẩn SGK Kết nối tri thức, phòng ôn luyện sinh đề ngẫu nhiên, AI tư vấn lộ trình và hệ thống thi trực tuyến giám sát 7 cảm biến thời gian thực.
+        Kho 31 bài giảng chuẩn SGK Kết nối tri thức, Đấu trường kiến thức 60FPS, AI tư vấn lộ trình 4 bước và phòng thi trực tuyến giám sát 7 cảm biến thời gian thực.
       </p>
 
-      <!-- Main CTAs -->
+      <!-- Main Magnetic CTAs -->
       <div data-hero-stagger class="flex flex-wrap items-center gap-3.5 pt-1">
         <a href="{{ url_for('auth.register') }}"
+           data-magnetic="0.2"
            class="clay-btn clay-btn-primary text-white px-6 py-3.5 text-sm sm:text-base">
           <span>Bắt đầu học miễn phí</span>
           <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
         </a>
         <a href="{{ url_for('auth.login') }}"
+           data-magnetic="0.16"
            class="clay-btn clay-btn-secondary text-slate-900 px-6 py-3.5 text-sm sm:text-base">
           <span>Vào lớp bằng mã</span>
         </a>
       </div>
 
       <!-- Compact 1-Click Demo Access Strip -->
-      <div data-hero-stagger class="pt-4 border-t border-slate-200/90">
+      <div data-hero-stagger class="pt-5 border-t border-slate-200/90">
         <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
           <span class="text-xs font-bold uppercase tracking-wider text-slate-600">Trải nghiệm nhanh theo vai trò (1-Click)</span>
-          <span class="text-xs font-mono font-bold text-[#0B4FD8] bg-blue-50 border border-blue-200 px-2.5 py-0.5 rounded-md">Lớp mẫu: TIN11-A1</span>
+          <span class="text-xs font-mono font-bold text-[#0F766E] bg-teal-50 border border-teal-200 px-2.5 py-0.5 rounded-md">Lớp mẫu: TIN11-A1</span>
         </div>
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
           <form method="POST" action="{{ url_for('auth.login') }}">
             <input type="hidden" name="login_input" value="hs.nam">
             <input type="hidden" name="password" value="student123">
-            <button type="submit" class="w-full px-3.5 py-2.5 rounded-xl bg-white/95 border border-slate-200 hover:border-[#047857] hover:bg-emerald-50/40 text-left transition cursor-pointer group shadow-xs">
+            <button type="submit" class="w-full px-3.5 py-2.5 rounded-xl bg-white/95 border border-slate-200 hover:border-[#047857] hover:bg-emerald-50/50 hover:-translate-y-0.5 text-left transition cursor-pointer group shadow-xs">
               <span class="flex items-center justify-between">
                 <span class="text-sm font-bold text-slate-900 group-hover:text-[#047857]">Học sinh</span>
                 <span class="w-2 h-2 rounded-full bg-emerald-500" aria-hidden="true"></span>
@@ -62,7 +68,7 @@
           <form method="POST" action="{{ url_for('auth.login') }}">
             <input type="hidden" name="login_input" value="gv.huong">
             <input type="hidden" name="password" value="teacher123">
-            <button type="submit" class="w-full px-3.5 py-2.5 rounded-xl bg-white/95 border border-slate-200 hover:border-[#0B4FD8] hover:bg-blue-50/40 text-left transition cursor-pointer group shadow-xs">
+            <button type="submit" class="w-full px-3.5 py-2.5 rounded-xl bg-white/95 border border-slate-200 hover:border-[#0B4FD8] hover:bg-blue-50/50 hover:-translate-y-0.5 text-left transition cursor-pointer group shadow-xs">
               <span class="flex items-center justify-between">
                 <span class="text-sm font-bold text-slate-900 group-hover:text-[#0B4FD8]">Giáo viên</span>
                 <span class="w-2 h-2 rounded-full bg-[#0B4FD8]" aria-hidden="true"></span>
@@ -74,7 +80,7 @@
           <form method="POST" action="{{ url_for('auth.login') }}">
             <input type="hidden" name="login_input" value="admin">
             <input type="hidden" name="password" value="admin123">
-            <button type="submit" class="w-full px-3.5 py-2.5 rounded-xl bg-white/95 border border-slate-200 hover:border-amber-600 hover:bg-amber-50/40 text-left transition cursor-pointer group shadow-xs">
+            <button type="submit" class="w-full px-3.5 py-2.5 rounded-xl bg-white/95 border border-slate-200 hover:border-amber-600 hover:bg-amber-50/50 hover:-translate-y-0.5 text-left transition cursor-pointer group shadow-xs">
               <span class="flex items-center justify-between">
                 <span class="text-sm font-bold text-slate-900 group-hover:text-amber-800">Quản trị</span>
                 <span class="w-2 h-2 rounded-full bg-amber-600" aria-hidden="true"></span>
@@ -86,72 +92,94 @@
       </div>
     </div>
 
-    <!-- Right 6 Cols: App Frame Showcase Banner + Floating Micro-Badges -->
+    <!-- Right 6 Cols: Interactive 3D WebGL Knowledge Core Stage + Floating Telemetry -->
     <div data-hero-stagger class="lg:col-span-6 relative">
-      <!-- Floating Top-Right Pill -->
-      <div class="hidden sm:flex items-center gap-2.5 px-3.5 py-2 rounded-2xl bg-white/95 backdrop-blur-md border border-slate-200 shadow-lg absolute -top-4 -right-3 z-20 animate-float-ambient" aria-hidden="true">
-        <span class="w-8 h-8 rounded-xl bg-emerald-50 border border-emerald-200 text-[#047857] flex items-center justify-center font-mono font-extrabold text-xs">9.5</span>
+      <!-- Floating Top-Right Telemetry Pill -->
+      <div class="hidden sm:flex items-center gap-2.5 px-3.5 py-2.5 rounded-2xl spatial-hud-pill absolute -top-4 -right-3 z-20 animate-float-ambient" aria-hidden="true">
+        <span class="w-9 h-9 rounded-xl bg-emerald-50 border border-emerald-200 text-[#047857] flex items-center justify-center font-mono font-extrabold text-xs">9.5</span>
         <div class="leading-tight">
           <div class="text-xs font-extrabold text-slate-900">Tiến độ SQL</div>
           <div class="text-[11px] font-semibold text-[#047857]">+24% tuần này</div>
         </div>
       </div>
 
-      <!-- Floating Bottom-Left Pill -->
-      <div class="hidden sm:flex items-center gap-2.5 px-3.5 py-2 rounded-2xl bg-white/95 backdrop-blur-md border border-slate-200 shadow-lg absolute -bottom-4 -left-3 z-20 animate-float-ambient-delayed" aria-hidden="true">
-        <span class="w-8 h-8 rounded-xl bg-indigo-50 border border-indigo-200 text-indigo-700 flex items-center justify-center">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
+      <!-- Floating Bottom-Left Telemetry Pill -->
+      <div class="hidden sm:flex items-center gap-2.5 px-3.5 py-2.5 rounded-2xl spatial-hud-pill absolute -bottom-4 -left-3 z-20 animate-float-ambient-delayed" aria-hidden="true">
+        <span class="w-9 h-9 rounded-xl bg-teal-50 border border-teal-200 text-[#0F766E] flex items-center justify-center">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
         </span>
         <div class="leading-tight">
           <div class="text-xs font-extrabold text-slate-900">Anti-Cheat v2.0</div>
-          <div class="text-[11px] font-semibold text-indigo-700">7/7 cảm biến bật</div>
+          <div class="text-[11px] font-semibold text-[#0F766E]">7/7 cảm biến bật</div>
         </div>
       </div>
 
-      <div class="bg-white/95 backdrop-blur-md rounded-3xl border border-slate-200/90 shadow-2xl overflow-hidden">
-        <!-- App Window Top Chrome -->
-        <div class="px-4 py-3 bg-slate-50/90 border-b border-slate-200 flex items-center justify-between gap-2">
+      <!-- Main 3D Stage Card -->
+      <div class="hero-3d-stage">
+        <!-- Studio Window Top Bar -->
+        <div class="px-4 py-3 bg-slate-950/55 backdrop-blur-md border-b border-white/10 flex items-center justify-between gap-2 relative z-10">
           <div class="flex items-center gap-1.5" aria-hidden="true">
             <span class="w-2.5 h-2.5 rounded-full bg-rose-400"></span>
             <span class="w-2.5 h-2.5 rounded-full bg-amber-400"></span>
             <span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
           </div>
-          <span class="text-xs font-mono font-semibold text-slate-600 truncate">tin11.edu.vn • Không gian học &amp; thi</span>
-          <span class="inline-flex items-center gap-1.5 text-xs font-bold text-[#047857] bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 rounded-full shrink-0">
-            <span class="w-1.5 h-1.5 rounded-full bg-emerald-600 animate-live-dot" aria-hidden="true"></span>
-            Trực tuyến
+          <span class="text-xs font-mono font-semibold text-slate-200 truncate">tin11.studio • Không gian 3D tương tác</span>
+          <span class="inline-flex items-center gap-1.5 text-[11px] font-bold text-teal-200 bg-teal-500/20 border border-teal-400/35 px-2.5 py-0.5 rounded-full shrink-0">
+            <span class="w-1.5 h-1.5 rounded-full bg-teal-300 animate-live-dot" aria-hidden="true"></span>
+            3D Live
           </span>
         </div>
 
-        <!-- [VỊ TRÍ ẢNH 1 - HERO BANNER]: Thay ảnh của bạn tại thuộc tính src="..." bên dưới -->
-        <div class="relative aspect-[16/10] bg-slate-900 overflow-hidden group">
-          <img src="{{ url_for('static', filename='img/posters/poster_a_os.jpg') }}"
-               alt="Không gian học tập trực tuyến Tin học 11"
-               fetchpriority="high"
-               class="w-full h-full object-cover block group-hover:scale-[1.03] transition duration-500 motion-reduce:transform-none">
-          <div class="absolute inset-0 bg-gradient-to-t from-slate-950/90 via-slate-900/35 to-transparent" aria-hidden="true"></div>
-          <div class="absolute inset-x-0 bottom-0 p-5 text-white flex flex-wrap items-end justify-between gap-3">
-            <div class="space-y-1">
-              <div class="text-base font-display font-bold leading-snug">Hệ sinh thái Học tập &amp; Khảo thí Tin Học 11</div>
-              <div class="text-xs text-slate-200 font-medium">Bài giảng Video • Ngân hàng đề chuẩn • Giám sát 7 lớp</div>
+        <!-- [VỊ TRÍ ẢNH 1 - HERO 3D STAGE]: Không gian 3D tương tác Three.js -->
+        <div id="hero-3d-canvas-wrap" class="relative h-[300px] sm:h-[340px] w-full overflow-hidden">
+          <!-- Holographic Perspective Floor -->
+          <div class="holo-grid-floor absolute inset-x-0 bottom-0 h-44 pointer-events-none" aria-hidden="true"></div>
+
+          <!-- WebGL / Canvas2D 3D Element -->
+          <canvas id="hero-3d-canvas" aria-label="Mô hình 3D tương tác hệ sinh thái học tập Tin học 11"></canvas>
+
+          <!-- Top-Left Interactive Hint -->
+          <div class="absolute top-3.5 left-4 z-10 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-slate-950/60 border border-white/15 text-[11px] font-semibold text-slate-200 backdrop-blur-sm pointer-events-none">
+            <svg class="w-3.5 h-3.5 text-teal-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="m2 17 10 5 10-5"/><path d="m2 12 10 5 10-5"/></svg>
+            <span>Di chuột hoặc chạm để xoay 3D</span>
+          </div>
+
+          <!-- Bottom Live HUD Overlay -->
+          <div class="absolute inset-x-0 bottom-0 p-4 sm:p-5 bg-gradient-to-t from-slate-950/90 via-slate-950/45 to-transparent z-10 flex flex-wrap items-end justify-between gap-3">
+            <div>
+              <span id="hero-3d-mode-badge" class="inline-block px-2 py-0.5 rounded-md bg-teal-500/25 border border-teal-400/40 text-teal-200 font-mono text-[10px] font-bold tracking-wider uppercase mb-1">
+                CHỦ ĐỀ 1 • 5 BÀI
+              </span>
+              <div id="hero-3d-mode-title" class="text-sm sm:text-base font-display font-bold text-white leading-snug">
+                Hệ điều hành &amp; Kiến trúc 3D
+              </div>
+              <div id="hero-3d-mode-sub" class="text-xs text-slate-300 font-medium">
+                Nhân Linux • CPU Pipeline • I/O Bus
+              </div>
             </div>
-            <span class="px-3 py-1 rounded-lg bg-[#0B4FD8] border border-blue-300/40 text-white text-xs font-mono font-bold shrink-0 shadow-sm">7 Chủ Đề</span>
+
+            <!-- Interactive 3D Theme Switcher -->
+            <div class="flex flex-wrap items-center gap-1.5" role="group" aria-label="Chọn mô hình 3D">
+              <button type="button" data-3d-mode="os" aria-pressed="true" class="stage-mode-pill is-active">HĐH</button>
+              <button type="button" data-3d-mode="sql" aria-pressed="false" class="stage-mode-pill">SQL</button>
+              <button type="button" data-3d-mode="shield" aria-pressed="false" class="stage-mode-pill">Anti-Cheat</button>
+            </div>
           </div>
         </div>
 
-        <!-- Feature Strip under Banner -->
-        <div class="grid grid-cols-1 sm:grid-cols-3 divide-y sm:divide-y-0 sm:divide-x divide-slate-200 bg-white text-center">
+        <!-- Bottom Feature Strip -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 divide-y sm:divide-y-0 sm:divide-x divide-slate-200 bg-white text-center relative z-10">
           <div class="p-3.5">
-            <div class="text-sm font-extrabold text-[#0B4FD8]">DOCX • PDF • Video</div>
+            <div class="text-sm font-extrabold text-[#0F766E]">DOCX • PDF • Video</div>
             <div class="text-xs text-slate-600 mt-0.5 font-medium">Học liệu đa phương tiện</div>
           </div>
           <div class="p-3.5">
-            <div class="text-sm font-extrabold text-indigo-700">24 MCQ + 6 Đ/S</div>
+            <div class="text-sm font-extrabold text-[#0B4FD8]">24 MCQ + 6 Đ/S</div>
             <div class="text-xs text-slate-600 mt-0.5 font-medium">Cấu trúc đề chuẩn</div>
           </div>
           <div class="p-3.5">
-            <div class="text-sm font-extrabold text-[#0F766E]">Anti-Cheat v2.0</div>
-            <div class="text-xs text-slate-600 mt-0.5 font-medium">Khóa màn hình &amp; PIN</div>
+            <div class="text-sm font-extrabold text-amber-700">4 Game Đấu Trường</div>
+            <div class="text-xs text-slate-600 mt-0.5 font-medium">Xương khớp 60FPS &amp; BXH</div>
           </div>
         </div>
       </div>
@@ -161,46 +189,82 @@
 </section>
 
 <!-- =========================================================================
-     2. CORE PLATFORM CAPABILITIES STRIP
+     2. KINETIC INFINITE MARQUEE — CORE TOPICS & CAPABILITIES TICKER
      ========================================================================= -->
-<section aria-label="Nền tảng tích hợp" class="py-4">
+<section aria-label="Tính năng và chủ đề nổi bật" class="py-3">
+  <div class="kinetic-marquee py-2">
+    <div class="kinetic-marquee-track">
+      {% for _loop in range(2) %}
+        <span class="marquee-pill">
+          <svg class="w-4 h-4 text-[#0D9488]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/></svg>
+          Hệ điều hành &amp; Phần cứng
+        </span>
+        <span class="marquee-pill">
+          <svg class="w-4 h-4 text-[#0B4FD8]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14a9 3 0 0 0 18 0V5"/><path d="M3 12a9 3 0 0 0 18 0"/></svg>
+          Cơ sở dữ liệu &amp; Truy vấn SQL
+        </span>
+        <span class="marquee-pill">
+          <svg class="w-4 h-4 text-amber-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>
+          Đấu trường Tri thức 60FPS
+        </span>
+        <span class="marquee-pill">
+          <svg class="w-4 h-4 text-[#BE123C]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
+          Phòng thi Anti-Cheat 7 Cảm biến
+        </span>
+        <span class="marquee-pill">
+          <svg class="w-4 h-4 text-indigo-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z"/></svg>
+          AI Tư vấn Lộ trình 4 Bước
+        </span>
+        <span class="marquee-pill">
+          <svg class="w-4 h-4 text-emerald-700" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+          Xuất bảng điểm Excel 1 chạm
+        </span>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- =========================================================================
+     3. BENTO PLATFORM CAPABILITIES & LIVE COUNT-UP KPIs
+     ========================================================================= -->
+<section aria-label="Nền tảng tích hợp" class="py-5">
   <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4" data-reveal-group>
-    <div data-reveal class="bg-white/95 rounded-2xl border border-slate-200 p-5 shadow-xs flex items-start gap-3.5 hover:border-[#0B4FD8] hover:shadow-md transition">
-      <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-blue-50 to-blue-100 border border-blue-200 text-[#0B4FD8] flex items-center justify-center shrink-0" aria-hidden="true">
+    <div data-reveal class="spatial-bento-card pro-card-tilt p-5 flex items-start gap-3.5">
+      <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-teal-50 to-teal-100 border border-teal-200 text-[#0F766E] flex items-center justify-center shrink-0" aria-hidden="true">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
       </div>
       <div>
-        <div class="text-base font-extrabold text-slate-900 font-mono">31 Bài SGK</div>
+        <div class="text-lg font-extrabold text-slate-900 font-mono"><span data-countup="31">31</span> Bài SGK</div>
         <div class="text-sm text-slate-600 mt-0.5">Chuẩn Kết nối tri thức</div>
       </div>
     </div>
 
-    <div data-reveal class="bg-white/95 rounded-2xl border border-slate-200 p-5 shadow-xs flex items-start gap-3.5 hover:border-indigo-400 hover:shadow-md transition">
+    <div data-reveal class="spatial-bento-card pro-card-tilt p-5 flex items-start gap-3.5">
       <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-indigo-50 to-violet-100 border border-indigo-200 text-indigo-700 flex items-center justify-center shrink-0" aria-hidden="true">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z"/></svg>
       </div>
       <div>
-        <div class="text-base font-extrabold text-slate-900 font-mono">AI Lộ Trình</div>
+        <div class="text-lg font-extrabold text-slate-900 font-mono">AI Lộ Trình</div>
         <div class="text-sm text-slate-600 mt-0.5">Tư vấn ôn tập 4 bước</div>
       </div>
     </div>
 
-    <div data-reveal class="bg-white/95 rounded-2xl border border-slate-200 p-5 shadow-xs flex items-start gap-3.5 hover:border-rose-300 hover:shadow-md transition">
+    <div data-reveal class="spatial-bento-card pro-card-tilt p-5 flex items-start gap-3.5">
       <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-rose-50 to-rose-100 border border-rose-200 text-[#BE123C] flex items-center justify-center shrink-0" aria-hidden="true">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
       </div>
       <div>
-        <div class="text-base font-extrabold text-slate-900 font-mono">7 Cảm Biến</div>
+        <div class="text-lg font-extrabold text-slate-900 font-mono"><span data-countup="7">7</span> Cảm Biến</div>
         <div class="text-sm text-slate-600 mt-0.5">Chống gian lận trực tuyến</div>
       </div>
     </div>
 
-    <div data-reveal class="bg-white/95 rounded-2xl border border-slate-200 p-5 shadow-xs flex items-start gap-3.5 hover:border-emerald-300 hover:shadow-md transition">
+    <div data-reveal class="spatial-bento-card pro-card-tilt p-5 flex items-start gap-3.5">
       <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-emerald-50 to-emerald-100 border border-emerald-200 text-[#047857] flex items-center justify-center shrink-0" aria-hidden="true">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
       </div>
       <div>
-        <div class="text-base font-extrabold text-slate-900 font-mono">Xuất Excel</div>
+        <div class="text-lg font-extrabold text-slate-900 font-mono">Xuất Excel</div>
         <div class="text-sm text-slate-600 mt-0.5">Chấm điểm &amp; báo cáo 1 chạm</div>
       </div>
     </div>
@@ -208,31 +272,31 @@
 </section>
 
 <!-- =========================================================================
-     3. 4 VISUAL CORE HIGHLIGHTS (#curriculum) - COLOR-CODED LEARNING TRACKS
+     4. 4 SPATIAL 3D CORE LEARNING TRACKS (#curriculum)
      ========================================================================= -->
 <section id="curriculum" class="py-12">
   <div class="flex flex-wrap items-end justify-between gap-4 mb-7" data-reveal>
     <div>
-      <span class="text-xs font-bold uppercase tracking-wider text-[#0B4FD8] block mb-1">Nội Dung Trọng Tâm</span>
+      <span class="text-xs font-bold uppercase tracking-wider text-[#0F766E] block mb-1">Nội Dung Trọng Tâm • 7 Chủ Đề SGK</span>
       <h2 class="font-display text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
         4 Mảng Kiến Thức Cốt Lõi
       </h2>
     </div>
-    <a href="{{ url_for('auth.login') }}" class="text-sm font-bold text-[#0B4FD8] hover:underline inline-flex items-center gap-1">
+    <a href="{{ url_for('auth.login') }}" class="text-sm font-bold text-[#0B4FD8] hover:underline inline-flex items-center gap-1.5">
       <span>Mở kho bài giảng đầy đủ</span>
-      <span aria-hidden="true">→</span>
+      <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
     </a>
   </div>
 
   <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5" data-reveal-group>
-    <!-- Card 1: Teal-Cobalt -->
+    <!-- Card 1 -->
     <article data-reveal class="topic-poster-card pro-card-tilt group">
-      <!-- [VỊ TRÍ ẢNH 2 - CHỦ ĐỀ 1]: Thay ảnh tại thuộc tính src="..." bên dưới -->
       <div class="aspect-[16/10] bg-slate-900 poster-shine border-b border-slate-100 relative">
         <img src="{{ url_for('static', filename='img/posters/poster_a_hardware.jpg') }}"
              alt="Hệ điều hành và Phần cứng máy tính"
              loading="lazy"
              class="w-full h-full object-cover block group-hover:scale-105 transition duration-500 motion-reduce:transform-none">
+        <span class="absolute top-3 left-3 px-2.5 py-0.5 rounded-full bg-slate-950/75 backdrop-blur-sm border border-white/20 text-white font-mono text-[11px] font-bold">01</span>
         <div class="h-1 w-full bg-gradient-to-r from-[#0D9488] to-[#0B4FD8] absolute bottom-0 inset-x-0" aria-hidden="true"></div>
       </div>
       <div class="p-5 flex-1 relative z-10">
@@ -242,20 +306,20 @@
       </div>
       <footer class="px-5 py-3 bg-slate-50/90 border-t border-slate-100 flex items-center justify-between text-xs font-semibold relative z-10">
         <span class="text-slate-600">Chủ đề 1 (5 bài)</span>
-        <a href="{{ url_for('auth.login') }}" class="card-link text-[#0D9488] font-bold group-hover:underline after:absolute after:inset-0">
+        <a href="{{ url_for('auth.login') }}" class="card-link text-[#0F766E] font-bold group-hover:underline after:absolute after:inset-0">
           Mở chủ đề <span aria-hidden="true">→</span>
         </a>
       </footer>
     </article>
 
-    <!-- Card 2: Teal -->
+    <!-- Card 2 -->
     <article data-reveal class="topic-poster-card pro-card-tilt group">
-      <!-- [VỊ TRÍ ẢNH 3 - CHỦ ĐỀ 2 & 3]: Thay ảnh tại thuộc tính src="..." bên dưới -->
       <div class="aspect-[16/10] bg-slate-900 poster-shine border-b border-slate-100 relative">
         <img src="{{ url_for('static', filename='img/posters/poster_c_cloud.jpg') }}"
              alt="Lưu trữ đám mây và An toàn thông tin"
              loading="lazy"
              class="w-full h-full object-cover block group-hover:scale-105 transition duration-500 motion-reduce:transform-none">
+        <span class="absolute top-3 left-3 px-2.5 py-0.5 rounded-full bg-slate-950/75 backdrop-blur-sm border border-white/20 text-white font-mono text-[11px] font-bold">02</span>
         <div class="h-1 w-full bg-gradient-to-r from-teal-600 to-emerald-500 absolute bottom-0 inset-x-0" aria-hidden="true"></div>
       </div>
       <div class="p-5 flex-1 relative z-10">
@@ -271,14 +335,14 @@
       </footer>
     </article>
 
-    <!-- Card 3: Indigo/Violet -->
+    <!-- Card 3 -->
     <article data-reveal class="topic-poster-card pro-card-tilt group">
-      <!-- [VỊ TRÍ ẢNH 4 - CHỦ ĐỀ 4, 5 & 6]: Thay ảnh tại thuộc tính src="..." bên dưới -->
       <div class="aspect-[16/10] bg-slate-900 poster-shine border-b border-slate-100 relative">
         <img src="{{ url_for('static', filename='img/posters/poster_f_database.jpg') }}"
              alt="Cơ sở dữ liệu quan hệ và SQL"
              loading="lazy"
              class="w-full h-full object-cover block group-hover:scale-105 transition duration-500 motion-reduce:transform-none">
+        <span class="absolute top-3 left-3 px-2.5 py-0.5 rounded-full bg-slate-950/75 backdrop-blur-sm border border-white/20 text-white font-mono text-[11px] font-bold">03</span>
         <div class="h-1 w-full bg-gradient-to-r from-indigo-600 to-violet-600 absolute bottom-0 inset-x-0" aria-hidden="true"></div>
       </div>
       <div class="p-5 flex-1 relative z-10">
@@ -294,14 +358,14 @@
       </footer>
     </article>
 
-    <!-- Card 4: Coral/Amber -->
+    <!-- Card 4 -->
     <article data-reveal class="topic-poster-card pro-card-tilt group">
-      <!-- [VỊ TRÍ ẢNH 5 - CHỦ ĐỀ 7]: Thay ảnh tại thuộc tính src="..." bên dưới -->
       <div class="aspect-[16/10] bg-slate-900 poster-shine border-b border-slate-100 relative">
         <img src="{{ url_for('static', filename='img/posters/poster_e_gimp.jpg') }}"
              alt="Chỉnh sửa ảnh GIMP và Làm phim"
              loading="lazy"
              class="w-full h-full object-cover block group-hover:scale-105 transition duration-500 motion-reduce:transform-none">
+        <span class="absolute top-3 left-3 px-2.5 py-0.5 rounded-full bg-slate-950/75 backdrop-blur-sm border border-white/20 text-white font-mono text-[11px] font-bold">04</span>
         <div class="h-1 w-full bg-gradient-to-r from-orange-600 to-rose-500 absolute bottom-0 inset-x-0" aria-hidden="true"></div>
       </div>
       <div class="p-5 flex-1 relative z-10">
@@ -320,47 +384,50 @@
 </section>
 
 <!-- =========================================================================
-     4. INTERACTIVE QUIZ DEMO & WAI-ARIA TABBED PATH SWITCHER (#question-types)
+     5. INTERACTIVE QUIZ DEMO & WAI-ARIA TABBED PATH SWITCHER (#question-types)
      ========================================================================= -->
 <section id="question-types" class="py-10" data-reveal>
   <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
 
-    <!-- Left 6 Cols: Interactive Live Practice Demo -->
-    <div class="lg:col-span-6 bg-white/95 rounded-3xl border border-slate-200 p-6 sm:p-7 shadow-sm flex flex-col justify-between">
+    <!-- Left 6 Cols: Interactive Multi-Question Live Practice Sandbox -->
+    <div class="lg:col-span-6 spatial-bento-card p-6 sm:p-7 flex flex-col justify-between">
       <div>
         <div class="flex items-center justify-between flex-wrap gap-2 mb-4">
-          <span class="clay-badge badge-teacher rounded-full px-3 py-1 text-xs uppercase tracking-wide">
+          <span class="clay-badge badge-teal rounded-full px-3 py-1 text-xs uppercase tracking-wide">
             Thử nghiệm Góc Ôn Luyện
           </span>
-          <span class="text-xs font-mono font-semibold text-slate-600">24 MCQ (6đ) • 06 Đúng/Sai (4đ)</span>
+          <span class="text-xs font-mono font-semibold text-slate-600" id="landing-quiz-counter">Câu 1/3 • 24 MCQ (6đ) + 6 Đ/S (4đ)</span>
         </div>
 
         <h2 class="font-display text-xl font-extrabold text-slate-900 mb-2">Trải nghiệm câu hỏi thông minh</h2>
-        <p class="text-sm text-slate-600 mb-5">Nhấp chọn một phương án bên dưới để xem cơ chế phản hồi chấm điểm tức thì:</p>
+        <p class="text-sm text-slate-600 mb-5">Nhấp chọn một phương án bên dưới để xem cơ chế chấm điểm &amp; giải thích tức thì:</p>
 
-        <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 mb-4">
-          <p class="text-sm font-bold text-slate-900 mb-3" id="landing-quiz-question">
+        <div class="p-4 sm:p-5 rounded-2xl bg-slate-50/90 border border-slate-200/90 mb-4">
+          <p class="text-sm font-bold text-slate-900 mb-3.5" id="landing-quiz-question">
             Câu hỏi SQL: Mệnh đề nào dùng để lọc các bản ghi thỏa mãn điều kiện?
           </p>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-sm" id="landing-quiz-demo" role="group" aria-labelledby="landing-quiz-question">
-            <button type="button" aria-pressed="false" onclick="demoPick(this, false)" class="min-h-[44px] p-3 rounded-xl bg-white border border-slate-300 hover:border-[#0B4FD8] text-left font-medium text-slate-800 cursor-pointer transition">A. ORDER BY</button>
-            <button type="button" aria-pressed="false" onclick="demoPick(this, true)" class="min-h-[44px] p-3 rounded-xl bg-white border border-slate-300 hover:border-[#0B4FD8] text-left font-medium text-slate-800 cursor-pointer transition">B. WHERE</button>
-            <button type="button" aria-pressed="false" onclick="demoPick(this, false)" class="min-h-[44px] p-3 rounded-xl bg-white border border-slate-300 hover:border-[#0B4FD8] text-left font-medium text-slate-800 cursor-pointer transition">C. SELECT</button>
-            <button type="button" aria-pressed="false" onclick="demoPick(this, false)" class="min-h-[44px] p-3 rounded-xl bg-white border border-slate-300 hover:border-[#0B4FD8] text-left font-medium text-slate-800 cursor-pointer transition">D. GROUP BY</button>
+            <button type="button" aria-pressed="false" onclick="demoPick(this, false)" class="min-h-[44px] p-3 rounded-xl bg-white border border-slate-300 hover:border-[#0D9488] text-left font-medium text-slate-800 cursor-pointer transition">A. ORDER BY</button>
+            <button type="button" aria-pressed="false" onclick="demoPick(this, true)" class="min-h-[44px] p-3 rounded-xl bg-white border border-slate-300 hover:border-[#0D9488] text-left font-medium text-slate-800 cursor-pointer transition">B. WHERE</button>
+            <button type="button" aria-pressed="false" onclick="demoPick(this, false)" class="min-h-[44px] p-3 rounded-xl bg-white border border-slate-300 hover:border-[#0D9488] text-left font-medium text-slate-800 cursor-pointer transition">C. SELECT</button>
+            <button type="button" aria-pressed="false" onclick="demoPick(this, false)" class="min-h-[44px] p-3 rounded-xl bg-white border border-slate-300 hover:border-[#0D9488] text-left font-medium text-slate-800 cursor-pointer transition">D. GROUP BY</button>
           </div>
           <div id="landing-quiz-feedback" aria-live="polite" class="hidden mt-3 text-xs font-bold px-3.5 py-2.5 rounded-xl"></div>
         </div>
       </div>
 
       <div class="pt-3 flex items-center justify-between flex-wrap gap-3 border-t border-slate-100">
-        <span class="text-xs text-slate-600 font-medium">Hỗ trợ cả trắc nghiệm 4 lựa chọn &amp; Đúng/Sai 4 ý</span>
+        <button type="button" onclick="nextDemoQuestion()" class="inline-flex items-center gap-1.5 text-xs font-bold text-[#0F766E] hover:text-[#0D9488] cursor-pointer px-3 py-1.5 rounded-lg bg-teal-50 border border-teal-200 transition">
+          <span>Đổi câu hỏi thử</span>
+          <span aria-hidden="true">↻</span>
+        </button>
         <a href="{{ url_for('auth.login') }}" class="text-sm font-bold text-[#0B4FD8] hover:underline">Sinh đề 30 câu ngay →</a>
       </div>
     </div>
 
     <!-- Right 6 Cols: Accessible Tabbed Path Switcher -->
-    <div id="modes" class="lg:col-span-6 bg-white/95 rounded-3xl border border-slate-200 overflow-hidden shadow-sm flex flex-col">
-      <div class="grid grid-cols-2 border-b border-slate-200 bg-slate-50" role="tablist" aria-label="Hình thức học tập">
+    <div id="modes" class="lg:col-span-6 spatial-bento-card overflow-hidden flex flex-col">
+      <div class="grid grid-cols-2 border-b border-slate-200 bg-slate-50/90" role="tablist" aria-label="Hình thức học tập">
         <button type="button"
                 role="tab"
                 id="tab-btn-free"
@@ -383,18 +450,19 @@
 
       <div id="tab-panel-free" role="tabpanel" aria-labelledby="tab-btn-free" class="p-6 flex-1 flex flex-col justify-between">
         <div>
-          <!-- [VỊ TRÍ ẢNH 6 - HÌNH THỨC HỌC TỰ DO]: Thay ảnh tại thuộc tính src="..." bên dưới -->
-          <img src="{{ url_for('static', filename='img/posters/poster_f_web.jpg') }}"
-               alt="Học tự do qua kho học liệu chung"
-               loading="lazy"
-               class="w-full aspect-[16/7] object-cover rounded-2xl border border-slate-200 mb-4 block">
+          <div class="poster-shine rounded-2xl border border-slate-200 mb-4 overflow-hidden">
+            <img src="{{ url_for('static', filename='img/posters/poster_f_web.jpg') }}"
+                 alt="Học tự do qua kho học liệu chung"
+                 loading="lazy"
+                 class="w-full aspect-[16/7] object-cover block">
+          </div>
           <h3 class="font-display text-xl font-extrabold text-slate-900 mb-2">Mở kho học liệu chung mọi lúc</h3>
           <p class="text-sm text-slate-600 leading-relaxed mb-4">
-            Đăng ký tài khoản miễn phí để đọc toàn bộ bài giảng Slide, Word, PDF, xem Video YouTube và tự luyện đề 30 câu theo từng chủ đề.
+            Đăng ký tài khoản miễn phí để đọc toàn bộ bài giảng Slide, Word, PDF, xem Video YouTube, chơi Đấu trường kiến thức và tự luyện đề 30 câu theo từng chủ đề.
           </p>
         </div>
         <div>
-          <a href="{{ url_for('auth.register') }}" class="clay-btn clay-btn-primary clay-btn-sm">
+          <a href="{{ url_for('auth.register') }}" data-magnetic="0.14" class="clay-btn clay-btn-primary clay-btn-sm">
             Đăng ký học tự do →
           </a>
         </div>
@@ -402,18 +470,19 @@
 
       <div id="tab-panel-class" role="tabpanel" aria-labelledby="tab-btn-class" hidden class="p-6 flex-1 flex flex-col justify-between">
         <div>
-          <!-- [VỊ TRÍ ẢNH 7 - HÌNH THỨC LỚP HỌC THEO MÃ]: Thay ảnh tại thuộc tính src="..." bên dưới -->
-          <img src="{{ url_for('static', filename='img/posters/poster_a_os.jpg') }}"
-               alt="Học và kiểm tra theo mã lớp học"
-               loading="lazy"
-               class="w-full aspect-[16/7] object-cover rounded-2xl border border-slate-200 mb-4 block">
+          <div class="poster-shine rounded-2xl border border-slate-200 mb-4 overflow-hidden">
+            <img src="{{ url_for('static', filename='img/posters/poster_a_os.jpg') }}"
+                 alt="Học và kiểm tra theo mã lớp học"
+                 loading="lazy"
+                 class="w-full aspect-[16/7] object-cover block">
+          </div>
           <h3 class="font-display text-xl font-extrabold text-slate-900 mb-2">Kết nối lớp học với Giáo viên</h3>
           <p class="text-sm text-slate-600 leading-relaxed mb-4">
             Tham gia lớp bằng mã mời (như <code class="font-mono text-[#0B4FD8] font-bold">TIN11-A1</code>), vào phòng thi có mã PIN bảo mật, đảo đề riêng từng học sinh và xem điểm tức thì.
           </p>
         </div>
         <div>
-          <a href="{{ url_for('auth.login') }}" class="clay-btn clay-btn-primary clay-btn-sm">
+          <a href="{{ url_for('auth.login') }}" data-magnetic="0.14" class="clay-btn clay-btn-primary clay-btn-sm">
             Đăng nhập vào lớp →
           </a>
         </div>
@@ -424,19 +493,20 @@
 </section>
 
 <!-- =========================================================================
-     5. DARK TECH-GRID PROCTORING SPOTLIGHT BANNER (#teacher-tools)
+     6. DARK HOLOGRAPHIC PROCTORING COMMAND CENTER (#teacher-tools)
      ========================================================================= -->
 <section id="teacher-tools" class="py-10" data-reveal>
-  <div class="ds-banner ds-banner-dark rounded-3xl p-6 sm:p-10 shadow-2xl">
+  <div class="ds-banner ds-banner-dark rounded-3xl p-6 sm:p-10 shadow-2xl relative overflow-hidden">
+    <div class="holo-grid-floor absolute inset-x-0 bottom-0 h-52 opacity-50 pointer-events-none" aria-hidden="true"></div>
     <div class="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
 
       <div class="lg:col-span-7 space-y-5">
         <div class="flex flex-wrap items-center gap-2">
-          <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-500/20 border border-blue-400/35 text-sky-200 text-xs font-bold uppercase tracking-wider">
-            <span class="w-1.5 h-1.5 rounded-full bg-sky-300 animate-live-dot" aria-hidden="true"></span>
+          <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-teal-500/20 border border-teal-400/35 text-teal-200 text-xs font-bold uppercase tracking-wider">
+            <span class="w-1.5 h-1.5 rounded-full bg-teal-300 animate-live-dot" aria-hidden="true"></span>
             Dành cho Giáo viên &amp; Quản trị
           </span>
-          <span class="px-2.5 py-1 rounded-full bg-emerald-500/20 border border-emerald-400/35 text-emerald-200 font-mono text-xs font-bold">
+          <span class="px-2.5 py-1 rounded-full bg-blue-500/20 border border-blue-400/35 text-sky-200 font-mono text-xs font-bold">
             Anti-Cheat Engine v2.0
           </span>
         </div>
@@ -444,26 +514,26 @@
           Quản lý giảng dạy &amp; phòng thi chặt chẽ trên một nền tảng
         </h2>
         <p class="text-sm sm:text-base text-slate-200 leading-relaxed max-w-2xl">
-          Biên tập bài học, tải đề từ tệp Word/CSV, bật khóa phòng thi 1 chạm và xuất bảng điểm Excel kèm nhật ký vi phạm chi tiết.
+          Biên tập bài học, tải đề từ tệp Word/CSV, bật khóa phòng thi 1 chạm và xuất bảng điểm Excel kèm nhật ký vi phạm chi tiết từng giây.
         </p>
 
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-1">
-          <div class="p-3.5 rounded-2xl bg-white/5 border border-white/15 backdrop-blur-xs">
+          <div class="p-3.5 rounded-2xl bg-white/8 border border-white/15 backdrop-blur-sm">
             <div class="text-sm font-bold text-white mb-1">Biên tập tự do</div>
             <div class="text-xs text-slate-200">Sửa tiêu đề, Poster &amp; nhúng Video</div>
           </div>
-          <div class="p-3.5 rounded-2xl bg-white/5 border border-white/15 backdrop-blur-xs">
+          <div class="p-3.5 rounded-2xl bg-white/8 border border-white/15 backdrop-blur-sm">
             <div class="text-sm font-bold text-white mb-1">Khóa PIN &amp; Đảo đề</div>
             <div class="text-xs text-slate-200">Giám sát Fullscreen &amp; chia đôi màn hình</div>
           </div>
-          <div class="p-3.5 rounded-2xl bg-white/5 border border-white/15 backdrop-blur-xs">
+          <div class="p-3.5 rounded-2xl bg-white/8 border border-white/15 backdrop-blur-sm">
             <div class="text-sm font-bold text-white mb-1">Xuất Excel 1 chạm</div>
             <div class="text-xs text-slate-200">Tổng hợp điểm &amp; cho phép thi lại</div>
           </div>
         </div>
 
         <div class="pt-2 flex flex-wrap items-center gap-3">
-          <a href="{{ url_for('auth.login') }}" class="inline-flex items-center gap-2 min-h-[44px] px-6 py-3 rounded-xl bg-white hover:bg-blue-50 text-slate-900 font-bold text-sm transition shadow-lg">
+          <a href="{{ url_for('auth.login') }}" data-magnetic="0.16" class="inline-flex items-center gap-2 min-h-[44px] px-6 py-3 rounded-xl bg-white hover:bg-teal-50 text-slate-900 font-bold text-sm transition shadow-lg">
             <span>Đăng nhập không gian Giáo viên</span>
             <span aria-hidden="true">→</span>
           </a>
@@ -471,8 +541,7 @@
       </div>
 
       <div class="lg:col-span-5">
-        <!-- [VỊ TRÍ ẢNH 8 - CÔNG CỤ GIÁO VIÊN & QUẢN TRỊ]: Thay ảnh tại thuộc tính src="..." bên dưới -->
-        <div class="rounded-2xl overflow-hidden border border-white/20 bg-slate-900 shadow-2xl">
+        <div class="pro-card-tilt rounded-2xl overflow-hidden border border-teal-400/30 bg-slate-900 shadow-2xl">
           <img src="{{ url_for('static', filename='img/posters/poster_f_database.jpg') }}"
                alt="Công cụ quản lý lớp học và khảo thí cho giáo viên"
                loading="lazy"
@@ -484,15 +553,70 @@
   </div>
 </section>
 
+<!-- =========================================================================
+     7. CLOSING LUMINOUS CTA BAND
+     ========================================================================= -->
+<section class="py-6" data-reveal>
+  <div class="pro-hero-banner p-7 sm:p-10 text-center">
+    <div class="pro-mesh-orb w-56 h-56 bg-teal-300/50 -top-20 -left-16" aria-hidden="true"></div>
+    <div class="pro-mesh-orb pro-mesh-orb-2 w-56 h-56 bg-blue-300/50 -bottom-20 -right-16" aria-hidden="true"></div>
+    <div class="relative z-10 max-w-2xl mx-auto space-y-4">
+      <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/90 border border-teal-200 text-[#0F766E] text-xs font-bold uppercase tracking-wider">
+        Sẵn sàng chinh phục Tin Học 11
+      </span>
+      <h2 class="font-display text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
+        Bắt đầu học trực quan, luyện đề thông minh &amp; thi đấu ngay hôm nay
+      </h2>
+      <p class="text-sm sm:text-base text-slate-600">
+        Miễn phí cho học sinh tự do và giáo viên THPT theo chuẩn chương trình GDPT 2018.
+      </p>
+      <div class="pt-2 flex flex-wrap justify-center gap-3.5">
+        <a href="{{ url_for('auth.register') }}" data-magnetic="0.2" class="clay-btn clay-btn-primary px-7 py-3.5 text-sm sm:text-base">
+          Tạo tài khoản miễn phí →
+        </a>
+        <a href="{{ url_for('auth.login') }}" class="clay-btn clay-btn-secondary px-6 py-3.5 text-sm sm:text-base">
+          Đăng nhập ngay
+        </a>
+      </div>
+    </div>
+  </div>
+</section>
+
 <script>
+const LANDING_DEMO_QUESTIONS = [
+  {
+    q: 'Câu hỏi SQL: Mệnh đề nào dùng để lọc các bản ghi thỏa mãn điều kiện?',
+    options: ['A. ORDER BY', 'B. WHERE', 'C. SELECT', 'D. GROUP BY'],
+    correct: 1,
+    ok: '✓ Chính xác (+0,25đ)! Mệnh đề WHERE dùng để lọc bản ghi theo điều kiện.',
+    bad: '✕ Chưa đúng — hãy thử chọn đáp án B (WHERE).'
+  },
+  {
+    q: 'Câu hỏi HĐH: Hệ điều hành nào sau đây thuộc nhóm phần mềm nguồn mở?',
+    options: ['A. Windows 11', 'B. macOS Sonoma', 'C. Ubuntu Linux', 'D. iOS'],
+    correct: 2,
+    ok: '✓ Chính xác (+0,25đ)! Ubuntu Linux là hệ điều hành nguồn mở phổ biến.',
+    bad: '✕ Chưa đúng — hãy thử chọn đáp án C (Ubuntu Linux).'
+  },
+  {
+    q: 'Câu hỏi CSDL: Khóa chính (Primary Key) trong bảng quan hệ có đặc điểm gì?',
+    options: ['A. Cho phép trùng lặp và NULL', 'B. Xác định duy nhất mỗi bản ghi & không NULL', 'C. Chỉ dùng cho kiểu văn bản', 'D. Không thể liên kết khóa ngoài'],
+    correct: 1,
+    ok: '✓ Chính xác (+0,25đ)! Khóa chính xác định duy nhất từng bản ghi và không nhận giá trị NULL.',
+    bad: '✕ Chưa đúng — hãy thử chọn đáp án B.'
+  }
+];
+let demoIdx = 0;
+
 function demoPick(btn, isCorrect) {
   const buttons = document.querySelectorAll('#landing-quiz-demo button');
   buttons.forEach((b) => {
-    b.className = 'min-h-[44px] p-3 rounded-xl bg-white border border-slate-300 hover:border-[#0B4FD8] text-left font-medium text-slate-800 cursor-pointer transition';
+    b.className = 'min-h-[44px] p-3 rounded-xl bg-white border border-slate-300 hover:border-[#0D9488] text-left font-medium text-slate-800 cursor-pointer transition';
     b.setAttribute('aria-pressed', 'false');
   });
   btn.setAttribute('aria-pressed', 'true');
 
+  const item = LANDING_DEMO_QUESTIONS[demoIdx] || LANDING_DEMO_QUESTIONS[0];
   const feedback = document.getElementById('landing-quiz-feedback');
   feedback.classList.remove('hidden', 'animate-answer-pop');
   void feedback.offsetWidth;
@@ -501,11 +625,35 @@ function demoPick(btn, isCorrect) {
   if (isCorrect) {
     btn.className = 'min-h-[44px] p-3 rounded-xl bg-emerald-50 border-2 border-emerald-600 text-emerald-900 text-left font-bold cursor-pointer transition animate-answer-pop';
     feedback.className = 'mt-3 text-xs font-bold px-3.5 py-2.5 rounded-xl bg-emerald-50 text-[#047857] border border-emerald-200 animate-answer-pop';
-    feedback.textContent = '✓ Chính xác (+0,25đ)! Mệnh đề WHERE dùng để lọc bản ghi theo điều kiện.';
+    feedback.textContent = item.ok;
   } else {
     btn.className = 'min-h-[44px] p-3 rounded-xl bg-rose-50 border-2 border-rose-500 text-rose-900 text-left font-bold cursor-pointer transition animate-answer-pop';
     feedback.className = 'mt-3 text-xs font-bold px-3.5 py-2.5 rounded-xl bg-rose-50 text-[#BE123C] border border-rose-200 animate-answer-pop';
-    feedback.textContent = '✕ Chưa đúng — hãy thử chọn đáp án B (WHERE).';
+    feedback.textContent = item.bad;
+  }
+}
+
+function nextDemoQuestion() {
+  demoIdx = (demoIdx + 1) % LANDING_DEMO_QUESTIONS.length;
+  const item = LANDING_DEMO_QUESTIONS[demoIdx];
+  const qEl = document.getElementById('landing-quiz-question');
+  const cEl = document.getElementById('landing-quiz-counter');
+  const box = document.getElementById('landing-quiz-demo');
+  const feedback = document.getElementById('landing-quiz-feedback');
+  if (qEl) qEl.textContent = item.q;
+  if (cEl) cEl.textContent = `Câu ${demoIdx + 1}/${LANDING_DEMO_QUESTIONS.length} • 24 MCQ (6đ) + 6 Đ/S (4đ)`;
+  if (feedback) feedback.classList.add('hidden');
+  if (box) {
+    box.innerHTML = '';
+    item.options.forEach((opt, i) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.setAttribute('aria-pressed', 'false');
+      b.className = 'min-h-[44px] p-3 rounded-xl bg-white border border-slate-300 hover:border-[#0D9488] text-left font-medium text-slate-800 cursor-pointer transition';
+      b.textContent = opt;
+      b.onclick = () => demoPick(b, i === item.correct);
+      box.appendChild(b);
+    });
   }
 }
 
@@ -554,4 +702,9 @@ document.addEventListener('DOMContentLoaded', () => {
   });
 });
 </script>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js" defer></script>
+<script src="{{ url_for('static', filename='js/landing-3d.js') }}?v=4.0" defer></script>
 {% endblock %}

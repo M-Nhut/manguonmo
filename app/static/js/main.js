@@ -160,10 +160,11 @@ document.addEventListener('DOMContentLoaded', () => {
     alert.addEventListener('focusin', cancelHide);
   });
 
-  // 1. Global Scroll Progress Bar + Sticky Topbar Elevation + Floating Back-to-Top
+  // 1. Global Scroll Progress Bar + Sticky Topbar & Guest Nav Elevation + Floating Back-to-Top
   const globalBar = document.getElementById('global-scroll-progress-fill');
   const readingBar = document.getElementById('reading-progress-fill');
   const topbar = document.querySelector('.app-topbar');
+  const guestNav = document.querySelector('.guest-nav-shell');
   const backTopBtn = document.getElementById('back-to-top-btn');
 
   const onScrollUpdate = () => {
@@ -173,6 +174,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (globalBar) globalBar.style.width = `${pct.toFixed(1)}%`;
     if (readingBar) readingBar.style.width = `${pct.toFixed(1)}%`;
     if (topbar) topbar.classList.toggle('is-scrolled', sy > 12);
+    if (guestNav) guestNav.classList.toggle('is-scrolled', sy > 14);
     if (backTopBtn) backTopBtn.classList.toggle('is-visible', sy > 320);
   };
   onScrollUpdate();
@@ -183,7 +185,7 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
-  // 2. Interactive 3D Micro-Tilt & Radial Pointer Spotlight on Cards (hover devices only)
+  // 2. Interactive 3D Micro-Tilt, Specular Spotlight & Magnetic Buttons (hover devices only)
   if (!prefersReduced && window.matchMedia('(hover: hover)').matches) {
     const bindInteractiveCard = (card, withTilt) => {
       card.addEventListener('pointermove', (e) => {
@@ -193,8 +195,8 @@ document.addEventListener('DOMContentLoaded', () => {
         card.style.setProperty('--mx', `${x}px`);
         card.style.setProperty('--my', `${y}px`);
         if (withTilt && rect.width > 0 && rect.height > 0) {
-          const rx = ((0.5 - y / rect.height) * 4.5).toFixed(2);
-          const ry = ((x / rect.width - 0.5) * 5.0).toFixed(2);
+          const rx = ((0.5 - y / rect.height) * 5.5).toFixed(2);
+          const ry = ((x / rect.width - 0.5) * 6.0).toFixed(2);
           card.style.setProperty('--rx', `${rx}deg`);
           card.style.setProperty('--ry', `${ry}deg`);
         }
@@ -208,6 +210,20 @@ document.addEventListener('DOMContentLoaded', () => {
     };
     document.querySelectorAll('.card-interactive:not(.pro-card-tilt)').forEach((c) => bindInteractiveCard(c, false));
     document.querySelectorAll('.pro-card-tilt').forEach((c) => bindInteractiveCard(c, true));
+
+    // Magnetic pull on primary CTAs ([data-magnetic])
+    document.querySelectorAll('[data-magnetic]').forEach((el) => {
+      const strength = parseFloat(el.getAttribute('data-magnetic') || '0.22');
+      el.addEventListener('pointermove', (e) => {
+        const rect = el.getBoundingClientRect();
+        const dx = (e.clientX - rect.left - rect.width / 2) * strength;
+        const dy = (e.clientY - rect.top - rect.height / 2) * strength;
+        el.style.transform = `translate3d(${dx.toFixed(1)}px, ${dy.toFixed(1)}px, 0)`;
+      }, { passive: true });
+      el.addEventListener('pointerleave', () => {
+        el.style.transform = 'translate3d(0, 0, 0)';
+      }, { passive: true });
+    });
   }
 
   // 3. GSAP + ScrollTrigger Pro Motion Choreography (with IntersectionObserver Fallback!)

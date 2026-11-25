@@ -2,37 +2,22 @@
 {% block title %}Góc Học Tập - {{ current_user.full_name }}{% endblock %}
 
 {% block content %}
-<!-- 1. PRO MAX WELCOME HERO WITH PARALLAX ORBS -->
-<section class="pro-hero-banner p-6 sm:p-7" data-hero-stagger>
-  <div class="pro-mesh-orb w-64 h-64 bg-teal-300 -top-20 -right-12" data-parallax="-14" aria-hidden="true"></div>
-  <div class="pro-mesh-orb pro-mesh-orb-2 w-52 h-52 bg-blue-300 -bottom-24 left-1/3" data-parallax="10" aria-hidden="true"></div>
-
-  <div class="relative z-10 flex flex-wrap justify-between items-center gap-5">
-    <div>
-      <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-teal-50 border border-teal-200 text-[#0F766E] text-xs font-extrabold uppercase tracking-wider mb-2">
-        <span class="w-2 h-2 rounded-full bg-[#0D9488] animate-live-dot" aria-hidden="true"></span>
-        Không Gian Học Tập Cá Nhân
-      </span>
-      <h1 class="font-display text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
-        Xin chào, <span class="text-gradient-brand">{{ current_user.full_name }}</span>
-      </h1>
-      <p class="text-sm text-slate-600 mt-1">
-        Tập trung vào nội dung trọng tâm: chọn nhanh <strong>Chủ đề Tin học 11</strong>, làm đề kiểm tra và theo dõi thứ hạng Đấu Trường.
-      </p>
-    </div>
-
-    <form action="{{ url_for('main.join_classroom') }}" method="POST"
-      class="flex flex-wrap sm:flex-nowrap items-center gap-2.5 w-full lg:w-auto">
-      <label for="join-class-code" class="sr-only">Mã lớp học</label>
-      <input type="text" id="join-class-code" name="code" class="clay-input w-full sm:w-56 font-mono uppercase bg-white/95"
-        placeholder="Nhập mã lớp (VD: TIN11-A1)" autocorrect="off" autocapitalize="characters" spellcheck="false"
-        required>
-      <button type="submit" class="clay-btn clay-btn-primary clay-btn-sm whitespace-nowrap shrink-0">
-        + Tham gia lớp
-      </button>
-    </form>
+<!-- 1. CLEAN SWISS STUDIO HEADER + INLINE JOIN-CLASS BAR -->
+<header class="studio-page-header" data-hero-stagger>
+  <div>
+    <h1>Xin chào, <span class="text-gradient-brand">{{ current_user.full_name }}</span></h1>
   </div>
-</section>
+
+  <form action="{{ url_for('main.join_classroom') }}" method="POST" class="studio-inline-form w-full sm:w-auto">
+    <label for="join-class-code" class="sr-only">Mã lớp học</label>
+    <input type="text" id="join-class-code" name="code" class="w-full sm:w-48 font-mono uppercase"
+      placeholder="Mã lớp (VD: TIN11-A1)" autocorrect="off" autocapitalize="characters" spellcheck="false"
+      required>
+    <button type="submit" data-magnetic="0.14" class="clay-btn clay-btn-primary clay-btn-sm whitespace-nowrap shrink-0">
+      + Tham gia lớp
+    </button>
+  </form>
+</header>
 
 <!-- 2. 3 ESSENTIAL ANIMATED KPI SUMMARY CARDS -->
 {% set score_pct = [100, (avg_score_10 * 10)|int]|min %}

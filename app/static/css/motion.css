@@ -1,22 +1,23 @@
 /* ==========================================================================
-   MOTION SYSTEM v3.0 (UI/UX PRO MAX)
-   Scroll-Driven Choreography, 3D Spotlight Tilt, Poster Shine & Reduced-Motion Safe
+   MOTION SYSTEM v4.0 (UI/UX PRO MAX — SPATIAL 3D & KINETIC CHOREOGRAPHY)
+   WebGL 3D Stage, Perspective Depth Layers, Magnetic Controls, Infinite Marquee,
+   Scroll Choreography, Specular Spotlight & Reduced-Motion Safe
    ========================================================================== */
 
 @keyframes float-ambient {
-  0%, 100% { transform: translateY(0px); }
-  50% { transform: translateY(-8px); }
+  0%, 100% { transform: translate3d(0, 0px, 0); }
+  50% { transform: translate3d(0, -10px, 0); }
 }
 
 @keyframes float-ambient-delayed {
-  0%, 100% { transform: translateY(0px); }
-  50% { transform: translateY(7px); }
+  0%, 100% { transform: translate3d(0, 0px, 0); }
+  50% { transform: translate3d(0, 9px, 0); }
 }
 
 @keyframes orb-drift {
   0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
-  33% { transform: translate3d(18px, -14px, 0) scale(1.06); }
-  66% { transform: translate3d(-12px, 10px, 0) scale(0.96); }
+  33% { transform: translate3d(22px, -16px, 0) scale(1.07); }
+  66% { transform: translate3d(-14px, 12px, 0) scale(0.95); }
 }
 
 @keyframes spring-pop {
@@ -37,12 +38,12 @@
 
 @keyframes pulse-live {
   0%, 100% { opacity: 1; transform: scale(1); }
-  50% { opacity: 0.55; transform: scale(1.25); }
+  50% { opacity: 0.5; transform: scale(1.28); }
 }
 
 @keyframes answer-pop {
   0% { transform: scale(0.985); }
-  50% { transform: scale(1.015); }
+  50% { transform: scale(1.018); }
   100% { transform: scale(1); }
 }
 
@@ -65,6 +66,32 @@
   100% { transform: translateX(240%) skewX(-22deg); }
 }
 
+@keyframes marquee-scroll {
+  0% { transform: translate3d(0, 0, 0); }
+  100% { transform: translate3d(-50%, 0, 0); }
+}
+
+@keyframes orbit-spin-slow {
+  from { transform: rotateX(68deg) rotateZ(0deg); }
+  to { transform: rotateX(68deg) rotateZ(360deg); }
+}
+
+@keyframes orbit-spin-reverse {
+  from { transform: rotateY(58deg) rotateX(24deg) rotateZ(360deg); }
+  to { transform: rotateY(58deg) rotateX(24deg) rotateZ(0deg); }
+}
+
+@keyframes prism-breathe {
+  0%, 100% { transform: translate3d(0, 0, 0) rotateY(-12deg) rotateX(8deg); }
+  50% { transform: translate3d(0, -10px, 16px) rotateY(14deg) rotateX(-6deg); }
+}
+
+@keyframes gradient-pan {
+  0% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+
 /* Global Top Scroll Progress Hairline */
 .global-scroll-progress {
   position: fixed;
@@ -72,7 +99,7 @@
   left: 0;
   right: 0;
   height: 3px;
-  z-index: 90;
+  z-index: 95;
   pointer-events: none;
   background: transparent;
 }
@@ -80,7 +107,7 @@
   height: 100%;
   width: 0%;
   background: var(--gradient-progress);
-  box-shadow: 0 0 10px rgba(13, 148, 136, 0.55);
+  box-shadow: 0 0 12px rgba(13, 148, 136, 0.6);
   transform-origin: left center;
   transition: width 60ms linear;
 }
@@ -90,14 +117,36 @@
   position: absolute;
   border-radius: 9999px;
   pointer-events: none;
-  filter: blur(42px);
-  opacity: 0.34;
-  animation: orb-drift 13s ease-in-out infinite;
+  filter: blur(48px);
+  opacity: 0.36;
+  animation: orb-drift 14s ease-in-out infinite;
   will-change: transform;
 }
 .pro-mesh-orb-2 {
   animation-delay: -5.5s;
-  animation-duration: 16s;
+  animation-duration: 17s;
+}
+.pro-mesh-orb-3 {
+  animation-delay: -9s;
+  animation-duration: 20s;
+}
+
+/* Architectural Dot Grid Backdrop */
+.spatial-dot-grid {
+  background-image: radial-gradient(rgba(15, 23, 42, 0.085) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+
+/* Holographic Perspective Grid (Dark Showcase / 3D Stage) */
+.holo-grid-floor {
+  background-image:
+    linear-gradient(to right, rgba(45, 212, 191, 0.14) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(59, 130, 246, 0.14) 1px, transparent 1px);
+  background-size: 36px 36px;
+  transform: perspective(520px) rotateX(62deg);
+  transform-origin: center top;
+  mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.85), transparent 90%);
+  -webkit-mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.85), transparent 90%);
 }
 
 /* Poster Glossy Shine Sweep on Hover */
@@ -110,7 +159,7 @@
   position: absolute;
   inset: 0;
   width: 48%;
-  background: linear-gradient(90deg, rgba(255,255,255,0) 0%, rgba(255,255,255,0.32) 50%, rgba(255,255,255,0) 100%);
+  background: linear-gradient(90deg, rgba(255,255,255,0) 0%, rgba(255,255,255,0.36) 50%, rgba(255,255,255,0) 100%);
   transform: translateX(-160%) skewX(-22deg);
   pointer-events: none;
   transition: none;
@@ -120,12 +169,12 @@
   animation: shimmer-sweep 0.85s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-/* 3D Micro-Tilt & Radial Pointer Spotlight Card */
+/* 3D Micro-Tilt & Specular Radial Pointer Spotlight Card */
 .pro-card-tilt {
   position: relative;
   transform-style: preserve-3d;
-  transition: transform 0.28s cubic-bezier(0.16, 1, 0.3, 1),
-              box-shadow 0.28s cubic-bezier(0.16, 1, 0.3, 1),
+  transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1),
+              box-shadow 0.3s cubic-bezier(0.16, 1, 0.3, 1),
               border-color 0.22s ease;
   will-change: transform;
 }
@@ -136,7 +185,7 @@
   border-radius: inherit;
   pointer-events: none;
   opacity: 0;
-  background: radial-gradient(360px circle at var(--mx, 50%) var(--my, 50%), rgba(13, 148, 136, 0.12), rgba(11, 79, 216, 0.06) 45%, transparent 72%);
+  background: radial-gradient(380px circle at var(--mx, 50%) var(--my, 50%), rgba(13, 148, 136, 0.14), rgba(11, 79, 216, 0.07) 44%, transparent 72%);
   transition: opacity 0.25s ease;
   z-index: 1;
 }
@@ -144,8 +193,114 @@
   opacity: 1;
 }
 .pro-card-tilt:hover {
-  transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) translateY(-5px);
+  transform: perspective(1000px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) translateY(-6px);
   box-shadow: var(--shadow-hover);
+}
+
+/* Spatial 3D Depth Child Pop-out inside .pro-card-tilt */
+.spatial-pop-sm { transform: translateZ(18px); }
+.spatial-pop-md { transform: translateZ(32px); }
+
+/* Interactive 3D Stage Container (Landing Page) */
+.hero-3d-stage {
+  position: relative;
+  border-radius: 30px;
+  background:
+    radial-gradient(circle at 22% 18%, rgba(45, 212, 191, 0.26), transparent 52%),
+    radial-gradient(circle at 82% 78%, rgba(59, 130, 246, 0.28), transparent 56%),
+    linear-gradient(155deg, #061326 0%, #0A203E 48%, #07192E 100%);
+  border: 1px solid rgba(94, 234, 212, 0.26);
+  box-shadow: var(--shadow-spatial-3d);
+  overflow: hidden;
+  isolation: isolate;
+}
+.hero-3d-stage canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  touch-action: pan-y;
+}
+
+/* Floating Glass Telemetry Badges on 3D Stage */
+.spatial-hud-pill {
+  background: rgba(255, 255, 255, 0.92);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(255, 255, 255, 0.95);
+  box-shadow: 0 18px 40px -12px rgba(15, 23, 42, 0.24), 0 0 0 1px rgba(13, 148, 136, 0.12);
+  transition: transform 0.28s var(--ease-out-expo), box-shadow 0.28s ease;
+}
+.spatial-hud-pill:hover {
+  transform: translateY(-3px) scale(1.02);
+}
+
+/* 3D CSS Prism Sculpture (Auth Pages Showcase) */
+.auth-3d-scene {
+  perspective: 900px;
+  position: relative;
+  width: 196px;
+  height: 196px;
+  margin: 0 auto;
+}
+.auth-3d-orbit {
+  position: absolute;
+  inset: 8px;
+  border-radius: 9999px;
+  border: 1.5px solid rgba(94, 234, 212, 0.45);
+  box-shadow: 0 0 24px rgba(45, 212, 191, 0.22);
+  animation: orbit-spin-slow 12s linear infinite;
+  transform-style: preserve-3d;
+}
+.auth-3d-orbit-2 {
+  inset: 22px;
+  border-color: rgba(147, 197, 253, 0.45);
+  animation: orbit-spin-reverse 9s linear infinite;
+}
+.auth-3d-core {
+  position: absolute;
+  inset: 52px;
+  border-radius: 24px;
+  background: linear-gradient(135deg, rgba(45, 212, 191, 0.92) 0%, rgba(11, 79, 216, 0.95) 60%, rgba(99, 102, 241, 0.92) 100%);
+  box-shadow: 0 22px 46px -8px rgba(13, 148, 136, 0.55), inset 0 1px 1px rgba(255, 255, 255, 0.55);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #FFFFFF;
+  animation: prism-breathe 5.4s ease-in-out infinite;
+  transform-style: preserve-3d;
+}
+
+/* Infinite Kinetic Marquee */
+.kinetic-marquee {
+  position: relative;
+  overflow: hidden;
+  mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+}
+.kinetic-marquee-track {
+  display: flex;
+  width: max-content;
+  gap: 14px;
+  animation: marquee-scroll 34s linear infinite;
+  will-change: transform;
+}
+.kinetic-marquee:hover .kinetic-marquee-track {
+  animation-play-state: paused;
+}
+
+/* Magnetic Button Motion */
+[data-magnetic] {
+  transition: transform 0.24s cubic-bezier(0.16, 1, 0.3, 1),
+              box-shadow 0.24s ease,
+              background-color 0.2s ease,
+              border-color 0.2s ease;
+  will-change: transform;
+}
+
+/* Animated Gradient Accent Pill */
+.animate-gradient-pan {
+  background-size: 200% 200%;
+  animation: gradient-pan 6s ease infinite;
 }
 
 /* Smooth Topic View Transition */
@@ -164,10 +319,10 @@
   gap: 7px;
   padding: 10px 15px;
   border-radius: 9999px;
-  background: rgba(15, 23, 42, 0.9);
+  background: rgba(15, 23, 42, 0.92);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
-  border: 1px solid rgba(45, 212, 191, 0.42);
+  border: 1px solid rgba(45, 212, 191, 0.45);
   color: #FFFFFF;
   font-size: 0.78rem;
   font-weight: 700;
@@ -199,8 +354,8 @@
   transition: opacity 0.52s cubic-bezier(0.16, 1, 0.3, 1), transform 0.56s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-.animate-float-ambient { animation: float-ambient 5.5s ease-in-out infinite; }
-.animate-float-ambient-delayed { animation: float-ambient-delayed 6.5s ease-in-out infinite; }
+.animate-float-ambient { animation: float-ambient 5.2s ease-in-out infinite; }
+.animate-float-ambient-delayed { animation: float-ambient-delayed 6.2s ease-in-out infinite; }
 .animate-spring-pop { animation: spring-pop 0.34s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
 .animate-live-dot { animation: pulse-live 2s ease-in-out infinite; }
 .animate-answer-pop { animation: answer-pop 0.28s cubic-bezier(0.16, 1, 0.3, 1); }
@@ -219,14 +374,20 @@
   .animate-answer-pop,
   .animate-arena-shake,
   .animate-float-score,
+  .animate-gradient-pan,
   .slide-enter-active,
   .pro-mesh-orb,
-  .topic-drawer-enter {
+  .topic-drawer-enter,
+  .kinetic-marquee-track,
+  .auth-3d-orbit,
+  .auth-3d-orbit-2,
+  .auth-3d-core {
     animation: none !important;
     opacity: 1 !important;
     transform: none !important;
   }
-  .pro-card-tilt:hover {
+  .pro-card-tilt:hover,
+  [data-magnetic] {
     transform: none !important;
   }
   .group:hover .poster-shine::after,
