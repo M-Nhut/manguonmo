@@ -308,11 +308,11 @@
   animation: topic-drawer-enter 0.42s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
-/* Floating Back-to-Top Pill */
+/* Floating Back-to-Top Pill (Positioned above BiT-11 Chatbot Mascot FAB) */
 .back-to-top-pill {
   position: fixed;
   right: 22px;
-  bottom: 22px;
+  bottom: 96px;
   z-index: 60;
   display: inline-flex;
   align-items: center;

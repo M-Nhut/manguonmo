@@ -44,7 +44,8 @@
   <!-- 3-Layer Tokens, UI/UX Pro Max v4.0 Spatial Kinetic Studio & Motion System -->
   <link rel="stylesheet" href="{{ url_for('static', filename='css/tokens.css') }}?v=4.0">
   <link rel="stylesheet" href="{{ url_for('static', filename='css/glassmorphism-flat.css') }}?v=4.0">
-  <link rel="stylesheet" href="{{ url_for('static', filename='css/motion.css') }}?v=4.0">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/motion.css') }}?v=4.1">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/chatbot.css') }}?v=1.0">
   {% block extra_css %}{% endblock %}
 </head>
 <body class="text-slate-700 antialiased selection:bg-[#0D9488] selection:text-white {% block body_class %}{% endblock %}">
@@ -146,6 +147,20 @@
                     <span>Đấu trường &amp; BXH</span>
                   </span>
                   <span class="px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 border border-amber-300 font-mono text-[10px] font-extrabold">HOT</span>
+                </a>
+              </li>
+
+              <li>
+                {% set is_forum = request.path.startswith('/forum') %}
+                <a href="{{ url_for('main.forum_feed') }}" {% if is_forum %}aria-current="page"{% endif %} class="sidebar-link {% if is_forum %}active{% endif %}">
+                  <span class="sidebar-link-icon">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+                      <path d="M8 10h8"/>
+                      <path d="M8 14h5"/>
+                    </svg>
+                  </span>
+                  <span>Diễn đàn hỏi bài</span>
                 </a>
               </li>
 
@@ -403,9 +418,98 @@
     <span>Đầu trang</span>
   </button>
 
+  {% if request.endpoint != 'main.take_exam' %}
+  <!-- BiT-11 AI Chatbot Widget (Bottom-Right Animated SVG Mascot + Gemini 3.5 Flash) -->
+  <div id="tin11-chatbot-root" class="bit11-root" aria-label="Trợ lý AI BiT-11">
+    <!-- Chat Drawer Panel -->
+    <section id="tin11-chatbot-panel" class="bit11-panel" role="dialog" aria-label="Trợ lý AI BiT-11 Tin Học 11" aria-hidden="true">
+      <header class="bit11-header">
+        <div class="bit11-header-id">
+          <div class="bit11-header-avatar" aria-hidden="true">
+            <svg class="bit11-mascot-svg is-header" data-mood="idle" viewBox="0 0 64 64" fill="none">
+              <g class="bit11-body-group">
+                <line x1="32" y1="11" x2="32" y2="17" stroke="#CCFBF1" stroke-width="2.8" stroke-linecap="round"/>
+                <circle class="bit11-antenna-orb" cx="32" cy="8.5" r="4" fill="#5EEAD4"/>
+                <rect x="14" y="17" width="36" height="31" rx="13" fill="#FFFFFF" stroke="#99F6E4" stroke-width="2"/>
+                <rect x="19.5" y="23" width="25" height="15" rx="7.5" fill="#0F172A"/>
+                <circle class="bit11-eye-normal" cx="26.5" cy="30.5" r="2.7" fill="#2DD4BF"/>
+                <circle class="bit11-eye-normal" cx="37.5" cy="30.5" r="2.7" fill="#2DD4BF"/>
+                <path class="bit11-eye-happy" d="M23.5 31.2c1.2-2.2 4.8-2.2 6 0" stroke="#5EEAD4" stroke-width="2.4" stroke-linecap="round"/>
+                <path class="bit11-eye-happy" d="M34.5 31.2c1.2-2.2 4.8-2.2 6 0" stroke="#5EEAD4" stroke-width="2.4" stroke-linecap="round"/>
+                <path d="M28 42.5h8" stroke="#0D9488" stroke-width="2.4" stroke-linecap="round"/>
+                <rect x="8.5" y="28" width="4.5" height="10" rx="2.2" fill="#CCFBF1"/>
+                <rect class="bit11-arm-right" x="51" y="25" width="4.8" height="11.5" rx="2.4" fill="#CCFBF1"/>
+                <ellipse cx="32" cy="54" rx="11" ry="3" fill="rgba(15,23,42,0.22)"/>
+              </g>
+            </svg>
+          </div>
+          <div class="min-w-0">
+            <div class="bit11-header-title">BiT-11 • Trợ Lý Tin 11</div>
+            <div class="bit11-header-meta">
+              <span>Trực tuyến</span>
+              <span id="tin11-chatbot-model" class="bit11-model-badge">Gemini 3.5</span>
+            </div>
+          </div>
+        </div>
+        <div class="bit11-header-actions">
+          <button type="button" id="tin11-chatbot-reset" class="bit11-icon-btn" title="Làm mới cuộc trò chuyện" aria-label="Làm mới cuộc trò chuyện">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
+          </button>
+          <button type="button" id="tin11-chatbot-close" class="bit11-icon-btn" title="Đóng (Esc)" aria-label="Đóng hộp thoại trợ lý">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+          </button>
+        </div>
+      </header>
+
+      <div class="bit11-context-bar">
+        <span id="tin11-chatbot-tier">Hồ sơ: Đang tải...</span>
+        <span class="font-mono text-[11px] text-[#0B4FD8]">SGK + Live DB</span>
+      </div>
+
+      <div id="tin11-chatbot-messages" class="bit11-messages" aria-live="polite" aria-relevant="additions"></div>
+      <div id="tin11-chatbot-chips" class="bit11-chips" aria-label="Gợi ý câu hỏi nhanh"></div>
+
+      <form id="tin11-chatbot-form" class="bit11-composer">
+        <label for="tin11-chatbot-input" class="sr-only">Nhập câu hỏi cho BiT-11</label>
+        <input type="text" id="tin11-chatbot-input" class="bit11-input" maxlength="1000" placeholder="Hỏi bài SGK, SQL, đề chưa làm..." autocomplete="off" required>
+        <button type="submit" id="tin11-chatbot-send" class="bit11-send-btn" aria-label="Gửi tin nhắn">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></svg>
+        </button>
+      </form>
+    </section>
+
+    <!-- Bottom-Right Animated Mascot FAB -->
+    <div class="bit11-fab-wrap">
+      <button type="button" id="tin11-chatbot-fab" class="bit11-fab" aria-expanded="false" aria-controls="tin11-chatbot-panel" aria-label="Mở trợ lý AI BiT-11">
+        <span class="bit11-online-dot" aria-hidden="true"></span>
+        <svg class="bit11-mascot-svg" data-mood="idle" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+          <g class="bit11-body-group">
+            <line x1="32" y1="10" x2="32" y2="17" stroke="#CCFBF1" stroke-width="2.8" stroke-linecap="round"/>
+            <circle class="bit11-antenna-orb" cx="32" cy="7.5" r="4.2" fill="#5EEAD4"/>
+            <rect x="14" y="17" width="36" height="31" rx="13" fill="#FFFFFF" stroke="#99F6E4" stroke-width="2"/>
+            <rect x="19.5" y="23" width="25" height="15" rx="7.5" fill="#0F172A"/>
+            <circle class="bit11-eye-normal" cx="26.5" cy="30.5" r="2.8" fill="#2DD4BF"/>
+            <circle class="bit11-eye-normal" cx="37.5" cy="30.5" r="2.8" fill="#2DD4BF"/>
+            <path class="bit11-eye-happy" d="M23.5 31.2c1.2-2.2 4.8-2.2 6 0" stroke="#5EEAD4" stroke-width="2.5" stroke-linecap="round"/>
+            <path class="bit11-eye-happy" d="M34.5 31.2c1.2-2.2 4.8-2.2 6 0" stroke="#5EEAD4" stroke-width="2.5" stroke-linecap="round"/>
+            <path d="M28 42.5h8" stroke="#0D9488" stroke-width="2.5" stroke-linecap="round"/>
+            <rect x="8" y="28" width="4.6" height="10" rx="2.3" fill="#CCFBF1"/>
+            <rect class="bit11-arm-right" x="51.2" y="24.5" width="4.8" height="12" rx="2.4" fill="#CCFBF1"/>
+            <ellipse cx="32" cy="54.5" rx="11" ry="2.8" fill="rgba(2,6,23,0.28)"/>
+          </g>
+        </svg>
+      </button>
+      <span class="bit11-fab-tooltip" aria-hidden="true">Hỏi BiT-11 • Trợ lý AI Tin 11</span>
+    </div>
+  </div>
+  {% endif %}
+
   <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.7/dist/gsap.min.js" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.7/dist/ScrollTrigger.min.js" defer></script>
   <script src="{{ url_for('static', filename='js/main.js') }}?v=4.0" defer></script>
+  {% if request.endpoint != 'main.take_exam' %}
+  <script src="{{ url_for('static', filename='js/chatbot.js') }}?v=1.0" defer></script>
+  {% endif %}
   {% block extra_js %}{% endblock %}
 </body>
 </html>

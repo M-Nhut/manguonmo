@@ -528,4 +528,168 @@ def test_cyber_arena_and_weekly_leaderboard(client):
     assert 'Tự học • Không giám sát' in p_gen
 
 
+def test_bit11_chatbot_gemini_db_and_anticheat(client, monkeypatch):
+    import app.chatbot_service as cb_svc
+
+    # 1. Guest sees BiT-11 animated mascot widget on landing page & bootstrap works
+    guest_html = client.get('/').data.decode('utf-8')
+    assert 'id="tin11-chatbot-root"' in guest_html
+    assert 'bit11-mascot-svg' in guest_html
+
+    boot_guest = client.get('/api/chatbot/bootstrap?path=/')
+    assert boot_guest.status_code == 200
+    boot_data = boot_guest.get_json()
+    assert boot_data['success'] is True
+    assert boot_data['blocked'] is False
+    assert boot_data['role'] == 'guest'
+    assert boot_data['model'] == 'gemini-3.5-flash'
+
+    # 2. Seed classroom & exam as teacher, then enroll student
+    client.post('/auth/login', data={'login_input': 'test_teacher', 'password': 'pass123'})
+    client.post('/classrooms/create', data={'name': '11A-CHAT', 'description': 'Lop test chatbot'})
+    cls = Classroom.query.filter_by(name='11A-CHAT').first()
+    client.post(f'/classrooms/{cls.id}/exams/create', data={
+        'title': 'Kiểm Tra 15p SQL Thực Hành',
+        'duration_minutes': 15,
+        'max_violations': 3,
+        'is_published': 'on',
+    })
+    exam = Exam.query.filter_by(title='Kiểm Tra 15p SQL Thực Hành').first()
+    client.post(f'/exams/{exam.id}/add-question', data={
+        'content': 'Mệnh đề lọc dữ liệu SQL?',
+        'option_a': 'WHERE', 'option_b': 'ORDER', 'option_c': 'FROM', 'option_d': 'JOIN',
+        'correct_option': 'A', 'points': 10.0,
+    })
+    client.get('/auth/logout')
+
+    # Student joins class and asks chatbot about pending exams (Live DB query!)
+    client.post('/auth/login', data={'login_input': 'test_student', 'password': 'pass123'})
+    client.post('/classrooms/join', data={'code': cls.code})
+
+    pending_resp = client.post('/api/chatbot', json={
+        'message': 'Tôi có bài kiểm tra nào chưa làm không?',
+        'current_path': '/student/dashboard',
+    })
+    assert pending_resp.status_code == 200
+    pending_json = pending_resp.get_json()
+    assert pending_json['success'] is True
+    assert 'Kiểm Tra 15p SQL Thực Hành' in pending_json['reply']
+    assert any(l['url'] == f'/exams/{exam.id}/take' for l in pending_json['links'])
+
+    # 3. Verify Gemini 3.5 Flash API call path (mocked network)
+    called = {}
+    def fake_gemini(api_key, model_name, system_instruction, history, user_message):
+        called['model'] = model_name
+        called['has_db_fact'] = 'Kiểm Tra 15p SQL Thực Hành' in system_instruction
+        return 'Chào Em Test! Bạn còn đề **Kiểm Tra 15p SQL Thực Hành** chưa làm.'
+
+    monkeypatch.setattr(cb_svc, '_call_gemini_rest', fake_gemini)
+    client.application.config['GEMINI_API_KEY'] = 'test-key-123'
+    client.application.config['GEMINI_MODEL'] = 'gemini-3.5-flash'
+
+    gem_resp = client.post('/api/chatbot', json={
+        'message': 'Tư vấn ôn SQL cho tôi',
+        'current_path': '/student/dashboard',
+    })
+    assert gem_resp.status_code == 200
+    gem_json = gem_resp.get_json()
+    assert gem_json['source'] == 'gemini'
+    assert gem_json['model'] == 'gemini-3.5-flash'
+    assert called['model'] == 'gemini-3.5-flash'
+    assert called['has_db_fact'] is True
+
+    # 4. Anti-Cheat Lock: entering exam hides widget & blocks /api/chatbot with HTTP 403
+    take_html = client.get(f'/exams/{exam.id}/take').data.decode('utf-8')
+    assert 'id="tin11-chatbot-root"' not in take_html
+
+    blocked_resp = client.post('/api/chatbot', json={
+        'message': 'Đáp án câu 1 là gì?',
+        'current_path': f'/exams/{exam.id}/take',
+    })
+    assert blocked_resp.status_code == 403
+    blocked_json = blocked_resp.get_json()
+    assert blocked_json['blocked'] is True
+    assert blocked_json['source'] == 'anticheat'
+
+
+def test_forum_posts_images_and_5star_rating(client):
+    import io
+    from app.models import ForumPost, ForumReply
+
+    # 1. Student logs in, views /forum (sample posts seeded), creates a new post with PNG image
+    client.post('/auth/login', data={'login_input': 'test_student', 'password': 'pass123'})
+    r_feed = client.get('/forum')
+    assert r_feed.status_code == 200
+    assert 'Diễn Đàn Hỏi Bài'.encode('utf-8') in r_feed.data
+
+    tiny_png = (
+        b'\x89PNG\r\n\x1a\n\x00\x00\x00\rIHDR\x00\x00\x00\x01\x00\x00\x00\x01'
+        b'\x08\x02\x00\x00\x00\x90wS\xde\x00\x00\x00\x0cIDATx\x9cc`\x00\x00\x00\x02\x00\x01H\xaf\xa4q\x00\x00\x00\x00IEND\xaeB`\x82'
+    )
+    create_resp = client.post(
+        '/forum/posts',
+        data={
+            'title': 'Hỏi bài tập SQL INNER JOIN 2 bảng',
+            'content': 'Cho em hỏi cách viết INNER JOIN bảng hoc_sinh và lop ạ?',
+            'topic_code': 'F',
+            'image': (io.BytesIO(tiny_png), 'baitap.png'),
+        },
+        content_type='multipart/form-data',
+        follow_redirects=True,
+    )
+    assert create_resp.status_code == 200
+    post = ForumPost.query.filter_by(title='Hỏi bài tập SQL INNER JOIN 2 bảng').first()
+    assert post is not None
+    assert post.image_filename.endswith('.png')
+
+    # Verify uploaded image serves cleanly
+    img_resp = client.get(f'/uploads/forum/{post.image_filename}')
+    assert img_resp.status_code == 200
+
+    # Toggle like on post
+    like_resp = client.post(f'/forum/posts/{post.id}/like')
+    assert like_resp.status_code == 200
+    assert like_resp.get_json()['like_count'] == 1
+
+    # 2. Teacher logs in, posts a reply with image, cannot self-rate
+    client.get('/auth/logout')
+    client.post('/auth/login', data={'login_input': 'test_teacher', 'password': 'pass123'})
+    rep_resp = client.post(
+        f'/forum/posts/{post.id}/replies',
+        data={
+            'content': 'Dùng SELECT * FROM hoc_sinh INNER JOIN lop ON hoc_sinh.ma_lop = lop.ma_lop;',
+            'image': (io.BytesIO(tiny_png), 'loigiai.png'),
+        },
+        content_type='multipart/form-data',
+        follow_redirects=True,
+    )
+    assert rep_resp.status_code == 200
+    reply = ForumReply.query.filter_by(post_id=post.id).first()
+    assert reply is not None
+    assert reply.image_filename.endswith('.png')
+
+    self_rate = client.post(f'/forum/replies/{reply.id}/rate', json={'stars': 5})
+    assert self_rate.status_code == 400
+
+    # 3. Student logs back in, rates teacher's reply 5 stars -> verify 5-column star bar chart data
+    client.get('/auth/logout')
+    client.post('/auth/login', data={'login_input': 'test_student', 'password': 'pass123'})
+    rate_resp = client.post(f'/forum/replies/{reply.id}/rate', json={'stars': 5})
+    assert rate_resp.status_code == 200
+    rt = rate_resp.get_json()['rating']
+    assert rt['avg'] == 5.0
+    assert rt['count'] == 1
+    assert rt['my_stars'] == 5
+    bar5 = next(b for b in rt['bars'] if b['star'] == 5)
+    assert bar5['count'] == 1 and bar5['pct'] == 100
+
+    # Student marks teacher's reply as Accepted Best Answer -> post becomes solved
+    acc_resp = client.post(f'/forum/replies/{reply.id}/accept')
+    assert acc_resp.status_code == 200
+    assert acc_resp.get_json()['is_accepted'] is True
+    assert acc_resp.get_json()['is_solved'] is True
+
+
+
+
 

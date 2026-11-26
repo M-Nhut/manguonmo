@@ -1,0 +1,637 @@
+{% extends "base.html" %}
+{% block title %}Diễn Đàn Hỏi Bài - Tin học 11 Ứng dụng{% endblock %}
+
+{% block extra_css %}
+<style>
+  .forum-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 20px;
+    align-items: start;
+  }
+  @media (min-width: 1120px) {
+    .forum-grid {
+      grid-template-columns: 235px minmax(0, 1fr) 275px;
+    }
+  }
+  .fb-card {
+    background: #FFFFFF;
+    border: 1px solid #E2E8F0;
+    border-radius: 18px;
+    box-shadow: var(--shadow-card);
+  }
+  .fb-action-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    min-height: 40px;
+    padding: 7px 12px;
+    border-radius: 11px;
+    font-size: 13px;
+    font-weight: 700;
+    color: #475569;
+    background: transparent;
+    border: none;
+    cursor: pointer;
+    transition: background-color 0.16s ease, color 0.16s ease;
+  }
+  .fb-action-btn:hover {
+    background: #F1F5F9;
+    color: #0F172A;
+  }
+  .fb-action-btn.is-liked {
+    color: #0B4FD8;
+    background: #EFF6FF;
+  }
+  .fb-action-btn.is-solved {
+    color: #047857;
+    background: #ECFDF5;
+  }
+
+  /* 5-Star Interactive Selector & Horizontal Bar Chart */
+  .star-btn {
+    padding: 2px;
+    background: transparent;
+    border: none;
+    cursor: pointer;
+    color: #CBD5E1;
+    transition: transform 0.12s ease, color 0.12s ease;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .star-btn:hover:not(:disabled) {
+    transform: scale(1.18);
+  }
+  .star-btn.is-filled {
+    color: #F59E0B;
+  }
+  .star-btn:disabled {
+    cursor: default;
+    opacity: 0.7;
+  }
+
+  .star-bars-panel {
+    background: #F8FAFC;
+    border: 1px solid #E2E8F0;
+    border-radius: 12px;
+    padding: 9px 11px;
+    margin-top: 8px;
+  }
+  .star-bar-row {
+    display: grid;
+    grid-template-columns: 34px 1fr 30px;
+    align-items: center;
+    gap: 8px;
+    font-size: 12px;
+    font-weight: 700;
+    color: #475569;
+    line-height: 1.5;
+  }
+  .star-bar-track {
+    height: 7px;
+    border-radius: 999px;
+    background: #E2E8F0;
+    overflow: hidden;
+  }
+  .star-bar-fill {
+    height: 100%;
+    border-radius: 999px;
+    background: linear-gradient(90deg, #F59E0B 0%, #D97706 100%);
+    transition: width 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  /* Image Lightbox Modal */
+  .forum-lightbox {
+    position: fixed;
+    inset: 0;
+    z-index: 98;
+    background: rgba(2, 6, 23, 0.86);
+    backdrop-filter: blur(8px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+  }
+  .forum-lightbox.hidden {
+    display: none !important;
+  }
+  .forum-lightbox img {
+    max-width: min(960px, 94vw);
+    max-height: 88dvh;
+    border-radius: 16px;
+    box-shadow: 0 28px 60px rgba(0, 0, 0, 0.6);
+    object-fit: contain;
+    background: #0F172A;
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<header class="studio-page-header" data-hero-stagger>
+  <h1>Diễn Đàn Hỏi Bài</h1>
+
+  <form method="GET" action="{{ url_for('main.forum_feed') }}" class="studio-inline-form w-full sm:w-auto">
+    {% if active_topic != 'ALL' %}
+      <input type="hidden" name="topic" value="{{ active_topic }}">
+    {% endif %}
+    {% if status_filter != 'all' %}
+      <input type="hidden" name="status" value="{{ status_filter }}">
+    {% endif %}
+    <label for="forum-search-input" class="sr-only">Tìm bài viết trên diễn đàn</label>
+    <input type="search" id="forum-search-input" name="q" value="{{ search_q }}"
+      placeholder="Tìm câu hỏi SQL, GIMP, bài tập..." class="w-full sm:w-64">
+    <button type="submit" class="clay-btn clay-btn-primary clay-btn-sm shrink-0">Tìm</button>
+  </form>
+</header>
+
+<div class="forum-grid">
+  <!-- LEFT SIDEBAR: TOPIC & STATUS FILTERS -->
+  <aside class="space-y-4 lg:sticky lg:top-[84px]">
+    <div class="fb-card p-3.5">
+      <div class="text-xs font-extrabold uppercase tracking-wider text-slate-500 px-2 mb-2">Chủ đề Tin học 11</div>
+      <nav class="flex flex-wrap lg:flex-col gap-1" aria-label="Lọc chủ đề diễn đàn">
+        {% for t in forum_topics %}
+          {% set is_act = (active_topic == t.code) %}
+          <a href="{{ url_for('main.forum_feed', topic=t.code, status=status_filter, q=search_q) }}"
+             class="px-3 py-2 rounded-xl text-sm font-bold transition flex items-center justify-between {% if is_act %}bg-[#0D9488] text-white shadow-xs{% else %}text-slate-700 hover:bg-slate-100{% endif %}">
+            <span>{{ t.label }}</span>
+          </a>
+        {% endfor %}
+      </nav>
+    </div>
+
+    <div class="fb-card p-3.5">
+      <div class="text-xs font-extrabold uppercase tracking-wider text-slate-500 px-2 mb-2">Trạng thái</div>
+      <div class="flex flex-wrap lg:flex-col gap-1">
+        <a href="{{ url_for('main.forum_feed', topic=active_topic, status='all', q=search_q) }}"
+           class="px-3 py-2 rounded-xl text-sm font-semibold transition {% if status_filter == 'all' %}bg-blue-50 text-[#0B4FD8] font-bold{% else %}text-slate-700 hover:bg-slate-100{% endif %}">
+          Tất cả bài viết
+        </a>
+        <a href="{{ url_for('main.forum_feed', topic=active_topic, status='unsolved', q=search_q) }}"
+           class="px-3 py-2 rounded-xl text-sm font-semibold transition {% if status_filter == 'unsolved' %}bg-amber-50 text-[#B45309] font-bold{% else %}text-slate-700 hover:bg-slate-100{% endif %}">
+          Chưa giải đáp
+        </a>
+        <a href="{{ url_for('main.forum_feed', topic=active_topic, status='solved', q=search_q) }}"
+           class="px-3 py-2 rounded-xl text-sm font-semibold transition {% if status_filter == 'solved' %}bg-emerald-50 text-[#047857] font-bold{% else %}text-slate-700 hover:bg-slate-100{% endif %}">
+          Đã giải đáp
+        </a>
+        <a href="{{ url_for('main.forum_feed', topic=active_topic, status='mine', q=search_q) }}"
+           class="px-3 py-2 rounded-xl text-sm font-semibold transition {% if status_filter == 'mine' %}bg-teal-50 text-[#0F766E] font-bold{% else %}text-slate-700 hover:bg-slate-100{% endif %}">
+          Bài viết của tôi
+        </a>
+      </div>
+    </div>
+  </aside>
+
+  <!-- CENTER FEED: FACEBOOK-STYLE POST COMPOSER + FEED STREAM -->
+  <section class="space-y-5 min-w-0">
+    <!-- Post Composer -->
+    <div class="fb-card p-4 sm:p-5">
+      <form method="POST" action="{{ url_for('main.forum_create_post') }}" enctype="multipart/form-data" class="space-y-3">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-full bg-gradient-to-br from-[#0D9488] to-[#0B4FD8] text-white font-extrabold text-sm flex items-center justify-center shrink-0" aria-hidden="true">
+            {{ current_user.full_name[:1] }}
+          </div>
+          <div class="flex-1 min-w-0">
+            <label for="forum-post-title" class="sr-only">Tiêu đề câu hỏi</label>
+            <input type="text" id="forum-post-title" name="title" required maxlength="200"
+              placeholder="{{ current_user.full_name }} ơi, bạn đang vướng bài tập nào?"
+              class="clay-input min-h-[42px] py-2 text-sm font-semibold bg-slate-50 focus:bg-white">
+          </div>
+        </div>
+
+        <div>
+          <label for="forum-post-content" class="sr-only">Nội dung chi tiết câu hỏi</label>
+          <textarea id="forum-post-content" name="content" rows="3" required maxlength="4000"
+            placeholder="Mô tả chi tiết bài tập, đoạn câu lệnh SQL hoặc lỗi bạn gặp phải..."
+            class="clay-input text-sm bg-slate-50 focus:bg-white resize-y"></textarea>
+        </div>
+
+        <!-- Live Image Preview -->
+        <div id="composer-img-preview-wrap" class="hidden relative rounded-xl overflow-hidden border border-slate-200 bg-slate-50 max-h-64">
+          <img id="composer-img-preview" src="" alt="Xem trước ảnh bài tập" class="w-full max-h-64 object-contain">
+          <button type="button" onclick="clearComposerImage()"
+            class="absolute top-2 right-2 w-8 h-8 rounded-full bg-slate-900/80 hover:bg-slate-900 text-white flex items-center justify-center cursor-pointer"
+            aria-label="Xóa ảnh đính kèm">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+          </button>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-2.5 pt-2 border-t border-slate-100">
+          <div class="flex flex-wrap items-center gap-2">
+            <label for="forum-post-topic" class="sr-only">Chọn chủ đề</label>
+            <select id="forum-post-topic" name="topic_code" class="clay-select min-h-[38px] py-1.5 text-xs font-bold w-auto">
+              {% for t in forum_topics if t.code != 'ALL' %}
+                <option value="{{ t.code }}">{{ t.label }}</option>
+              {% endfor %}
+            </select>
+
+            <label class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-teal-50 hover:bg-teal-100 border border-teal-200 text-[#0F766E] text-xs font-bold cursor-pointer transition">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+                <rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/>
+              </svg>
+              <span>Đính kèm ảnh</span>
+              <input type="file" id="forum-post-image" name="image" accept="image/png,image/jpeg,image/webp,image/gif" class="hidden" onchange="previewComposerImage(this)">
+            </label>
+          </div>
+
+          <button type="submit" data-magnetic="0.14" class="clay-btn clay-btn-primary clay-btn-sm px-5">
+            Đăng bài hỏi
+          </button>
+        </div>
+      </form>
+    </div>
+
+    <!-- Feed Stream -->
+    {% if posts_vm %}
+      {% for item in posts_vm %}
+        {% set p = item.post %}
+        <article id="post-{{ p.id }}" class="fb-card overflow-hidden">
+          <!-- Post Header -->
+          <div class="p-4 sm:p-5 pb-3 flex items-start justify-between gap-3">
+            <div class="flex items-start gap-3 min-w-0">
+              <div class="w-10 h-10 rounded-full {% if p.author.is_teacher %}bg-[#0B4FD8]{% else %}bg-[#0D9488]{% endif %} text-white font-extrabold text-sm flex items-center justify-center shrink-0" aria-hidden="true">
+                {{ p.author.full_name[:1] }}
+              </div>
+              <div class="min-w-0">
+                <div class="flex flex-wrap items-center gap-1.5">
+                  <span class="font-bold text-sm text-slate-900">{{ p.author.full_name }}</span>
+                  <span class="px-2 py-0.5 rounded-md text-xs font-bold {% if p.author.is_admin %}bg-violet-50 text-violet-700 border border-violet-200{% elif p.author.is_teacher %}bg-blue-50 text-[#0B4FD8] border border-blue-200{% else %}bg-slate-100 text-slate-600 border border-slate-200{% endif %}">
+                    {% if p.author.is_admin %}Quản trị{% elif p.author.is_teacher %}Giáo viên{% else %}Học sinh{% endif %}
+                  </span>
+                  {% if p.is_pinned %}
+                    <span class="px-2 py-0.5 rounded-md text-xs font-bold bg-amber-50 text-[#B45309] border border-amber-200">Ghim</span>
+                  {% endif %}
+                  <span id="post-solved-badge-{{ p.id }}" class="{% if not p.is_solved %}hidden {% endif %}px-2 py-0.5 rounded-md text-xs font-bold bg-emerald-50 text-[#047857] border border-emerald-200">Đã giải đáp</span>
+                </div>
+                <div class="flex flex-wrap items-center gap-2 text-xs text-slate-500 mt-0.5">
+                  <span>{{ item.time_ago }}</span>
+                  <span aria-hidden="true">•</span>
+                  <span class="px-2 py-0.5 rounded-md border font-semibold {{ item.topic_meta.badge }}">{{ item.topic_meta.label }}</span>
+                </div>
+              </div>
+            </div>
+
+            {% if item.can_manage %}
+              <div class="flex items-center gap-1 shrink-0">
+                {% if item.can_pin %}
+                  <button type="button" onclick="togglePinPost({{ p.id }})" title="Ghim / Bỏ ghim bài"
+                    class="w-8 h-8 rounded-lg hover:bg-amber-50 text-slate-500 hover:text-[#B45309] flex items-center justify-center cursor-pointer"
+                    aria-label="Ghim hoặc bỏ ghim bài viết">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M12 17v5"/><path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z"/></svg>
+                  </button>
+                {% endif %}
+                <form method="POST" action="{{ url_for('main.forum_delete_post', post_id=p.id) }}" onsubmit="return confirm('Xóa bài viết này khỏi diễn đàn?');">
+                  <button type="submit" title="Xóa bài viết"
+                    class="w-8 h-8 rounded-lg hover:bg-rose-50 text-slate-500 hover:text-[#BE123C] flex items-center justify-center cursor-pointer"
+                    aria-label="Xóa bài viết">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+                  </button>
+                </form>
+              </div>
+            {% endif %}
+          </div>
+
+          <!-- Post Content -->
+          <div class="px-4 sm:px-5 pb-3.5 space-y-2.5">
+            <h2 class="font-display text-lg font-extrabold text-slate-900 leading-snug">{{ p.title }}</h2>
+            <p class="text-sm text-slate-700 leading-relaxed whitespace-pre-line">{{ p.content }}</p>
+
+            {% if p.image_filename %}
+              <button type="button" onclick="openForumLightbox('{{ url_for('main.serve_forum_image', filename=p.image_filename) }}')"
+                class="block w-full rounded-2xl overflow-hidden border border-slate-200 bg-slate-50 cursor-pointer group">
+                <img src="{{ url_for('main.serve_forum_image', filename=p.image_filename) }}"
+                     alt="Ảnh bài tập đính kèm"
+                     loading="lazy"
+                     class="w-full max-h-[420px] object-contain bg-slate-950/5 group-hover:scale-[1.01] transition">
+              </button>
+            {% endif %}
+          </div>
+
+          <!-- Facebook Action Strip -->
+          <div class="px-3 py-1.5 border-y border-slate-100 grid grid-cols-2 sm:grid-cols-3 gap-1">
+            <button type="button" id="like-btn-{{ p.id }}" onclick="toggleLikePost({{ p.id }})"
+              class="fb-action-btn {% if item.liked_by_me %}is-liked{% endif %}">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="{% if item.liked_by_me %}currentColor{% else %}none{% endif %}" stroke="currentColor" stroke-width="2.1" aria-hidden="true">
+                <path d="M7 10v12"/><path d="M15 5.88 14 10h5.83a2 2 0 0 1 1.92 2.56l-2.33 8A2 2 0 0 1 17.5 22H4a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2h2.76a2 2 0 0 0 1.79-1.11L12 2h0a3.13 3.13 0 0 1 3 3.88Z"/>
+              </svg>
+              <span>Hữu ích (<span id="like-count-{{ p.id }}">{{ item.like_count }}</span>)</span>
+            </button>
+
+            <button type="button" onclick="document.getElementById('reply-input-{{ p.id }}').focus()" class="fb-action-btn">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" aria-hidden="true">
+                <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+              </svg>
+              <span>Phản hồi ({{ item.replies|length }})</span>
+            </button>
+
+            {% if item.can_manage %}
+              <button type="button" id="solve-btn-{{ p.id }}" onclick="toggleSolvePost({{ p.id }})"
+                class="fb-action-btn col-span-2 sm:col-span-1 {% if p.is_solved %}is-solved{% endif %}">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+                  <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/>
+                </svg>
+                <span id="solve-label-{{ p.id }}">{% if p.is_solved %}Đã giải đáp{% else %}Đánh dấu xong{% endif %}</span>
+              </button>
+            {% endif %}
+          </div>
+
+          <!-- Replies + 5-Star Bar Chart Section -->
+          <div class="p-4 sm:p-5 bg-slate-50/70 space-y-3.5">
+            {% for r_vm in item.replies %}
+              {% set rep = r_vm.reply %}
+              {% set rt = r_vm.rating %}
+              <div id="reply-{{ rep.id }}" class="rounded-2xl bg-white border {% if rep.is_accepted %}border-emerald-300 ring-1 ring-emerald-200{% else %}border-slate-200{% endif %} p-3.5 sm:p-4">
+                <div class="flex items-start justify-between gap-2.5">
+                  <div class="flex items-center gap-2.5 min-w-0">
+                    <div class="w-8 h-8 rounded-full {% if rep.author.is_teacher %}bg-[#0B4FD8]{% else %}bg-slate-700{% endif %} text-white font-bold text-xs flex items-center justify-center shrink-0" aria-hidden="true">
+                      {{ rep.author.full_name[:1] }}
+                    </div>
+                    <div class="min-w-0">
+                      <div class="flex flex-wrap items-center gap-1.5">
+                        <span class="text-sm font-bold text-slate-900">{{ rep.author.full_name }}</span>
+                        {% if rep.author.is_teacher %}
+                          <span class="px-1.5 py-0.5 rounded bg-blue-50 text-[#0B4FD8] text-xs font-bold">Giáo viên</span>
+                        {% endif %}
+                        {% if rep.is_accepted %}
+                          <span class="px-2 py-0.5 rounded-full bg-emerald-50 border border-emerald-200 text-[#047857] text-xs font-extrabold">Lời giải chuẩn</span>
+                        {% endif %}
+                      </div>
+                      <span class="text-xs text-slate-500">{{ r_vm.time_ago }}</span>
+                    </div>
+                  </div>
+
+                  {% if item.can_manage %}
+                    <button type="button" onclick="toggleAcceptReply({{ rep.id }})"
+                      class="px-2.5 py-1 rounded-lg border text-xs font-bold cursor-pointer transition shrink-0 {% if rep.is_accepted %}bg-emerald-50 border-emerald-300 text-[#047857]{% else %}bg-white border-slate-300 text-slate-600 hover:border-emerald-500 hover:text-[#047857]{% endif %}">
+                      {% if rep.is_accepted %}Bỏ chọn chuẩn{% else %}Chọn lời giải chuẩn{% endif %}
+                    </button>
+                  {% endif %}
+                </div>
+
+                <p class="text-sm text-slate-800 leading-relaxed whitespace-pre-line mt-2.5">{{ rep.content }}</p>
+
+                {% if rep.image_filename %}
+                  <button type="button" onclick="openForumLightbox('{{ url_for('main.serve_forum_image', filename=rep.image_filename) }}')"
+                    class="mt-2.5 block rounded-xl overflow-hidden border border-slate-200 max-w-md cursor-pointer">
+                    <img src="{{ url_for('main.serve_forum_image', filename=rep.image_filename) }}"
+                         alt="Ảnh lời giải đính kèm" loading="lazy"
+                         class="w-full max-h-64 object-contain bg-slate-50">
+                  </button>
+                {% endif %}
+
+                <!-- Interactive 5-Star Rating + 5-Column Bar Breakdown -->
+                <div class="mt-3 pt-3 border-t border-slate-100">
+                  <div class="flex flex-wrap items-center justify-between gap-2">
+                    <div class="flex items-center gap-2">
+                      <span class="text-xs font-bold text-slate-600">Đánh giá lời giải:</span>
+                      <div class="inline-flex items-center" role="group" aria-label="Đánh giá câu trả lời từ 1 đến 5 sao" data-reply-stars="{{ rep.id }}">
+                        {% for s in range(1, 6) %}
+                          <button type="button"
+                                  class="star-btn {% if s <= rt.my_stars %}is-filled{% endif %}"
+                                  {% if not r_vm.can_rate %}disabled title="Không thể tự đánh giá câu trả lời của mình"{% else %}onclick="rateForumReply({{ rep.id }}, {{ s }})" title="Chấm {{ s }} sao"{% endif %}
+                                  aria-label="Chấm {{ s }} sao">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                              <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
+                            </svg>
+                          </button>
+                        {% endfor %}
+                      </div>
+                    </div>
+
+                    <div class="flex items-center gap-2 text-xs font-bold">
+                      <span class="font-mono text-[#B45309] bg-amber-50 border border-amber-200 px-2 py-0.5 rounded-md" id="reply-avg-{{ rep.id }}">
+                        {{ rt.avg }} / 5.0 ★ ({{ rt.count }})
+                      </span>
+                    </div>
+                  </div>
+
+                  <!-- 5-Star Horizontal Bar Chart (5★ -> 1★) -->
+                  <div class="star-bars-panel" id="reply-bars-{{ rep.id }}">
+                    {% for b in rt.bars %}
+                      <div class="star-bar-row">
+                        <span class="font-mono text-[#92400E]">{{ b.star }}★</span>
+                        <div class="star-bar-track" role="progressbar" aria-valuenow="{{ b.pct }}" aria-valuemin="0" aria-valuemax="100" aria-label="Tỷ lệ {{ b.star }} sao">
+                          <div class="star-bar-fill" data-bar-star="{{ b.star }}" style="width: {{ b.pct }}%;"></div>
+                        </div>
+                        <span class="font-mono text-right text-slate-600" data-count-star="{{ b.star }}">{{ b.count }}</span>
+                      </div>
+                    {% endfor %}
+                  </div>
+                </div>
+              </div>
+            {% endfor %}
+
+            <!-- Reply Composer -->
+            <form method="POST" action="{{ url_for('main.forum_create_reply', post_id=p.id) }}" enctype="multipart/form-data" class="flex flex-col gap-2 pt-1">
+              <div class="flex items-start gap-2.5">
+                <div class="w-8 h-8 rounded-full bg-gradient-to-br from-[#0D9488] to-[#0B4FD8] text-white font-bold text-xs flex items-center justify-center shrink-0 mt-1" aria-hidden="true">
+                  {{ current_user.full_name[:1] }}
+                </div>
+                <div class="flex-1 min-w-0 flex flex-col sm:flex-row gap-2">
+                  <label for="reply-input-{{ p.id }}" class="sr-only">Viết câu trả lời phản hồi</label>
+                  <input type="text" id="reply-input-{{ p.id }}" name="content" required maxlength="3000"
+                    placeholder="Viết lời giải hoặc gợi ý cho câu hỏi này..."
+                    class="clay-input min-h-[40px] py-2 text-sm bg-white">
+                  <div class="flex items-center gap-1.5 shrink-0">
+                    <label class="inline-flex items-center justify-center w-10 h-10 rounded-xl bg-white hover:bg-teal-50 border border-slate-300 hover:border-[#0D9488] text-slate-600 hover:text-[#0F766E] cursor-pointer transition" title="Đính kèm ảnh lời giải">
+                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" aria-hidden="true">
+                        <rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/>
+                      </svg>
+                      <input type="file" name="image" accept="image/png,image/jpeg,image/webp,image/gif" class="hidden" onchange="showReplyFileName(this, {{ p.id }})">
+                    </label>
+                    <button type="submit" class="clay-btn clay-btn-primary clay-btn-sm min-h-[40px] px-4">Gửi</button>
+                  </div>
+                </div>
+              </div>
+              <div id="reply-file-label-{{ p.id }}" class="hidden text-xs font-semibold text-[#0F766E] pl-10"></div>
+            </form>
+          </div>
+        </article>
+      {% endfor %}
+    {% else %}
+      <div class="fb-card p-10 text-center space-y-2">
+        <div class="font-display text-lg font-extrabold text-slate-900">Chưa có bài hỏi nào phù hợp</div>
+        <p class="text-sm text-slate-600">Hãy là người đầu tiên đăng câu hỏi bài tập ở khung phía trên nhé!</p>
+      </div>
+    {% endif %}
+  </section>
+
+  <!-- RIGHT SIDEBAR: COMMUNITY STATS & TOP HELPERS -->
+  <aside class="space-y-4 lg:sticky lg:top-[84px]">
+    <div class="fb-card p-4 space-y-3">
+      <div class="text-xs font-extrabold uppercase tracking-wider text-slate-500">Tổng quan cộng đồng</div>
+      <div class="grid grid-cols-3 gap-2 text-center">
+        <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200">
+          <div class="font-mono text-lg font-extrabold text-slate-900">{{ forum_stats.total_posts }}</div>
+          <div class="text-xs font-semibold text-slate-600">Bài hỏi</div>
+        </div>
+        <div class="p-2.5 rounded-xl bg-emerald-50 border border-emerald-200">
+          <div class="font-mono text-lg font-extrabold text-[#047857]">{{ forum_stats.solved_posts }}</div>
+          <div class="text-xs font-semibold text-[#047857]">Đã giải</div>
+        </div>
+        <div class="p-2.5 rounded-xl bg-blue-50 border border-blue-200">
+          <div class="font-mono text-lg font-extrabold text-[#0B4FD8]">{{ forum_stats.total_replies }}</div>
+          <div class="text-xs font-semibold text-[#0B4FD8]">Phản hồi</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="fb-card p-4 space-y-3">
+      <div class="text-xs font-extrabold uppercase tracking-wider text-slate-500">Top Người Giải Bài (5★)</div>
+      {% if top_helpers %}
+        <ul class="space-y-2.5">
+          {% for h in top_helpers %}
+            <li class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2.5 min-w-0">
+                <span class="w-7 h-7 rounded-full bg-amber-50 border border-amber-200 text-[#B45309] font-mono text-xs font-extrabold flex items-center justify-center shrink-0">
+                  {{ loop.index }}
+                </span>
+                <div class="min-w-0">
+                  <div class="text-sm font-bold text-slate-900 truncate">{{ h.full_name }}</div>
+                  <div class="text-xs text-slate-500">{{ h.rating_count }} lượt chấm</div>
+                </div>
+              </div>
+              <span class="font-mono text-xs font-extrabold text-[#B45309] bg-amber-50 border border-amber-200 px-2 py-0.5 rounded-md shrink-0">
+                {{ h.avg_stars }} ★
+              </span>
+            </li>
+          {% endfor %}
+        </ul>
+      {% else %}
+        <p class="text-xs text-slate-600">Hãy phản hồi và nhận đánh giá 5★ để xuất hiện trên bảng vinh danh!</p>
+      {% endif %}
+    </div>
+  </aside>
+</div>
+
+<!-- Lightbox Image Viewer Modal -->
+<div id="forum-lightbox" class="forum-lightbox hidden" role="dialog" aria-modal="true" aria-label="Xem ảnh phóng to" onclick="closeForumLightbox()">
+  <img id="forum-lightbox-img" src="" alt="Ảnh phóng to" onclick="event.stopPropagation()">
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  function previewComposerImage(input) {
+    const wrap = document.getElementById('composer-img-preview-wrap');
+    const img = document.getElementById('composer-img-preview');
+    if (input.files && input.files[0]) {
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        img.src = e.target.result;
+        wrap.classList.remove('hidden');
+      };
+      reader.readAsDataURL(input.files[0]);
+    }
+  }
+
+  function clearComposerImage() {
+    const inp = document.getElementById('forum-post-image');
+    const wrap = document.getElementById('composer-img-preview-wrap');
+    const img = document.getElementById('composer-img-preview');
+    if (inp) inp.value = '';
+    if (img) img.src = '';
+    if (wrap) wrap.classList.add('hidden');
+  }
+
+  function showReplyFileName(input, postId) {
+    const el = document.getElementById(`reply-file-label-${postId}`);
+    if (!el) return;
+    if (input.files && input.files[0]) {
+      el.textContent = `Ảnh đính kèm: ${input.files[0].name}`;
+      el.classList.remove('hidden');
+    } else {
+      el.classList.add('hidden');
+    }
+  }
+
+  function openForumLightbox(src) {
+    const lb = document.getElementById('forum-lightbox');
+    const img = document.getElementById('forum-lightbox-img');
+    if (!lb || !img) return;
+    img.src = src;
+    lb.classList.remove('hidden');
+  }
+
+  function closeForumLightbox() {
+    const lb = document.getElementById('forum-lightbox');
+    if (lb) lb.classList.add('hidden');
+  }
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') closeForumLightbox();
+  });
+
+  async function toggleLikePost(postId) {
+    const res = await fetch(`/forum/posts/${postId}/like`, { method: 'POST' });
+    if (!res.ok) return;
+    const data = await res.json();
+    const btn = document.getElementById(`like-btn-${postId}`);
+    const cnt = document.getElementById(`like-count-${postId}`);
+    if (cnt) cnt.textContent = data.like_count;
+    if (btn) {
+      btn.classList.toggle('is-liked', Boolean(data.liked));
+      const svg = btn.querySelector('svg');
+      if (svg) svg.setAttribute('fill', data.liked ? 'currentColor' : 'none');
+    }
+  }
+
+  async function toggleSolvePost(postId) {
+    const res = await fetch(`/forum/posts/${postId}/solve`, { method: 'POST' });
+    if (!res.ok) return;
+    const data = await res.json();
+    const badge = document.getElementById(`post-solved-badge-${postId}`);
+    const btn = document.getElementById(`solve-btn-${postId}`);
+    const lbl = document.getElementById(`solve-label-${postId}`);
+    if (badge) badge.classList.toggle('hidden', !data.is_solved);
+    if (btn) btn.classList.toggle('is-solved', Boolean(data.is_solved));
+    if (lbl) lbl.textContent = data.is_solved ? 'Đã giải đáp' : 'Đánh dấu xong';
+  }
+
+  async function togglePinPost(postId) {
+    const res = await fetch(`/forum/posts/${postId}/pin`, { method: 'POST' });
+    if (res.ok) window.location.reload();
+  }
+
+  async function toggleAcceptReply(replyId) {
+    const res = await fetch(`/forum/replies/${replyId}/accept`, { method: 'POST' });
+    if (res.ok) window.location.reload();
+  }
+
+  async function rateForumReply(replyId, stars) {
+    const res = await fetch(`/forum/replies/${replyId}/rate`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ stars }),
+    });
+    const data = await res.json();
+    if (!res.ok || !data.success) return;
+
+    const rt = data.rating;
+    // Update interactive stars
+    const starBtns = document.querySelectorAll(`[data-reply-stars="${replyId}"] .star-btn`);
+    starBtns.forEach((b, idx) => b.classList.toggle('is-filled', idx + 1 <= rt.my_stars));
+
+    // Update average badge
+    const avgEl = document.getElementById(`reply-avg-${replyId}`);
+    if (avgEl) avgEl.textContent = `${rt.avg} / 5.0 ★ (${rt.count})`;
+
+    // Update 5-column horizontal bar chart live!
+    const barsWrap = document.getElementById(`reply-bars-${replyId}`);
+    if (barsWrap && Array.isArray(rt.bars)) {
+      rt.bars.forEach((b) => {
+        const fill = barsWrap.querySelector(`[data-bar-star="${b.star}"]`);
+        const cnt = barsWrap.querySelector(`[data-count-star="${b.star}"]`);
+        if (fill) {
+          fill.style.width = `${b.pct}%`;
+          if (fill.parentElement) fill.parentElement.setAttribute('aria-valuenow', String(b.pct));
+        }
+        if (cnt) cnt.textContent = String(b.count);
+      });
+    }
+  }
+</script>
+{% endblock %}

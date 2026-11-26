@@ -188,3 +188,59 @@ class GameScore(db.Model):
     player = db.relationship('User', backref=db.backref('game_scores', lazy='dynamic'))
     classroom = db.relationship('Classroom', backref=db.backref('game_scores', lazy='dynamic'))
 
+
+class ForumPost(db.Model):
+    __tablename__ = 'forum_posts'
+
+    id = db.Column(db.Integer, primary_key=True)
+    author_id = db.Column(db.Integer, db.ForeignKey('users.id'), nullable=False, index=True)
+    topic_code = db.Column(db.String(20), default='ALL', nullable=False, index=True)  # A, C, F, E, HOMEWORK, ALL
+    title = db.Column(db.String(200), nullable=False)
+    content = db.Column(db.Text, nullable=False)
+    image_filename = db.Column(db.String(255), default='')
+    is_solved = db.Column(db.Boolean, default=False, nullable=False)
+    is_pinned = db.Column(db.Boolean, default=False, nullable=False)
+    created_at = db.Column(db.DateTime, default=datetime.utcnow, index=True)
+    updated_at = db.Column(db.DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
+
+    author = db.relationship('User', backref=db.backref('forum_posts', lazy='dynamic'))
+    likes = db.relationship('ForumPostLike', backref='post', lazy='dynamic', cascade='all, delete-orphan')
+    replies = db.relationship('ForumReply', backref='post', lazy='dynamic', cascade='all, delete-orphan')
+
+
+class ForumPostLike(db.Model):
+    __tablename__ = 'forum_post_likes'
+    __table_args__ = (db.UniqueConstraint('post_id', 'user_id', name='uq_forum_post_like'),)
+
+    id = db.Column(db.Integer, primary_key=True)
+    post_id = db.Column(db.Integer, db.ForeignKey('forum_posts.id'), nullable=False, index=True)
+    user_id = db.Column(db.Integer, db.ForeignKey('users.id'), nullable=False, index=True)
+    created_at = db.Column(db.DateTime, default=datetime.utcnow)
+
+
+class ForumReply(db.Model):
+    __tablename__ = 'forum_replies'
+
+    id = db.Column(db.Integer, primary_key=True)
+    post_id = db.Column(db.Integer, db.ForeignKey('forum_posts.id'), nullable=False, index=True)
+    author_id = db.Column(db.Integer, db.ForeignKey('users.id'), nullable=False, index=True)
+    content = db.Column(db.Text, nullable=False)
+    image_filename = db.Column(db.String(255), default='')
+    is_accepted = db.Column(db.Boolean, default=False, nullable=False)
+    created_at = db.Column(db.DateTime, default=datetime.utcnow, index=True)
+
+    author = db.relationship('User', backref=db.backref('forum_replies', lazy='dynamic'))
+    ratings = db.relationship('ForumReplyRating', backref='reply', lazy='dynamic', cascade='all, delete-orphan')
+
+
+class ForumReplyRating(db.Model):
+    __tablename__ = 'forum_reply_ratings'
+    __table_args__ = (db.UniqueConstraint('reply_id', 'user_id', name='uq_forum_reply_rating'),)
+
+    id = db.Column(db.Integer, primary_key=True)
+    reply_id = db.Column(db.Integer, db.ForeignKey('forum_replies.id'), nullable=False, index=True)
+    user_id = db.Column(db.Integer, db.ForeignKey('users.id'), nullable=False, index=True)
+    stars = db.Column(db.Integer, nullable=False)  # 1..5
+    created_at = db.Column(db.DateTime, default=datetime.utcnow)
+
+

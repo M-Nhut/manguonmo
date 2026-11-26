@@ -14,7 +14,8 @@ from werkzeug.utils import secure_filename
 
 from app.models import (
     db, User, Classroom, Course, Lesson, Material, 
-    Exam, Question, ExamSubmission, ProctoringLog, GameScore
+    Exam, Question, ExamSubmission, ProctoringLog, GameScore,
+    ForumPost, ForumPostLike, ForumReply, ForumReplyRating
 )
 from app.auth import admin_required, teacher_required
 from app.utils import (
@@ -2217,4 +2218,443 @@ def update_user_role(user_id):
         flash(f'Đã cập nhật vai trò của {user.full_name} thành {new_role.upper()}!', 'success')
         
     return redirect(url_for('main.admin_manage'))
+
+
+# =========================================================================
+# BIT-11 AI CHATBOT API (GEMINI 3.5 FLASH + LIVE DB + ANTI-CHEAT LOCK)
+# =========================================================================
+
+@main_bp.route('/api/chatbot/bootstrap', methods=['GET'])
+def api_chatbot_bootstrap():
+    from app.chatbot_service import build_bootstrap_payload
+    current_path = (request.args.get('path') or '').strip()[:200]
+    payload = build_bootstrap_payload(current_user, current_path=current_path)
+    return jsonify(payload), 200
+
+
+@main_bp.route('/api/chatbot', methods=['POST'])
+def api_chatbot():
+    from app.chatbot_service import process_chat_message
+    data = request.get_json(silent=True) or {}
+    message = data.get('message', '')
+    history = data.get('history') if isinstance(data.get('history'), list) else []
+    current_path = str(data.get('current_path') or '').strip()[:200]
+    client_key = f'user:{current_user.id}' if current_user.is_authenticated else f'ip:{request.remote_addr or "local"}'
+    payload, status_code = process_chat_message(
+        user=current_user,
+        message=message,
+        history=history,
+        current_path=current_path,
+        client_key=client_key,
+    )
+    return jsonify(payload), status_code
+
+
+# =========================================================================
+# DIỄN ĐÀN HỎI BÀI KIỂU FACEBOOK + ĐÁNH GIÁ CỘT 5 SAO (/forum)
+# =========================================================================
+
+FORUM_TOPICS = [
+    {'code': 'ALL', 'label': 'Tất cả bài hỏi', 'badge': 'bg-slate-100 text-slate-700 border-slate-200'},
+    {'code': 'F', 'label': 'CSDL & SQL', 'badge': 'bg-indigo-50 text-indigo-700 border-indigo-200'},
+    {'code': 'A', 'label': 'HĐH & Phần cứng', 'badge': 'bg-blue-50 text-[#0B4FD8] border-blue-200'},
+    {'code': 'C', 'label': 'Đám mây & An toàn số', 'badge': 'bg-teal-50 text-[#0F766E] border-teal-200'},
+    {'code': 'E', 'label': 'GIMP & Dựng phim', 'badge': 'bg-amber-50 text-[#B45309] border-amber-200'},
+    {'code': 'HOMEWORK', 'label': 'Bài tập & Đề thi', 'badge': 'bg-rose-50 text-[#BE123C] border-rose-200'},
+]
+FORUM_TOPIC_MAP = {t['code']: t for t in FORUM_TOPICS}
+FORUM_IMAGE_MAX_BYTES = 5 * 1024 * 1024  # 5 MB
+
+
+def _forum_upload_dir():
+    folder = os.path.join(current_app.config['UPLOAD_FOLDER'], 'forum')
+    os.makedirs(folder, exist_ok=True)
+    return folder
+
+
+def _save_forum_image(file_storage):
+    """Validate and save an uploaded forum image. Returns (filename, error_msg)."""
+    if not file_storage or not file_storage.filename:
+        return '', None
+    if not allowed_image_file(file_storage.filename):
+        return '', 'Chỉ hỗ trợ ảnh định dạng PNG, JPG, JPEG, WEBP hoặc GIF.'
+    file_storage.stream.seek(0, os.SEEK_END)
+    size = file_storage.stream.tell()
+    file_storage.stream.seek(0)
+    if size > FORUM_IMAGE_MAX_BYTES:
+        return '', 'Ảnh đính kèm tối đa 5 MB.'
+    ext = file_storage.filename.rsplit('.', 1)[1].lower()
+    fname = f'forum_{uuid.uuid4().hex}.{ext}'
+    file_storage.save(os.path.join(_forum_upload_dir(), fname))
+    return fname, None
+
+
+def _remove_forum_image(fname):
+    if not fname:
+        return
+    safe = os.path.basename(fname)
+    path = os.path.join(_forum_upload_dir(), safe)
+    if os.path.isfile(path):
+        try:
+            os.remove(path)
+        except OSError:
+            pass
+
+
+def _format_relative_vi(dt):
+    if not dt:
+        return 'Vừa xong'
+    diff = max(0, int((datetime.utcnow() - dt).total_seconds()))
+    if diff < 60:
+        return 'Vừa xong'
+    if diff < 3600:
+        return f'{diff // 60} phút trước'
+    if diff < 86400:
+        return f'{diff // 3600} giờ trước'
+    if diff < 86400 * 7:
+        return f'{diff // 86400} ngày trước'
+    return dt.strftime('%d/%m/%Y %H:%M')
+
+
+def _build_reply_rating_summary(reply, user_id):
+    rows = reply.ratings.all()
+    counts = {5: 0, 4: 0, 3: 0, 2: 0, 1: 0}
+    my_stars = 0
+    total = len(rows)
+    total_stars = 0
+    for r in rows:
+        s = int(r.stars)
+        if s in counts:
+            counts[s] += 1
+            total_stars += s
+        if r.user_id == user_id:
+            my_stars = s
+    avg = round(total_stars / total, 1) if total else 0.0
+    bars = [
+        {
+            'star': star,
+            'count': counts[star],
+            'pct': round((counts[star] / total) * 100) if total else 0,
+        }
+        for star in (5, 4, 3, 2, 1)
+    ]
+    return {
+        'avg': avg,
+        'count': total,
+        'my_stars': my_stars,
+        'bars': bars,
+    }
+
+
+def _ensure_sample_forum_posts():
+    """Seed 2 realistic Tin học 11 Q&A posts if the forum is empty so first visit feels alive."""
+    if ForumPost.query.count() > 0:
+        return
+    student = User.query.filter_by(role='student').first() or User.query.first()
+    teacher = User.query.filter_by(role='teacher').first() or User.query.filter_by(role='admin').first() or student
+    if not student:
+        return
+
+    p1 = ForumPost(
+        author_id=student.id,
+        topic_code='F',
+        title='Phân biệt WHERE và HAVING khi viết truy vấn SQL?',
+        content=(
+            'Em đang làm bài tập Chủ đề 6 về câu lệnh SQL. Khi nào mình dùng mệnh đề WHERE, '
+            'khi nào phải dùng HAVING ạ? Thầy cô và các bạn cho em xin 1 ví dụ ngắn dễ nhớ với!'
+        ),
+        is_solved=True,
+        is_pinned=True,
+    )
+    p2 = ForumPost(
+        author_id=student.id,
+        topic_code='E',
+        title='Xuất ảnh nền trong suốt trong GIMP nên chọn PNG hay JPG?',
+        content=(
+            'Em đã thêm kênh Alpha và xóa nền trong GIMP, nhưng khi Export ra file JPG thì nền lại bị trắng. '
+            'Cho em hỏi cần chỉnh gì để giữ nền trong suốt ạ?'
+        ),
+        is_solved=False,
+    )
+    db.session.add_all([p1, p2])
+    db.session.flush()
+
+    if teacher:
+        r1 = ForumReply(
+            post_id=p1.id,
+            author_id=teacher.id,
+            content=(
+                'Mẹo nhớ nhanh:\n'
+                '• WHERE lọc từng bản ghi TRƯỚC khi gom nhóm (GROUP BY).\n'
+                '• HAVING lọc trên kết quả SAU khi gom nhóm (thường đi với COUNT, AVG, SUM).\n'
+                'Ví dụ: SELECT ma_lop, COUNT(*) FROM hoc_sinh GROUP BY ma_lop HAVING COUNT(*) >= 30;'
+            ),
+            is_accepted=True,
+        )
+        db.session.add(r1)
+        db.session.flush()
+        if student.id != teacher.id:
+            db.session.add(ForumReplyRating(reply_id=r1.id, user_id=student.id, stars=5))
+    db.session.commit()
+
+
+@main_bp.route('/uploads/forum/<path:filename>')
+@login_required
+def serve_forum_image(filename):
+    safe = os.path.basename(filename)
+    if safe != filename or not allowed_image_file(safe):
+        abort(404)
+    return send_from_directory(_forum_upload_dir(), safe)
+
+
+@main_bp.route('/forum', methods=['GET'])
+@login_required
+def forum_feed():
+    _ensure_sample_forum_posts()
+
+    topic = (request.args.get('topic') or 'ALL').upper().strip()
+    status_filter = (request.args.get('status') or 'all').lower().strip()
+    search_q = (request.args.get('q') or '').strip()
+
+    query = ForumPost.query
+    if topic in FORUM_TOPIC_MAP and topic != 'ALL':
+        query = query.filter(ForumPost.topic_code == topic)
+    if status_filter == 'unsolved':
+        query = query.filter(ForumPost.is_solved.is_(False))
+    elif status_filter == 'solved':
+        query = query.filter(ForumPost.is_solved.is_(True))
+    elif status_filter == 'mine':
+        query = query.filter(ForumPost.author_id == current_user.id)
+    if search_q:
+        like_pat = f'%{search_q}%'
+        query = query.filter(
+            (ForumPost.title.ilike(like_pat)) | (ForumPost.content.ilike(like_pat))
+        )
+
+    posts_raw = query.order_by(ForumPost.is_pinned.desc(), ForumPost.created_at.desc()).limit(50).all()
+
+    posts_vm = []
+    for p in posts_raw:
+        replies_raw = p.replies.order_by(ForumReply.is_accepted.desc(), ForumReply.created_at.asc()).all()
+        replies_vm = []
+        for rep in replies_raw:
+            rating_info = _build_reply_rating_summary(rep, current_user.id)
+            replies_vm.append({
+                'reply': rep,
+                'time_ago': _format_relative_vi(rep.created_at),
+                'rating': rating_info,
+                'can_rate': rep.author_id != current_user.id,
+            })
+
+        liked_by_me = p.likes.filter_by(user_id=current_user.id).first() is not None
+        posts_vm.append({
+            'post': p,
+            'topic_meta': FORUM_TOPIC_MAP.get(p.topic_code, FORUM_TOPIC_MAP['ALL']),
+            'time_ago': _format_relative_vi(p.created_at),
+            'like_count': p.likes.count(),
+            'liked_by_me': liked_by_me,
+            'replies': replies_vm,
+            'can_manage': (p.author_id == current_user.id or current_user.is_teacher or current_user.is_admin),
+            'can_pin': (current_user.is_teacher or current_user.is_admin),
+        })
+
+    # Top Helpers Leaderboard (by avg stars & rating count)
+    from sqlalchemy import func
+    helper_rows = (
+        db.session.query(
+            User.id,
+            User.full_name,
+            User.role,
+            func.count(ForumReplyRating.id).label('rating_count'),
+            func.avg(ForumReplyRating.stars).label('avg_stars'),
+        )
+        .join(ForumReply, ForumReply.author_id == User.id)
+        .join(ForumReplyRating, ForumReplyRating.reply_id == ForumReply.id)
+        .group_by(User.id)
+        .order_by(func.avg(ForumReplyRating.stars).desc(), func.count(ForumReplyRating.id).desc())
+        .limit(5)
+        .all()
+    )
+    top_helpers = [
+        {
+            'full_name': r.full_name,
+            'role': r.role,
+            'rating_count': int(r.rating_count or 0),
+            'avg_stars': round(float(r.avg_stars or 0.0), 1),
+        }
+        for r in helper_rows
+    ]
+
+    forum_stats = {
+        'total_posts': ForumPost.query.count(),
+        'solved_posts': ForumPost.query.filter_by(is_solved=True).count(),
+        'total_replies': ForumReply.query.count(),
+    }
+
+    return render_template(
+        'forum/index.html',
+        posts_vm=posts_vm,
+        forum_topics=FORUM_TOPICS,
+        active_topic=topic,
+        status_filter=status_filter,
+        search_q=search_q,
+        top_helpers=top_helpers,
+        forum_stats=forum_stats,
+    )
+
+
+@main_bp.route('/forum/posts', methods=['POST'])
+@login_required
+def forum_create_post():
+    title = (request.form.get('title') or '').strip()
+    content = (request.form.get('content') or '').strip()
+    topic_code = (request.form.get('topic_code') or 'HOMEWORK').upper().strip()
+    if topic_code not in FORUM_TOPIC_MAP or topic_code == 'ALL':
+        topic_code = 'HOMEWORK'
+
+    if not title or not content:
+        flash('Vui lòng nhập đầy đủ tiêu đề và nội dung câu hỏi bài tập!', 'warning')
+        return redirect(url_for('main.forum_feed'))
+
+    fname, err = _save_forum_image(request.files.get('image'))
+    if err:
+        flash(err, 'danger')
+        return redirect(url_for('main.forum_feed'))
+
+    post = ForumPost(
+        author_id=current_user.id,
+        topic_code=topic_code,
+        title=title[:200],
+        content=content[:4000],
+        image_filename=fname,
+    )
+    db.session.add(post)
+    db.session.commit()
+    flash('Đã đăng bài hỏi lên Diễn đàn thành công!', 'success')
+    return redirect(url_for('main.forum_feed') + f'#post-{post.id}')
+
+
+@main_bp.route('/forum/posts/<int:post_id>/like', methods=['POST'])
+@login_required
+def forum_toggle_like(post_id):
+    post = ForumPost.query.get_or_404(post_id)
+    existing = ForumPostLike.query.filter_by(post_id=post.id, user_id=current_user.id).first()
+    if existing:
+        db.session.delete(existing)
+        liked = False
+    else:
+        db.session.add(ForumPostLike(post_id=post.id, user_id=current_user.id))
+        liked = True
+    db.session.commit()
+    return jsonify({'success': True, 'liked': liked, 'like_count': post.likes.count()})
+
+
+@main_bp.route('/forum/posts/<int:post_id>/solve', methods=['POST'])
+@login_required
+def forum_toggle_solve(post_id):
+    post = ForumPost.query.get_or_404(post_id)
+    if post.author_id != current_user.id and not (current_user.is_teacher or current_user.is_admin):
+        return jsonify({'success': False, 'error': 'Bạn không có quyền thay đổi trạng thái bài viết này.'}), 403
+    post.is_solved = not post.is_solved
+    db.session.commit()
+    return jsonify({'success': True, 'is_solved': post.is_solved})
+
+
+@main_bp.route('/forum/posts/<int:post_id>/pin', methods=['POST'])
+@login_required
+def forum_toggle_pin(post_id):
+    post = ForumPost.query.get_or_404(post_id)
+    if not (current_user.is_teacher or current_user.is_admin):
+        return jsonify({'success': False, 'error': 'Chỉ Giáo viên hoặc Quản trị viên mới được ghim bài.'}), 403
+    post.is_pinned = not post.is_pinned
+    db.session.commit()
+    return jsonify({'success': True, 'is_pinned': post.is_pinned})
+
+
+@main_bp.route('/forum/posts/<int:post_id>/delete', methods=['POST'])
+@login_required
+def forum_delete_post(post_id):
+    post = ForumPost.query.get_or_404(post_id)
+    if post.author_id != current_user.id and not (current_user.is_teacher or current_user.is_admin):
+        abort(403)
+    _remove_forum_image(post.image_filename)
+    for rep in post.replies.all():
+        _remove_forum_image(rep.image_filename)
+    db.session.delete(post)
+    db.session.commit()
+    flash('Đã xóa bài viết khỏi Diễn đàn.', 'info')
+    return redirect(url_for('main.forum_feed'))
+
+
+@main_bp.route('/forum/posts/<int:post_id>/replies', methods=['POST'])
+@login_required
+def forum_create_reply(post_id):
+    post = ForumPost.query.get_or_404(post_id)
+    content = (request.form.get('content') or '').strip()
+    if not content:
+        flash('Vui lòng nhập nội dung phản hồi!', 'warning')
+        return redirect(url_for('main.forum_feed') + f'#post-{post.id}')
+
+    fname, err = _save_forum_image(request.files.get('image'))
+    if err:
+        flash(err, 'danger')
+        return redirect(url_for('main.forum_feed') + f'#post-{post.id}')
+
+    reply = ForumReply(
+        post_id=post.id,
+        author_id=current_user.id,
+        content=content[:3000],
+        image_filename=fname,
+    )
+    db.session.add(reply)
+    db.session.commit()
+    flash('Đã gửi phản hồi lời giải!', 'success')
+    return redirect(url_for('main.forum_feed') + f'#reply-{reply.id}')
+
+
+@main_bp.route('/forum/replies/<int:reply_id>/rate', methods=['POST'])
+@login_required
+def forum_rate_reply(reply_id):
+    reply = ForumReply.query.get_or_404(reply_id)
+    if reply.author_id == current_user.id:
+        return jsonify({'success': False, 'error': 'Bạn không thể tự đánh giá sao cho câu trả lời của chính mình.'}), 400
+
+    data = request.get_json(silent=True) or {}
+    try:
+        stars = int(data.get('stars', 0))
+    except (TypeError, ValueError):
+        stars = 0
+    if stars < 1 or stars > 5:
+        return jsonify({'success': False, 'error': 'Số sao phải từ 1 đến 5.'}), 400
+
+    existing = ForumReplyRating.query.filter_by(reply_id=reply.id, user_id=current_user.id).first()
+    if existing:
+        existing.stars = stars
+    else:
+        db.session.add(ForumReplyRating(reply_id=reply.id, user_id=current_user.id, stars=stars))
+    db.session.commit()
+
+    summary = _build_reply_rating_summary(reply, current_user.id)
+    return jsonify({'success': True, 'rating': summary})
+
+
+@main_bp.route('/forum/replies/<int:reply_id>/accept', methods=['POST'])
+@login_required
+def forum_accept_reply(reply_id):
+    reply = ForumReply.query.get_or_404(reply_id)
+    post = reply.post
+    if post.author_id != current_user.id and not (current_user.is_teacher or current_user.is_admin):
+        return jsonify({'success': False, 'error': 'Chỉ chủ bài viết hoặc Giáo viên mới được chọn lời giải chuẩn.'}), 403
+
+    next_state = not reply.is_accepted
+    if next_state:
+        ForumReply.query.filter_by(post_id=post.id).update({'is_accepted': False})
+        reply.is_accepted = True
+        post.is_solved = True
+    else:
+        reply.is_accepted = False
+    db.session.commit()
+    return jsonify({'success': True, 'is_accepted': reply.is_accepted, 'is_solved': post.is_solved})
+
+
 
