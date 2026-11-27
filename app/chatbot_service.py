@@ -742,6 +742,7 @@ def build_bootstrap_payload(user, current_path=''):
     if re.search(r'/lessons/\d+', current_path or ''):
         suggestions = ['Tóm tắt trọng tâm bài học đang xem'] + suggestions[:3]
 
+    pending_list = ctx.get('pending_exams') or []
     return {
         'success': True,
         'blocked': False,
@@ -749,6 +750,9 @@ def build_bootstrap_payload(user, current_path=''):
         'suggestions': suggestions[:4],
         'tier': ctx['tier'],
         'role': ctx['role'],
+        'display_name': ctx.get('display_name', 'Bạn'),
+        'pending_exams_count': len(pending_list),
+        'pending_exams': pending_list[:3],
         'gemini_configured': bool((current_app.config.get('GEMINI_API_KEY') or '').strip()),
         'model': current_app.config.get('GEMINI_MODEL', 'gemini-3.5-flash'),
     }

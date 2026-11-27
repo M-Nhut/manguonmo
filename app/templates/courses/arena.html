@@ -1577,41 +1577,41 @@
 
         <!-- 8 Separated Modular PNG Assets Inspector -->
         <div class="w-full lg:w-96 p-3 rounded-xl bg-white border border-slate-200 text-xs shrink-0">
-          <div class="text-[10px] font-extrabold uppercase tracking-wider text-[#0F766E] mb-2">
+          <div class="text-xs font-extrabold uppercase tracking-wider text-[#0F766E] mb-2">
             🧩 BỘ ASSET .PNG TÁCH RỜI GHÉP XƯƠNG TƯỚNG:
           </div>
           <div class="grid grid-cols-4 gap-1.5 text-center">
-            <div class="p-1 rounded-lg bg-slate-900 border border-slate-700">
+            <div class="p-1.5 rounded-lg bg-slate-900 border border-slate-700">
               <img id="preview-part-head" src="{{ url_for('static', filename='img/arena/assets/part_head_yasuo.png') }}?v=9" alt="Đầu" class="h-9 mx-auto object-contain" />
-              <div class="text-[9px] font-bold text-slate-300 mt-0.5">Đầu</div>
+              <div class="text-xs font-bold text-slate-100 mt-0.5">Đầu</div>
             </div>
-            <div class="p-1 rounded-lg bg-slate-900 border border-slate-700">
+            <div class="p-1.5 rounded-lg bg-slate-900 border border-slate-700">
               <img id="preview-part-torso" src="{{ url_for('static', filename='img/arena/assets/part_torso_yasuo.png') }}?v=9" alt="Thân" class="h-9 mx-auto object-contain" />
-              <div class="text-[9px] font-bold text-slate-300 mt-0.5">Thân Giáp</div>
+              <div class="text-xs font-bold text-slate-100 mt-0.5">Thân Giáp</div>
             </div>
-            <div class="p-1 rounded-lg bg-slate-900 border border-slate-700">
+            <div class="p-1.5 rounded-lg bg-slate-900 border border-slate-700">
               <img id="preview-part-thigh" src="{{ url_for('static', filename='img/arena/assets/part_thigh_yasuo.png') }}?v=9" alt="Đùi" class="h-9 mx-auto object-contain" />
-              <div class="text-[9px] font-bold text-slate-300 mt-0.5">Khớp Đùi</div>
+              <div class="text-xs font-bold text-slate-100 mt-0.5">Khớp Đùi</div>
             </div>
-            <div class="p-1 rounded-lg bg-slate-900 border border-slate-700">
+            <div class="p-1.5 rounded-lg bg-slate-900 border border-slate-700">
               <img id="preview-part-shin" src="{{ url_for('static', filename='img/arena/assets/part_shin_boot_yasuo.png') }}?v=9" alt="Giày" class="h-9 mx-auto object-contain" />
-              <div class="text-[9px] font-bold text-slate-300 mt-0.5">Chân Giày</div>
+              <div class="text-xs font-bold text-slate-100 mt-0.5">Chân Giày</div>
             </div>
-            <div class="p-1 rounded-lg bg-slate-900 border border-slate-700">
+            <div class="p-1.5 rounded-lg bg-slate-900 border border-slate-700">
               <img id="preview-part-cape" src="{{ url_for('static', filename='img/arena/assets/part_cape_yasuo.png') }}?v=9" alt="Choàng" class="h-9 mx-auto object-contain" />
-              <div class="text-[9px] font-bold text-slate-300 mt-0.5">Choàng/Cánh</div>
+              <div class="text-xs font-bold text-slate-100 mt-0.5">Choàng</div>
             </div>
-            <div class="p-1 rounded-lg bg-slate-900 border border-slate-700">
+            <div class="p-1.5 rounded-lg bg-slate-900 border border-slate-700">
               <img id="preview-asset-weapon" src="{{ url_for('static', filename='img/arena/assets/weapon_yasuo_painted.png') }}?v=9" alt="Vũ khí" class="h-9 mx-auto object-contain" />
-              <div class="text-[9px] font-bold text-slate-300 mt-0.5">Vũ Khí</div>
+              <div class="text-xs font-bold text-slate-100 mt-0.5">Vũ Khí</div>
             </div>
-            <div class="p-1 rounded-lg bg-slate-900 border border-slate-700">
+            <div class="p-1.5 rounded-lg bg-slate-900 border border-slate-700">
               <img id="preview-asset-vfx" src="{{ url_for('static', filename='img/arena/assets/vfx_tornado_cyclone.png') }}?v=9" alt="VFX" class="h-9 mx-auto object-contain" />
-              <div class="text-[9px] font-bold text-slate-300 mt-0.5">Skill VFX</div>
+              <div class="text-xs font-bold text-slate-100 mt-0.5">Skill VFX</div>
             </div>
-            <div class="p-1 rounded-lg bg-slate-900 border border-slate-700">
+            <div class="p-1.5 rounded-lg bg-slate-900 border border-slate-700">
               <img id="preview-asset-circle" src="{{ url_for('static', filename='img/arena/assets/vfx_magic_circle.png') }}?v=9" alt="Pháp trận" class="h-9 mx-auto object-contain" />
-              <div class="text-[9px] font-bold text-slate-300 mt-0.5">Pháp Trận</div>
+              <div class="text-xs font-bold text-slate-100 mt-0.5">Pháp Trận</div>
             </div>
           </div>
         </div>
@@ -1732,8 +1732,8 @@
     if (btn) {
       btn.textContent = ArenaSFX.enabled ? '🔊 SFX' : '🔇 Tắt';
       btn.className = ArenaSFX.enabled
-        ? 'px-2.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-xs font-extrabold text-emerald-300 cursor-pointer'
-        : 'px-2.5 py-1.5 rounded-xl bg-slate-900 border border-slate-700 text-xs font-extrabold text-slate-400 cursor-pointer';
+        ? 'px-2.5 py-1.5 rounded-xl bg-white hover:bg-slate-100 border border-slate-300 text-xs font-extrabold text-[#047857] cursor-pointer'
+        : 'px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 border border-slate-300 text-xs font-extrabold text-slate-500 cursor-pointer';
     }
   }
 
@@ -2041,6 +2041,8 @@
     heroUpgrades: { melee: 1, skillPower: 1, mpStart: 1, vitality: 1 }
   };
 
+  let _shopSyncTimer = null;
+
   function loadShopState() {
     try {
       const raw = localStorage.getItem(SHOP_STORAGE_KEY);
@@ -2053,11 +2055,37 @@
     } catch (e) {}
     shopState.serverXp = Math.max(shopState.serverXp || 0, INITIAL_SERVER_XP || 0);
     updateWalletUI();
+
+    // Hydrate persisted ArenaProfile from SQLite (survives device/browser changes!)
+    fetch('/api/arena/profile')
+      .then((r) => (r.ok ? r.json() : null))
+      .then((data) => {
+        if (!data || !data.success || !data.profile) return;
+        const p = data.profile;
+        if (typeof p.coins === 'number') shopState.coins = p.coins;
+        if (p.state && typeof p.state === 'object') {
+          shopState = Object.assign({}, shopState, p.state);
+          shopState.jetUpgrades = Object.assign({ firepower: 1, sidePods: 1, wingmen: 1, hull: 1 }, p.state.jetUpgrades || {});
+          shopState.heroUpgrades = Object.assign({ melee: 1, skillPower: 1, mpStart: 1, vitality: 1 }, p.state.heroUpgrades || {});
+        }
+        shopState.serverXp = Math.max(shopState.serverXp || 0, INITIAL_SERVER_XP || 0);
+        try { localStorage.setItem(SHOP_STORAGE_KEY, JSON.stringify(shopState)); } catch (e) {}
+        updateWalletUI();
+      })
+      .catch(() => {});
   }
 
   function saveShopState() {
     try { localStorage.setItem(SHOP_STORAGE_KEY, JSON.stringify(shopState)); } catch (e) {}
     updateWalletUI();
+    if (_shopSyncTimer) clearTimeout(_shopSyncTimer);
+    _shopSyncTimer = setTimeout(() => {
+      fetch('/api/arena/profile', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ coins: shopState.coins, state: shopState })
+      }).catch(() => {});
+    }, 350);
   }
 
   function getAvailableXpCurrency() {

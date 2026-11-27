@@ -1,13 +1,13 @@
 /* ==========================================================================
-   BiT-11 AI CHATBOT CONTROLLER (Gemini 3.5 Flash + Animated SVG Mascot)
-   - Personalized bootstrap from live SQLite DB
-   - Safe XSS-escaped Markdown-lite renderer (bold, code, SQL blocks, lists)
-   - Clickable extracted Lesson / Exam / Feature deep-link cards
-   - Mascot mood controller: idle | thinking | happy
+   BiT-11 AI CHATBOT CONTROLLER v2 (Chibi Humanoid Robot + Exam Alert Toast)
+   - No quick-chip clutter inside chat drawer
+   - Proactive floating exam reminder bubble + pending count badge on load
+   - User-scoped sessionStorage history + safe XSS Markdown renderer
    ========================================================================== */
 
 (function () {
-  const STORAGE_KEY = 'tin11_bit11_chat_v1';
+  const BASE_STORAGE_KEY = 'tin11_bit11_chat_v2';
+  const TOAST_DISMISS_KEY = 'tin11_bit11_exam_toast_dismissed_v2';
 
   function escapeHtml(str) {
     return String(str || '')
@@ -22,7 +22,6 @@
     const text = String(rawText || '').trim();
     if (!text) return '';
 
-    // 1. Extract fenced code blocks first so they aren't mangled
     const codeBlocks = [];
     const withPlaceholders = text.replace(/```(?:[a-zA-Z0-9_-]+)?\n?([\s\S]*?)```/g, (_, code) => {
       const idx = codeBlocks.length;
@@ -30,14 +29,10 @@
       return `@@CODEBLOCK_${idx}@@`;
     });
 
-    // 2. Escape remaining HTML safely
     let html = escapeHtml(withPlaceholders);
-
-    // 3. Inline code & bold
     html = html.replace(/`([^`\n]+)`/g, '<code>$1</code>');
     html = html.replace(/\*\*([^*\n]+)\*\*/g, '<strong>$1</strong>');
 
-    // 4. Bullet lists & line breaks
     const lines = html.split('\n');
     const out = [];
     let inList = false;
@@ -80,7 +75,6 @@
     const closeBtn = document.getElementById('tin11-chatbot-close');
     const resetBtn = document.getElementById('tin11-chatbot-reset');
     const msgList = document.getElementById('tin11-chatbot-messages');
-    const chipsBox = document.getElementById('tin11-chatbot-chips');
     const form = document.getElementById('tin11-chatbot-form');
     const input = document.getElementById('tin11-chatbot-input');
     const sendBtn = document.getElementById('tin11-chatbot-send');
@@ -88,9 +82,19 @@
     const modelBadge = document.getElementById('tin11-chatbot-model');
     const mascots = root.querySelectorAll('.bit11-mascot-svg');
 
+    // Proactive Exam Reminder Elements
+    const pendingBadge = document.getElementById('tin11-pending-badge');
+    const examToast = document.getElementById('tin11-exam-toast');
+    const toastMsg = document.getElementById('tin11-toast-msg');
+    const toastSub = document.getElementById('tin11-toast-sub');
+    const toastLink = document.getElementById('tin11-toast-link');
+    const toastAskBtn = document.getElementById('tin11-toast-ask');
+    const toastCloseBtn = document.getElementById('tin11-toast-close');
+
     let isOpen = false;
     let isSending = false;
-    let bootstrapped = false;
+    let bootstrapData = null;
+    let storageKey = BASE_STORAGE_KEY;
     let history = [];
 
     const setMascotMood = (mood, revertMs) => {
@@ -106,15 +110,15 @@
 
     const saveSession = () => {
       try {
-        sessionStorage.setItem(STORAGE_KEY, JSON.stringify(history.slice(-16)));
+        sessionStorage.setItem(storageKey, JSON.stringify(history.slice(-16)));
       } catch (_e) {
-        // Ignore private browsing quota errors
+        // Ignore storage errors
       }
     };
 
     const loadSession = () => {
       try {
-        const raw = sessionStorage.getItem(STORAGE_KEY);
+        const raw = sessionStorage.getItem(storageKey);
         if (!raw) return [];
         const parsed = JSON.parse(raw);
         return Array.isArray(parsed) ? parsed : [];
@@ -125,6 +129,15 @@
 
     const scrollBottom = () => {
       if (msgList) msgList.scrollTop = msgList.scrollHeight;
+    };
+
+    const hideExamToast = (rememberDismiss) => {
+      if (examToast) examToast.classList.add('hidden');
+      if (rememberDismiss) {
+        try {
+          sessionStorage.setItem(TOAST_DISMISS_KEY, '1');
+        } catch (_e) {}
+      }
     };
 
     const appendMessage = (role, text, links) => {
@@ -174,22 +187,6 @@
       scrollBottom();
     };
 
-    const renderChips = (chips) => {
-      if (!chipsBox) return;
-      chipsBox.innerHTML = '';
-      (chips || []).slice(0, 4).forEach((label) => {
-        const btn = document.createElement('button');
-        btn.type = 'button';
-        btn.className = 'bit11-chip';
-        btn.textContent = label;
-        btn.addEventListener('click', () => {
-          if (isSending) return;
-          sendUserMessage(label);
-        });
-        chipsBox.appendChild(btn);
-      });
-    };
-
     const showTyping = () => {
       const row = document.createElement('div');
       row.id = 'bit11-typing-row';
@@ -204,29 +201,77 @@
       if (t) t.remove();
     };
 
-    const fetchBootstrap = async (forceGreeting) => {
+    const renderStoredOrGreeting = (forceGreeting) => {
+      msgList.innerHTML = '';
+      if (!forceGreeting) {
+        history = loadSession();
+      } else {
+        history = [];
+      }
+      if (history.length > 0) {
+        history.forEach((h) => appendMessage(h.role, h.text, h.links));
+      } else if (bootstrapData && bootstrapData.greeting) {
+        history = [{ role: 'bot', text: bootstrapData.greeting, links: [] }];
+        appendMessage('bot', bootstrapData.greeting, []);
+        saveSession();
+      }
+    };
+
+    const fetchBootstrapOnLoad = async () => {
       try {
         const res = await fetch(`/api/chatbot/bootstrap?path=${encodeURIComponent(window.location.pathname)}`);
         if (!res.ok) return;
         const data = await res.json();
-        if (tierBadge && data.tier) tierBadge.textContent = `Hồ sơ: ${data.tier}`;
-        if (modelBadge && data.model) modelBadge.textContent = data.model.replace('gemini-', 'Gemini ');
+        bootstrapData = data;
+
         if (data.blocked) {
           root.style.display = 'none';
           return;
         }
-        renderChips(data.suggestions || []);
-        if (forceGreeting || history.length === 0) {
-          msgList.innerHTML = '';
-          history = [{ role: 'bot', text: data.greeting, links: [] }];
-          appendMessage('bot', data.greeting, []);
-          saveSession();
+
+        // Scope sessionStorage to current user role + display name
+        const userSig = `${data.role || 'guest'}_${data.display_name || 'anon'}`;
+        storageKey = `${BASE_STORAGE_KEY}_${userSig}`;
+
+        if (tierBadge && data.tier) tierBadge.textContent = `Hồ sơ: ${data.tier}`;
+        if (modelBadge) {
+          if (data.gemini_configured && data.model) {
+            modelBadge.textContent = data.model.replace('gemini-', 'Gemini ');
+          } else {
+            modelBadge.textContent = 'SGK + Live DB';
+          }
         }
-        bootstrapped = true;
+
+        // Proactive Floating Reminder for Pending Exams!
+        const pendingCount = Number(data.pending_exams_count || 0);
+        const pendingList = Array.isArray(data.pending_exams) ? data.pending_exams : [];
+        if (pendingCount > 0 && pendingBadge) {
+          pendingBadge.textContent = pendingCount > 9 ? '9+' : String(pendingCount);
+          pendingBadge.classList.remove('hidden');
+
+          let dismissed = false;
+          try {
+            dismissed = sessionStorage.getItem(TOAST_DISMISS_KEY) === '1';
+          } catch (_e) {}
+
+          if (!dismissed && !isOpen && examToast && toastMsg) {
+            toastMsg.innerHTML = `Bạn còn <strong>${pendingCount} bài kiểm tra</strong> chưa làm!`;
+            if (toastSub && pendingList[0]) {
+              toastSub.textContent = `Đề gần nhất: ${pendingList[0].title}`;
+            }
+            if (toastLink) {
+              toastLink.href = pendingList[0] ? pendingList[0].url : '/exams';
+            }
+            setTimeout(() => {
+              if (!isOpen && examToast) {
+                examToast.classList.remove('hidden');
+                setMascotMood('alert', 2200);
+              }
+            }, 900);
+          }
+        }
       } catch (_err) {
-        if (history.length === 0) {
-          appendMessage('bot', 'Xin chào! Mình là **BiT-11**, trợ lý học tập Tin Học 11. Bạn cần mình hỗ trợ gì nào?', []);
-        }
+        // Silent fail if offline
       }
     };
 
@@ -236,9 +281,10 @@
       panel.setAttribute('aria-hidden', isOpen ? 'false' : 'true');
       fab.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
       if (isOpen) {
+        hideExamToast(false);
         setMascotMood('happy', 1100);
-        if (!bootstrapped) {
-          fetchBootstrap(history.length === 0);
+        if (msgList.children.length === 0) {
+          renderStoredOrGreeting(false);
         }
         setTimeout(() => input && input.focus(), 120);
       }
@@ -278,10 +324,12 @@
         history.push({ role: 'bot', text: reply, links });
         saveSession();
 
-        if (Array.isArray(data.suggestions) && data.suggestions.length) {
-          renderChips(data.suggestions);
-        }
         if (tierBadge && data.tier) tierBadge.textContent = `Hồ sơ: ${data.tier}`;
+        if (modelBadge) {
+          modelBadge.textContent = data.source === 'gemini'
+            ? (data.model || 'Gemini 3.5').replace('gemini-', 'Gemini ')
+            : 'SGK + Live DB';
+        }
         setMascotMood('happy', 1500);
       } catch (_err) {
         hideTyping();
@@ -294,20 +342,25 @@
       }
     };
 
-    // Restore prior session messages if any
-    history = loadSession();
-    if (history.length > 0) {
-      history.forEach((h) => appendMessage(h.role, h.text, h.links));
-    }
-
+    // Bind events
     fab.addEventListener('click', () => setOpen(!isOpen));
     closeBtn.addEventListener('click', () => setOpen(false));
     resetBtn.addEventListener('click', () => {
-      history = [];
-      sessionStorage.removeItem(STORAGE_KEY);
-      fetchBootstrap(true);
+      sessionStorage.removeItem(storageKey);
+      renderStoredOrGreeting(true);
       setMascotMood('happy', 900);
     });
+
+    if (toastCloseBtn) {
+      toastCloseBtn.addEventListener('click', () => hideExamToast(true));
+    }
+    if (toastAskBtn) {
+      toastAskBtn.addEventListener('click', () => {
+        hideExamToast(true);
+        setOpen(true);
+        sendUserMessage('Tôi có bài kiểm tra nào chưa làm không?');
+      });
+    }
 
     form.addEventListener('submit', (e) => {
       e.preventDefault();
@@ -320,6 +373,9 @@
         fab.focus();
       }
     });
+
+    // Proactively check DB for pending exams & learner profile on page load
+    fetchBootstrapOnLoad();
   }
 
   document.addEventListener('DOMContentLoaded', initChatbot);

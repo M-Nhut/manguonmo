@@ -531,10 +531,12 @@ def test_cyber_arena_and_weekly_leaderboard(client):
 def test_bit11_chatbot_gemini_db_and_anticheat(client, monkeypatch):
     import app.chatbot_service as cb_svc
 
-    # 1. Guest sees BiT-11 animated mascot widget on landing page & bootstrap works
+    # 1. Guest sees BiT-11 Chibi Robot widget (no chip clutter, has exam toast element) & bootstrap works
     guest_html = client.get('/').data.decode('utf-8')
     assert 'id="tin11-chatbot-root"' in guest_html
     assert 'bit11-mascot-svg' in guest_html
+    assert 'id="tin11-exam-toast"' in guest_html
+    assert 'id="tin11-chatbot-chips"' not in guest_html
 
     boot_guest = client.get('/api/chatbot/bootstrap?path=/')
     assert boot_guest.status_code == 200
@@ -562,9 +564,13 @@ def test_bit11_chatbot_gemini_db_and_anticheat(client, monkeypatch):
     })
     client.get('/auth/logout')
 
-    # Student joins class and asks chatbot about pending exams (Live DB query!)
+    # Student joins class -> bootstrap reports pending_exams_count for floating reminder toast!
     client.post('/auth/login', data={'login_input': 'test_student', 'password': 'pass123'})
     client.post('/classrooms/join', data={'code': cls.code})
+
+    boot_stu = client.get('/api/chatbot/bootstrap?path=/student/dashboard').get_json()
+    assert boot_stu['pending_exams_count'] >= 1
+    assert any(e['title'] == 'Kiểm Tra 15p SQL Thực Hành' for e in boot_stu['pending_exams'])
 
     pending_resp = client.post('/api/chatbot', json={
         'message': 'Tôi có bài kiểm tra nào chưa làm không?',
@@ -688,6 +694,92 @@ def test_forum_posts_images_and_5star_rating(client):
     assert acc_resp.status_code == 200
     assert acc_resp.get_json()['is_accepted'] is True
     assert acc_resp.get_json()['is_solved'] is True
+
+    # 4. Edit Post + Reject Fake Image Magic Bytes + AJAX Reply + Arena SQLite Profile + Sample Materials
+    edit_resp = client.post(f'/forum/posts/{post.id}/edit', json={
+        'title': 'Hỏi bài tập SQL INNER JOIN 2 bảng (Đã cập nhật)',
+        'content': 'Nội dung mới rõ ràng hơn.',
+        'topic_code': 'F',
+    })
+    assert edit_resp.status_code == 200
+    assert edit_resp.get_json()['post']['title'].endswith('(Đã cập nhật)')
+
+    fake_img_resp = client.post(
+        '/forum/posts',
+        data={
+            'title': 'Test fake image',
+            'content': 'Should be rejected by magic bytes',
+            'topic_code': 'F',
+            'image': (io.BytesIO(b'NOT_A_REAL_PNG_FILE_CONTENT'), 'fake.png'),
+        },
+        content_type='multipart/form-data',
+        follow_redirects=True,
+    )
+    assert ForumPost.query.filter_by(title='Test fake image').first() is None
+
+    ajax_rep = client.post(
+        f'/forum/posts/{post.id}/replies',
+        data={'content': 'Cảm ơn thầy cô rất nhiều!'},
+        headers={'X-Requested-With': 'fetch'},
+    )
+    assert ajax_rep.status_code == 201
+    assert ajax_rep.get_json()['success'] is True
+
+    # Arena SQLite profile persistence
+    prof_save = client.post('/api/arena/profile', json={
+        'coins': 880,
+        'state': {'coins': 880, 'ownedHeroes': ['kaelen', 'lyra'], 'selectedHero': 'lyra'},
+    })
+    assert prof_save.status_code == 200
+    prof_load = client.get('/api/arena/profile').get_json()
+    assert prof_load['profile']['coins'] == 880
+    assert 'lyra' in prof_load['profile']['state']['ownedHeroes']
+
+    # Sample study materials auto-seeded on /materials
+    mat_resp = client.get('/materials')
+    assert mat_resp.status_code == 200
+    assert 'Sổ tay Tóm tắt Hệ điều hành'.encode('utf-8') in mat_resp.data
+
+
+    # 4. Edit Post & Magic-Bytes Validation & Arena SQLite Profile & Sample Materials
+    edit_resp = client.post(f'/forum/posts/{post.id}/edit', json={
+        'title': 'Hỏi bài tập SQL INNER JOIN 2 bảng (Đã cập nhật)',
+        'content': 'Em đã thêm điều kiện ON ma_lop.',
+        'topic_code': 'F',
+    })
+    assert edit_resp.status_code == 200
+    assert edit_resp.get_json()['post']['title'].endswith('(Đã cập nhật)')
+
+    # Fake PNG (wrong magic bytes) must be rejected and not saved
+    fake_resp = client.post(
+        '/forum/posts',
+        data={
+            'title': 'Fake image post',
+            'content': 'Testing magic bytes',
+            'topic_code': 'F',
+            'image': (io.BytesIO(b'not-really-a-png-file-header'), 'fake.png'),
+        },
+        content_type='multipart/form-data',
+        follow_redirects=True,
+    )
+    assert fake_resp.status_code == 200
+    assert ForumPost.query.filter_by(title='Fake image post').first() is None
+
+    # Arena SQLite Profile persistence (coins + unlocked heroes survive reload/device change)
+    save_prof = client.post('/api/arena/profile', json={
+        'coins': 880,
+        'state': {'coins': 880, 'ownedHeroes': ['kaelen', 'lyra'], 'selectedHero': 'lyra'},
+    })
+    assert save_prof.status_code == 200
+    get_prof = client.get('/api/arena/profile').get_json()
+    assert get_prof['profile']['coins'] == 880
+    assert 'lyra' in get_prof['profile']['state']['ownedHeroes']
+
+    # Sample study materials auto-seeded on /materials
+    mat_resp = client.get('/materials')
+    assert mat_resp.status_code == 200
+    assert 'Bảng tra cứu nhanh Câu lệnh SQL'.encode('utf-8') in mat_resp.data
+
 
 
 

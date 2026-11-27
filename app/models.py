@@ -244,3 +244,16 @@ class ForumReplyRating(db.Model):
     created_at = db.Column(db.DateTime, default=datetime.utcnow)
 
 
+class ArenaProfile(db.Model):
+    __tablename__ = 'arena_profiles'
+
+    id = db.Column(db.Integer, primary_key=True)
+    user_id = db.Column(db.Integer, db.ForeignKey('users.id'), unique=True, nullable=False, index=True)
+    coins = db.Column(db.Integer, default=240, nullable=False)
+    state_json = db.Column(db.Text, default='{}', nullable=False)
+    updated_at = db.Column(db.DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
+
+    user = db.relationship('User', backref=db.backref('arena_profile', uselist=False))
+
+
+

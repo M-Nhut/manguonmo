@@ -3,25 +3,21 @@
 {% block title %}Mục Quản Trị Hệ Thống - Tin học 11{% endblock %}
 
 {% block content %}
-<!-- Hero Banner (Consistent with Admin Dashboard) -->
-<section class="ds-banner ds-banner-grid-bg p-6 sm:p-7">
-  <div class="flex flex-wrap justify-between items-center gap-4">
-    <div>
-      <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-50 border border-blue-200 text-[#0B4FD8] text-xs font-bold uppercase tracking-wide mb-2">
-        <span class="w-1.5 h-1.5 rounded-full bg-[#0B4FD8]" aria-hidden="true"></span>
-        Mục Quản Trị &amp; Kiểm Soát
-      </span>
-      <h1 class="font-display text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
-        Quản Trị &amp; Giám Sát Toàn Diện
-      </h1>
-      <p class="text-sm text-slate-600 mt-1">Phân quyền tài khoản, biên tập bài học và theo dõi nhật ký phòng thi chi tiết</p>
+<!-- Clean Studio Admin Manage Header + Breadcrumb -->
+<header class="studio-page-header" data-hero-stagger>
+  <div>
+    <div class="flex items-center gap-2 text-xs font-bold mb-1">
+      <a href="{{ url_for('main.admin_dashboard') if current_user.is_admin else url_for('main.teacher_dashboard') }}" class="text-[#0F766E] hover:underline">← Bảng điều khiển</a>
+      <span class="text-slate-300" aria-hidden="true">/</span>
+      <span class="text-slate-500">Mục Quản Trị</span>
     </div>
-
-    <a href="{{ url_for('main.lessons_list') }}" class="clay-btn clay-btn-primary clay-btn-sm">
-      Quản Lý &amp; Sửa Bài Học →
-    </a>
+    <h1>Quản Trị &amp; Giám Sát Toàn Diện</h1>
   </div>
-</section>
+
+  <a href="{{ url_for('main.lessons_list') }}" class="clay-btn clay-btn-primary clay-btn-sm">
+    Quản Lý &amp; Sửa Bài Học →
+  </a>
+</header>
 
 <!-- Compact Metric Strip -->
 <div class="metric-strip" data-reveal-group>

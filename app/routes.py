@@ -15,7 +15,7 @@ from werkzeug.utils import secure_filename
 from app.models import (
     db, User, Classroom, Course, Lesson, Material, 
     Exam, Question, ExamSubmission, ProctoringLog, GameScore,
-    ForumPost, ForumPostLike, ForumReply, ForumReplyRating
+    ForumPost, ForumPostLike, ForumReply, ForumReplyRating, ArenaProfile
 )
 from app.auth import admin_required, teacher_required
 from app.utils import (
@@ -1975,11 +1975,81 @@ def exams_list():
     return render_template('exams/exams_list.html', exams=exams, classrooms=classrooms, user_submissions=user_submissions, public_hub=pub_hub)
 
 
+def _ensure_sample_materials():
+    """Seed 2 genuine viewable DOCX study guides in Public Hub if Material table is empty."""
+    if Material.query.count() > 0:
+        return
+    pub_cls = Classroom.query.filter_by(code=PUBLIC_CLASS_CODE).first()
+    if not pub_cls:
+        return
+    lessons = (
+        Lesson.query.join(Course)
+        .filter(Course.classroom_id == pub_cls.id)
+        .order_by(Lesson.order_index)
+        .all()
+    )
+    if not lessons:
+        return
+    try:
+        from docx import Document as DocxDocument
+    except Exception:
+        return
+
+    upload_dir = current_app.config['UPLOAD_FOLDER']
+    os.makedirs(upload_dir, exist_ok=True)
+
+    samples = [
+        {
+            'lesson': lessons[0],
+            'title': 'Sổ tay Tóm tắt Hệ điều hành & Phần mềm nguồn mở (Chủ đề 1)',
+            'orig': 'so_tay_hdh_tin11.docx',
+            'heading': 'CHỦ ĐỀ 1: HỆ ĐIỀU HÀNH & PHẦN MỀM NGUỒN MỞ',
+            'bullets': [
+                'Hệ điều hành (OS) là môi trường trung gian giữa phần cứng và phần mềm ứng dụng, quản lý CPU, RAM, tệp tin và thiết bị ngoại vi.',
+                'Phần mềm nguồn mở (Linux, Ubuntu, GIMP, LibreOffice) công khai mã nguồn, cho phép tự do học tập, sửa đổi và chia sẻ theo giấy phép GPL/MIT.',
+                'Phần mềm thương mại (Windows, macOS, MS Office) thường phân phối dạng mã máy đóng và yêu cầu bản quyền sử dụng.',
+            ],
+        },
+        {
+            'lesson': lessons[-1],
+            'title': 'Bảng tra cứu nhanh Câu lệnh SQL & Khóa CSDL (Chủ đề 4–6)',
+            'orig': 'bang_tra_cuu_sql_tin11.docx',
+            'heading': 'SỔ TAY TRUY VẤN SQL — TIN HỌC 11 (GDPT 2018)',
+            'bullets': [
+                'Khóa chính (Primary Key): Xác định duy nhất mỗi bản ghi trong bảng, không trùng lặp và không chứa giá trị NULL.',
+                'Khóa ngoại (Foreign Key): Liên kết dữ liệu giữa hai bảng quan hệ bằng cách tham chiếu tới Khóa chính của bảng khác.',
+                'Cú pháp lọc dữ liệu chuẩn: SELECT cot1, cot2 FROM ten_bang WHERE dieu_kien ORDER BY cot1 DESC;',
+                'Kết nối bảng: SELECT hs.ho_ten, l.ten_lop FROM hoc_sinh hs INNER JOIN lop l ON hs.ma_lop = l.ma_lop;',
+            ],
+        },
+    ]
+
+    for item in samples:
+        fname = f'sample_{uuid.uuid4().hex}.docx'
+        fpath = os.path.join(upload_dir, fname)
+        doc = DocxDocument()
+        doc.add_heading(item['heading'], level=1)
+        for b in item['bullets']:
+            doc.add_paragraph(b, style='List Bullet')
+        doc.save(fpath)
+        fsize = os.path.getsize(fpath)
+        db.session.add(Material(
+            lesson_id=item['lesson'].id,
+            title=item['title'],
+            file_type='docx',
+            file_name=fname,
+            original_name=item['orig'],
+            file_size=fsize,
+        ))
+    db.session.commit()
+
+
 @main_bp.route('/materials')
 @login_required
 def materials_list():
     """Mục Kho Tài liệu: tổng hợp toàn bộ PPTX, DOCX, PDF, VIDEO từ Kho chung & Lớp học"""
     ensure_public_hub()
+    _ensure_sample_materials()
     file_type = request.args.get('type', '').lower()
     
     base_query = Material.query.join(Lesson).join(Course).join(Classroom)
@@ -2272,15 +2342,34 @@ def _forum_upload_dir():
     return folder
 
 
+def _has_valid_image_magic_bytes(header_bytes):
+    """Verify actual binary file signature (magic bytes) for PNG/JPEG/GIF/WEBP."""
+    if not header_bytes or len(header_bytes) < 12:
+        return False
+    if header_bytes.startswith(b'\x89PNG\r\n\x1a\n'):
+        return True
+    if header_bytes.startswith(b'\xff\xd8\xff'):
+        return True
+    if header_bytes.startswith((b'GIF87a', b'GIF89a')):
+        return True
+    if header_bytes[:4] == b'RIFF' and header_bytes[8:12] == b'WEBP':
+        return True
+    return False
+
+
 def _save_forum_image(file_storage):
-    """Validate and save an uploaded forum image. Returns (filename, error_msg)."""
+    """Validate extension, magic bytes & size (<=5MB) and save an uploaded forum image."""
     if not file_storage or not file_storage.filename:
         return '', None
     if not allowed_image_file(file_storage.filename):
         return '', 'Chỉ hỗ trợ ảnh định dạng PNG, JPG, JPEG, WEBP hoặc GIF.'
+    file_storage.stream.seek(0)
+    header = file_storage.stream.read(16)
     file_storage.stream.seek(0, os.SEEK_END)
     size = file_storage.stream.tell()
     file_storage.stream.seek(0)
+    if not _has_valid_image_magic_bytes(header):
+        return '', 'Tệp tải lên không phải ảnh hợp lệ (sai định dạng thực tế).'
     if size > FORUM_IMAGE_MAX_BYTES:
         return '', 'Ảnh đính kèm tối đa 5 MB.'
     ext = file_storage.filename.rsplit('.', 1)[1].lower()
@@ -2431,7 +2520,14 @@ def forum_feed():
             (ForumPost.title.ilike(like_pat)) | (ForumPost.content.ilike(like_pat))
         )
 
-    posts_raw = query.order_by(ForumPost.is_pinned.desc(), ForumPost.created_at.desc()).limit(50).all()
+    page = max(1, request.args.get('page', 1, type=int))
+    per_page = 15
+    ordered_q = query.order_by(ForumPost.is_pinned.desc(), ForumPost.created_at.desc())
+    total_filtered = ordered_q.count()
+    total_pages = max(1, (total_filtered + per_page - 1) // per_page)
+    if page > total_pages:
+        page = total_pages
+    posts_raw = ordered_q.offset((page - 1) * per_page).limit(per_page).all()
 
     posts_vm = []
     for p in posts_raw:
@@ -2500,6 +2596,9 @@ def forum_feed():
         search_q=search_q,
         top_helpers=top_helpers,
         forum_stats=forum_stats,
+        page=page,
+        total_pages=total_pages,
+        total_filtered=total_filtered,
     )
 
 
@@ -2608,6 +2707,20 @@ def forum_create_reply(post_id):
     )
     db.session.add(reply)
     db.session.commit()
+    if request.headers.get('X-Requested-With') == 'fetch':
+        return jsonify({
+            'success': True,
+            'reply': {
+                'id': reply.id,
+                'post_id': post.id,
+                'author_name': current_user.full_name,
+                'author_initial': current_user.full_name[:1],
+                'is_teacher': current_user.is_teacher,
+                'content': reply.content,
+                'image_url': url_for('main.serve_forum_image', filename=reply.image_filename) if reply.image_filename else '',
+                'time_ago': 'Vừa xong',
+            }
+        }), 201
     flash('Đã gửi phản hồi lời giải!', 'success')
     return redirect(url_for('main.forum_feed') + f'#reply-{reply.id}')
 
@@ -2655,6 +2768,81 @@ def forum_accept_reply(reply_id):
         reply.is_accepted = False
     db.session.commit()
     return jsonify({'success': True, 'is_accepted': reply.is_accepted, 'is_solved': post.is_solved})
+
+
+@main_bp.route('/forum/replies/<int:reply_id>/delete', methods=['POST'])
+@login_required
+def forum_delete_reply(reply_id):
+    reply = ForumReply.query.get_or_404(reply_id)
+    if reply.author_id != current_user.id and not (current_user.is_teacher or current_user.is_admin):
+        abort(403)
+    post_id = reply.post_id
+    _remove_forum_image(reply.image_filename)
+    db.session.delete(reply)
+    db.session.commit()
+    flash('Đã xóa phản hồi khỏi bài viết.', 'info')
+    return redirect(url_for('main.forum_feed') + f'#post-{post_id}')
+
+
+@main_bp.route('/forum/posts/<int:post_id>/edit', methods=['POST'])
+@login_required
+def forum_edit_post(post_id):
+    post = ForumPost.query.get_or_404(post_id)
+    if post.author_id != current_user.id and not (current_user.is_teacher or current_user.is_admin):
+        return jsonify({'success': False, 'error': 'Bạn không có quyền chỉnh sửa bài viết này.'}), 403
+    data = request.get_json(silent=True) or request.form
+    title = (data.get('title') or '').strip()
+    content = (data.get('content') or '').strip()
+    topic_code = (data.get('topic_code') or post.topic_code).upper().strip()
+    if not title or not content:
+        return jsonify({'success': False, 'error': 'Tiêu đề và nội dung không được để trống.'}), 400
+    if topic_code in FORUM_TOPIC_MAP and topic_code != 'ALL':
+        post.topic_code = topic_code
+    post.title = title[:200]
+    post.content = content[:4000]
+    db.session.commit()
+    return jsonify({
+        'success': True,
+        'post': {
+            'id': post.id,
+            'title': post.title,
+            'content': post.content,
+            'topic_code': post.topic_code,
+            'topic_label': FORUM_TOPIC_MAP.get(post.topic_code, FORUM_TOPIC_MAP['ALL'])['label'],
+        }
+    })
+
+
+@main_bp.route('/api/arena/profile', methods=['GET', 'POST'])
+@login_required
+def api_arena_profile():
+    """Persist Arena coins, unlocked heroes/planes & upgrades in SQLite per user."""
+    profile = ArenaProfile.query.filter_by(user_id=current_user.id).first()
+    if request.method == 'GET':
+        if not profile:
+            return jsonify({'success': True, 'profile': None})
+        try:
+            state_obj = json.loads(profile.state_json or '{}')
+        except Exception:
+            state_obj = {}
+        return jsonify({'success': True, 'profile': {'coins': profile.coins, 'state': state_obj}})
+
+    data = request.get_json(silent=True) or {}
+    coins = data.get('coins')
+    state = data.get('state')
+    if not profile:
+        profile = ArenaProfile(user_id=current_user.id, coins=240, state_json='{}')
+        db.session.add(profile)
+    if isinstance(coins, (int, float)):
+        profile.coins = max(0, min(999999, int(coins)))
+    if isinstance(state, dict):
+        safe_keys = ('coins', 'spentXp', 'ownedJets', 'selectedJet', 'jetUpgrades', 'ownedHeroes', 'selectedHero', 'heroUpgrades')
+        cleaned = {k: state[k] for k in safe_keys if k in state}
+        profile.state_json = json.dumps(cleaned, ensure_ascii=False)[:8000]
+    db.session.commit()
+    return jsonify({'success': True, 'coins': profile.coins})
+
+
 
 
 
