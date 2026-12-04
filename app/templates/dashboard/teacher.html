@@ -2,12 +2,12 @@
 {% block title %}Không Gian Giáo Viên{% endblock %}
 
 {% block content %}
-<!-- Clean Studio Header -->
+<!-- 1. MINIMAL STUDIO HEADER -->
 <header class="studio-page-header" data-hero-stagger>
   <h1>Bảng Điều Khiển Giáo Viên</h1>
   <div class="flex flex-wrap items-center gap-2.5">
     <a href="{{ url_for('main.exams_list') }}" class="clay-btn clay-btn-secondary clay-btn-sm">
-      Quản lý phòng thi
+      Phòng thi
     </a>
     <button type="button"
             id="toggle-new-class-btn"
@@ -16,30 +16,30 @@
             onclick="toggleNewClassDrawer()"
             data-magnetic="0.14"
             class="clay-btn clay-btn-primary clay-btn-sm">
-      + Tạo Lớp Học Mới
+      + Tạo lớp
     </button>
   </div>
 </header>
 
-<!-- Collapsible Inline Create Classroom Form Drawer -->
-<section id="new-class-drawer" hidden class="bg-white rounded-2xl border border-blue-200 p-6 mb-6 shadow-sm" aria-labelledby="new-class-title">
-  <div class="flex items-center justify-between mb-4">
-    <h2 id="new-class-title" class="font-display text-base font-extrabold text-slate-900">Khởi tạo Lớp học mới</h2>
+<!-- COLLAPSIBLE CREATE CLASSROOM DRAWER -->
+<section id="new-class-drawer" hidden class="bg-white rounded-2xl border border-blue-200 p-5 mb-6 shadow-sm" aria-labelledby="new-class-title">
+  <div class="flex items-center justify-between mb-3.5">
+    <h2 id="new-class-title" class="font-display text-base font-extrabold text-slate-900">Tạo lớp mới</h2>
     <button type="button"
             onclick="toggleNewClassDrawer(false)"
-            class="inline-flex items-center justify-center w-9 h-9 rounded-lg text-slate-600 hover:text-slate-900 hover:bg-slate-100 cursor-pointer"
+            class="inline-flex items-center justify-center w-8 h-8 rounded-lg text-slate-600 hover:text-slate-900 hover:bg-slate-100 cursor-pointer"
             aria-label="Đóng biểu mẫu tạo lớp">
-      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
     </button>
   </div>
-  <form action="{{ url_for('main.create_classroom') }}" method="POST" class="grid grid-cols-1 md:grid-cols-12 gap-4 items-end">
+  <form action="{{ url_for('main.create_classroom') }}" method="POST" class="grid grid-cols-1 md:grid-cols-12 gap-3.5 items-end">
     <div class="md:col-span-4">
-      <label for="new-class-name" class="clay-label">Tên lớp học <span class="text-[#BE123C]" aria-hidden="true">*</span></label>
-      <input type="text" id="new-class-name" name="name" class="clay-input" placeholder="Ví dụ: Lớp 11A1 Tin học" required>
+      <label for="new-class-name" class="clay-label">Tên lớp <span class="text-[#BE123C]" aria-hidden="true">*</span></label>
+      <input type="text" id="new-class-name" name="name" class="clay-input" placeholder="VD: 11A1 Tin học" required>
     </div>
     <div class="md:col-span-6">
-      <label for="new-class-desc" class="clay-label">Mô tả ngắn</label>
-      <input type="text" id="new-class-desc" name="description" class="clay-input" placeholder="Định hướng Tin học Ứng dụng • Học kỳ II">
+      <label for="new-class-desc" class="clay-label">Mô tả</label>
+      <input type="text" id="new-class-desc" name="description" class="clay-input" placeholder="Tin học Ứng dụng • HK2">
     </div>
     <div class="md:col-span-2">
       <button type="submit" class="clay-btn clay-btn-primary clay-btn-sm w-full">Tạo lớp</button>
@@ -47,205 +47,186 @@
   </form>
 </section>
 
-<!-- 4 Essential KPI Cards -->
-<div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 mb-6" data-reveal-group>
-  <div data-reveal class="clay-card p-5">
-    <div class="flex items-start justify-between gap-2 mb-1">
-      <span class="text-sm font-semibold text-slate-600">Lớp học phụ trách</span>
-      <span class="px-2 py-0.5 rounded-md bg-blue-50 text-[#0B4FD8] text-xs font-bold">Lớp</span>
+<!-- 2. 4 COMPACT KPI TILES -->
+<div class="grid grid-cols-2 xl:grid-cols-4 gap-4 mb-6" data-reveal-group>
+  <div data-reveal class="clay-card p-4 flex items-center gap-3.5">
+    <span class="w-10 h-10 rounded-xl bg-blue-50 border border-blue-200 text-[#0B4FD8] flex items-center justify-center shrink-0" aria-hidden="true">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+    </span>
+    <div>
+      <div class="text-2xl font-extrabold text-slate-900 font-mono tabular-nums leading-none" data-countup="{{ teacher_stats.total_classes }}">{{ teacher_stats.total_classes }}</div>
+      <div class="text-xs font-semibold text-slate-600 mt-1">Lớp học</div>
     </div>
-    <div class="text-3xl font-extrabold text-slate-900 font-mono tabular-nums" data-countup="{{ teacher_stats.total_classes }}">{{ teacher_stats.total_classes }}</div>
-    <div class="text-xs text-slate-600 mt-1">Đang hoạt động</div>
   </div>
 
-  <div data-reveal class="clay-card p-5">
-    <div class="flex items-start justify-between gap-2 mb-1">
-      <span class="text-sm font-semibold text-slate-600">Phòng thi đang mở</span>
-      <span class="px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 text-xs font-bold">Tổng {{ teacher_stats.total_exams }} đề</span>
+  <div data-reveal class="clay-card p-4 flex items-center gap-3.5">
+    <span class="w-10 h-10 rounded-xl bg-teal-50 border border-teal-200 text-[#0F766E] flex items-center justify-center shrink-0" aria-hidden="true">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 8h10"/><path d="M7 12h6"/></svg>
+    </span>
+    <div>
+      <div class="text-2xl font-extrabold text-[#0B4FD8] font-mono tabular-nums leading-none" data-countup="{{ teacher_stats.open_exams }}">{{ teacher_stats.open_exams }}</div>
+      <div class="text-xs font-semibold text-slate-600 mt-1">Đề mở / {{ teacher_stats.total_exams }}</div>
     </div>
-    <div class="text-3xl font-extrabold text-[#0B4FD8] font-mono tabular-nums" data-countup="{{ teacher_stats.open_exams }}">{{ teacher_stats.open_exams }}</div>
-    <div class="text-xs text-slate-600 mt-1">Sẵn sàng nhận bài</div>
   </div>
 
-  <div data-reveal class="clay-card p-5">
-    <div class="flex items-start justify-between gap-2 mb-1">
-      <span class="text-sm font-semibold text-slate-600">Lượt bài thi ghi nhận</span>
-      <span class="px-2 py-0.5 rounded-md bg-emerald-50 text-[#047857] text-xs font-bold">Chấm tự động</span>
+  <div data-reveal class="clay-card p-4 flex items-center gap-3.5">
+    <span class="w-10 h-10 rounded-xl bg-emerald-50 border border-emerald-200 text-[#047857] flex items-center justify-center shrink-0" aria-hidden="true">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+    </span>
+    <div>
+      <div class="text-2xl font-extrabold text-[#047857] font-mono tabular-nums leading-none" data-countup="{{ teacher_stats.total_submissions }}">{{ teacher_stats.total_submissions }}</div>
+      <div class="text-xs font-semibold text-slate-600 mt-1">Bài nộp</div>
     </div>
-    <div class="text-3xl font-extrabold text-[#047857] font-mono tabular-nums" data-countup="{{ teacher_stats.total_submissions }}">{{ teacher_stats.total_submissions }}</div>
-    <div class="text-xs text-slate-600 mt-1">Bài gần nhất</div>
   </div>
 
-  <div data-reveal class="clay-card p-5">
-    <div class="flex items-start justify-between gap-2 mb-1">
-      <span class="text-sm font-semibold text-slate-600">Phát hiện vi phạm</span>
-      <span class="px-2 py-0.5 rounded-md bg-rose-50 text-[#BE123C] text-xs font-bold">Anti-Cheat v2.0</span>
+  <div data-reveal class="clay-card p-4 flex items-center gap-3.5">
+    <span class="w-10 h-10 rounded-xl bg-rose-50 border border-rose-200 text-[#BE123C] flex items-center justify-center shrink-0" aria-hidden="true">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M12 8v4"/><path d="M12 16h.01"/></svg>
+    </span>
+    <div>
+      <div class="text-2xl font-extrabold text-[#BE123C] font-mono tabular-nums leading-none" data-countup="{{ teacher_stats.violation_cases }}">{{ teacher_stats.violation_cases }}</div>
+      <div class="text-xs font-semibold text-slate-600 mt-1">Vi phạm</div>
     </div>
-    <div class="text-3xl font-extrabold text-[#BE123C] font-mono tabular-nums" data-countup="{{ teacher_stats.violation_cases }}">{{ teacher_stats.violation_cases }}</div>
-    <div class="text-xs text-slate-600 mt-1">Lượt thi có cảnh báo</div>
   </div>
 </div>
 
-<!-- 2-Column Operations Workspace -->
+<!-- 3. 2-COLUMN OPERATIONS WORKSPACE -->
 <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-  <!-- Left 7 Cols: Quick Exam Room Control + Classrooms -->
+  <!-- Left 7 Cols -->
   <div class="lg:col-span-7 space-y-6">
-    <section class="bg-white rounded-2xl border border-slate-200 p-6 shadow-xs">
+    <!-- EXAMS -->
+    <section class="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs">
       <div class="flex items-center justify-between gap-2 mb-4">
-        <div>
-          <h2 class="font-display text-lg font-extrabold text-slate-900">Điều Khiển Phòng Thi Nhanh</h2>
-          <p class="text-sm text-slate-600">Đóng/mở đề thi 1 chạm, xem mã PIN và xuất điểm Excel</p>
-        </div>
-        <a href="{{ url_for('main.exams_list') }}" class="text-sm font-bold text-[#0B4FD8] hover:underline">Tất cả ({{ exams|length }})</a>
+        <h2 class="font-display text-lg font-extrabold text-slate-900">Phòng thi</h2>
+        <a href="{{ url_for('main.exams_list') }}" class="text-xs font-bold text-[#0B4FD8] hover:underline">Tất cả ({{ exams|length }}) →</a>
       </div>
 
       {% if exams %}
-      <div class="space-y-3">
+      <div class="space-y-2.5">
         {% for exam in exams[:6] %}
-        <div class="p-4 rounded-xl border border-slate-200 bg-white hover:border-[#0B4FD8] transition flex flex-wrap items-center justify-between gap-3">
-          <div class="space-y-1.5">
-            <div class="flex flex-wrap items-center gap-2 text-xs font-bold">
-              <span class="px-2 py-0.5 rounded bg-slate-100 text-slate-700 font-mono">{{ exam.classroom.code }}</span>
-              {% if exam.is_published %}
-                <span class="px-2 py-0.5 rounded bg-emerald-50 text-[#047857] border border-emerald-200">Đang mở</span>
-              {% else %}
-                <span class="px-2 py-0.5 rounded bg-slate-100 text-slate-700 border border-slate-200">Đã khóa</span>
-              {% endif %}
-              {% if exam.access_code %}
-                <span class="px-2 py-0.5 rounded bg-amber-50 text-amber-800 border border-amber-200 font-mono">PIN: {{ exam.access_code }}</span>
-              {% endif %}
-              {% if exam.shuffle_questions %}
-                <span class="px-2 py-0.5 rounded bg-blue-50 text-[#0B4FD8]">Đảo đề</span>
-              {% endif %}
-            </div>
-            <a href="{{ url_for('main.exam_detail', exam_id=exam.id) }}" class="text-base font-bold text-slate-900 hover:text-[#0B4FD8] block">
-              {{ exam.title }}
-            </a>
-            <div class="flex flex-wrap gap-4 text-xs text-slate-600 font-medium">
-              <span>{{ exam.duration_minutes }} phút</span>
-              <span>{{ exam.questions.count() }} câu</span>
-              <span>{{ exam.submissions.count() }} bài nộp</span>
-              <span>Tối đa {{ exam.max_violations }} lỗi</span>
+        <div class="px-4 py-3 rounded-xl border border-slate-200 bg-white hover:border-[#0B4FD8] transition flex flex-wrap items-center justify-between gap-3">
+          <div class="flex items-center gap-3 min-w-0 flex-1">
+            <span class="w-2.5 h-2.5 rounded-full shrink-0 {% if exam.is_published %}bg-[#047857]{% else %}bg-slate-400{% endif %}" aria-hidden="true"></span>
+            <div class="min-w-0">
+              <a href="{{ url_for('main.exam_detail', exam_id=exam.id) }}" class="text-sm font-bold text-slate-900 hover:text-[#0B4FD8] block truncate">
+                {{ exam.title }}
+              </a>
+              <div class="flex flex-wrap items-center gap-2 text-xs text-slate-600 font-medium mt-0.5">
+                <span class="font-mono text-slate-700">{{ exam.classroom.code }}</span>
+                <span>•</span>
+                <span class="font-mono">{{ exam.duration_minutes }}p • {{ exam.questions.count() }} câu • {{ exam.submissions.count() }} nộp</span>
+                {% if exam.access_code %}
+                <span class="px-1.5 py-0.5 rounded bg-amber-50 text-amber-800 font-mono font-bold">PIN {{ exam.access_code }}</span>
+                {% endif %}
+              </div>
             </div>
           </div>
 
-          <div class="flex flex-wrap items-center gap-2">
+          <div class="flex items-center gap-1.5 shrink-0">
             <form action="{{ url_for('main.toggle_exam_status', exam_id=exam.id) }}" method="POST">
               <input type="hidden" name="next" value="{{ url_for('main.teacher_dashboard') }}">
               {% if exam.is_published %}
-              <button type="submit" class="min-h-[36px] px-3 py-1.5 rounded-lg border border-rose-200 bg-rose-50 hover:bg-rose-100 text-[#BE123C] text-xs font-bold cursor-pointer transition">
-                Khóa đề
+              <button type="submit" class="min-h-[34px] px-2.5 py-1 rounded-lg border border-rose-200 bg-rose-50 hover:bg-rose-100 text-[#BE123C] text-xs font-bold cursor-pointer transition">
+                Khóa
               </button>
               {% else %}
-              <button type="submit" class="min-h-[36px] px-3 py-1.5 rounded-lg bg-[#047857] hover:bg-emerald-800 text-white text-xs font-bold cursor-pointer transition">
-                Mở đề
+              <button type="submit" class="min-h-[34px] px-2.5 py-1 rounded-lg bg-[#047857] hover:bg-emerald-800 text-white text-xs font-bold cursor-pointer transition">
+                Mở
               </button>
               {% endif %}
             </form>
-            <a href="{{ url_for('main.export_exam_excel', exam_id=exam.id) }}" class="min-h-[36px] inline-flex items-center px-3 py-1.5 rounded-lg border border-emerald-200 bg-emerald-50 hover:bg-emerald-100 text-[#047857] text-xs font-bold transition">
+            <a href="{{ url_for('main.export_exam_excel', exam_id=exam.id) }}" class="min-h-[34px] inline-flex items-center px-2.5 py-1 rounded-lg border border-emerald-200 bg-emerald-50 hover:bg-emerald-100 text-[#047857] text-xs font-bold transition">
               Excel
             </a>
-            <a href="{{ url_for('main.exam_detail', exam_id=exam.id) }}" class="clay-btn clay-btn-secondary clay-btn-sm">
-              Cấu hình
+            <a href="{{ url_for('main.exam_detail', exam_id=exam.id) }}" class="min-h-[34px] inline-flex items-center px-2.5 py-1 rounded-lg border border-slate-200 bg-slate-50 hover:border-[#0B4FD8] text-slate-700 text-xs font-bold transition">
+              Sửa
             </a>
           </div>
         </div>
         {% endfor %}
       </div>
       {% else %}
-      <div class="p-6 rounded-xl border border-slate-200 bg-slate-50 text-center">
-        <p class="text-sm text-slate-600">Chưa có đề kiểm tra nào. Hãy chọn lớp bên dưới để tạo đề thi mới.</p>
-      </div>
+      <p class="text-xs text-slate-500 text-center py-6">Chưa có đề thi.</p>
       {% endif %}
     </section>
 
-    <section class="bg-white rounded-2xl border border-slate-200 p-6 shadow-xs">
+    <!-- CLASSROOMS -->
+    <section class="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs">
       <div class="flex items-center justify-between gap-2 mb-4">
-        <h2 class="font-display text-lg font-extrabold text-slate-900">Lớp Học Phụ Trách</h2>
-        <a href="{{ url_for('main.lessons_list') }}" class="text-sm font-bold text-[#0B4FD8] hover:underline">Kho bài học →</a>
+        <h2 class="font-display text-lg font-extrabold text-slate-900">Lớp phụ trách</h2>
+        <a href="{{ url_for('main.lessons_list') }}" class="text-xs font-bold text-[#0B4FD8] hover:underline">Kho bài học →</a>
       </div>
 
       {% if classrooms %}
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
         {% for c in classrooms %}
         <div class="p-4 rounded-xl border border-slate-200 bg-white hover:border-[#0B4FD8] transition flex flex-col justify-between gap-3">
           <div>
-            <div class="flex items-center justify-between gap-2 mb-2">
-              <span class="px-2.5 py-0.5 rounded-md bg-blue-50 border border-blue-200 text-[#0B4FD8] font-mono text-xs font-bold">{{ c.code }}</span>
-              <span class="text-xs text-slate-600 font-medium">{{ c.students.count() }} học sinh</span>
+            <div class="flex items-center justify-between gap-2 mb-1.5">
+              <span class="px-2 py-0.5 rounded-md bg-blue-50 border border-blue-200 text-[#0B4FD8] font-mono text-xs font-bold">{{ c.code }}</span>
+              <span class="text-xs text-slate-500 font-mono font-semibold">{{ c.students.count() }} HS • {{ c.exams.count() }} đề</span>
             </div>
-            <h3 class="text-base font-bold text-slate-900 mb-1">{{ c.name }}</h3>
-            <p class="text-xs text-slate-600">{{ c.courses.count() }} chủ đề • {{ c.exams.count() }} đề thi</p>
+            <h3 class="text-sm font-bold text-slate-900 truncate">{{ c.name }}</h3>
           </div>
-          <div class="flex items-center gap-2 pt-2">
+          <div class="flex items-center gap-2">
             <a href="{{ url_for('main.classroom_detail', class_id=c.id) }}" class="clay-btn clay-btn-secondary clay-btn-sm flex-1">
               Vào lớp
             </a>
             <a href="{{ url_for('main.create_exam', class_id=c.id) }}" class="clay-btn clay-btn-primary clay-btn-sm">
-              + Tạo đề
+              + Đề
             </a>
           </div>
         </div>
         {% endfor %}
       </div>
       {% else %}
-      <div class="p-6 rounded-xl border border-slate-200 bg-slate-50 text-center">
-        <p class="text-sm text-slate-600 mb-3">Bạn chưa khởi tạo lớp học nào.</p>
+      <div class="py-6 text-center">
         <button type="button" onclick="toggleNewClassDrawer(true)" class="clay-btn clay-btn-primary clay-btn-sm">
-          Tạo lớp học đầu tiên
+          + Tạo lớp đầu tiên
         </button>
       </div>
       {% endif %}
     </section>
   </div>
 
-  <!-- Right 5 Cols: Live Proctoring & Submission Monitor -->
-  <aside class="lg:col-span-5 bg-white rounded-2xl border border-slate-200 p-6 shadow-xs">
-    <div class="mb-4">
-      <h2 class="font-display text-lg font-extrabold text-slate-900">Giám Sát Bài Thi Thời Gian Thực</h2>
-      <p class="text-sm text-slate-600">Theo dõi điểm số, lỗi vi phạm và cấp quyền thi lại</p>
+  <!-- Right 5 Cols: Live Proctoring -->
+  <aside class="lg:col-span-5 bg-white rounded-2xl border border-slate-200 p-5 shadow-xs">
+    <div class="flex items-center justify-between gap-2 mb-4">
+      <h2 class="font-display text-lg font-extrabold text-slate-900">Giám sát thi</h2>
+      <span class="px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 font-mono text-xs font-bold">{{ submissions|length }}</span>
     </div>
 
     {% if submissions %}
-    <div class="space-y-3">
+    <div class="space-y-2.5">
       {% for s in submissions %}
-      <div class="p-4 rounded-xl border {% if s.status == 'auto_submitted_violation' %}border-rose-200 bg-rose-50/40{% else %}border-slate-200 bg-white{% endif %} space-y-2.5">
+      <div class="p-3.5 rounded-xl border {% if s.status == 'auto_submitted_violation' %}border-rose-200 bg-rose-50/40{% else %}border-slate-200 bg-white{% endif %} space-y-2.5">
         <div class="flex items-start justify-between gap-2">
-          <div>
-            <div class="text-sm font-bold text-slate-900">
-              {{ s.student.full_name }}
-              <span class="font-normal text-slate-600 font-mono text-xs">(@{{ s.student.username }})</span>
-            </div>
-            <div class="text-xs text-slate-600 mt-0.5">{{ s.exam.title }}</div>
+          <div class="min-w-0">
+            <div class="text-sm font-bold text-slate-900 truncate">{{ s.student.full_name }}</div>
+            <div class="text-xs text-slate-500 truncate">{{ s.exam.title }}</div>
           </div>
-          <div class="text-right shrink-0">
-            <div class="text-sm font-extrabold text-[#0B4FD8] font-mono tabular-nums">{{ s.score }}/{{ s.total_points }}đ</div>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <span class="text-sm font-extrabold text-[#0B4FD8] font-mono tabular-nums">{{ s.score }}/{{ s.total_points }}</span>
             {% if s.violations_count > 0 %}
-              <span class="inline-block px-2 py-0.5 rounded bg-rose-50 border border-rose-200 text-[#BE123C] text-xs font-bold">{{ s.violations_count }}/{{ s.exam.max_violations }} lỗi</span>
+              <span class="px-1.5 py-0.5 rounded bg-rose-100 text-[#BE123C] font-mono text-xs font-bold">{{ s.violations_count }} lỗi</span>
             {% else %}
-              <span class="inline-block px-2 py-0.5 rounded bg-emerald-50 border border-emerald-200 text-[#047857] text-xs font-bold">0 lỗi</span>
+              <span class="px-1.5 py-0.5 rounded bg-emerald-50 text-[#047857] font-mono text-xs font-bold">OK</span>
             {% endif %}
           </div>
         </div>
 
-        <div class="flex flex-wrap items-center justify-between gap-2 pt-2.5 border-t border-slate-100 text-xs">
-          <div>
-            {% if s.status == 'auto_submitted_violation' %}
-              <span class="text-[#BE123C] font-bold">Đình chỉ tự động</span>
-            {% elif s.status == 'submitted' %}
-              <span class="text-[#047857] font-bold">Đã nộp hợp lệ</span>
-            {% else %}
-              <span class="text-amber-800 font-bold">Đang làm bài</span>
-            {% endif %}
-          </div>
-          <div class="flex items-center gap-2">
-            <a href="{{ url_for('main.proctoring_report', submission_id=s.id) }}" class="min-h-[34px] inline-flex items-center px-2.5 py-1 rounded-lg border border-slate-300 bg-white hover:border-[#0B4FD8] text-slate-800 font-semibold transition">
+        <div class="flex items-center justify-between gap-2 pt-2 border-t border-slate-100 text-xs">
+          <span class="font-bold {% if s.status == 'auto_submitted_violation' %}text-[#BE123C]{% elif s.status == 'submitted' %}text-[#047857]{% else %}text-amber-700{% endif %}">
+            {% if s.status == 'auto_submitted_violation' %}Đình chỉ{% elif s.status == 'submitted' %}Đã nộp{% else %}Đang thi{% endif %}
+          </span>
+          <div class="flex items-center gap-1.5">
+            <a href="{{ url_for('main.proctoring_report', submission_id=s.id) }}" class="min-h-[32px] inline-flex items-center px-2.5 py-1 rounded-lg border border-slate-300 bg-white hover:border-[#0B4FD8] text-slate-800 font-semibold transition">
               Nhật ký
             </a>
             <form action="{{ url_for('main.reset_submission', submission_id=s.id) }}" method="POST" onsubmit="return confirm('Xóa lượt thi này để cho phép học sinh {{ s.student.full_name }} làm lại bài?');">
               <input type="hidden" name="next" value="{{ url_for('main.teacher_dashboard') }}">
-              <button type="submit" class="min-h-[34px] px-2.5 py-1 rounded-lg border border-blue-200 bg-blue-50 hover:bg-[#0B4FD8] hover:text-white text-[#0B4FD8] font-bold cursor-pointer transition">
-                Cho thi lại
+              <button type="submit" class="min-h-[32px] px-2.5 py-1 rounded-lg border border-blue-200 bg-blue-50 hover:bg-[#0B4FD8] hover:text-white text-[#0B4FD8] font-bold cursor-pointer transition">
+                Thi lại
               </button>
             </form>
           </div>
@@ -254,9 +235,7 @@
       {% endfor %}
     </div>
     {% else %}
-    <div class="p-6 rounded-xl border border-slate-200 bg-slate-50 text-center">
-      <p class="text-sm text-slate-600">Chưa có bài làm nào được ghi nhận.</p>
-    </div>
+    <p class="text-xs text-slate-500 text-center py-6">Chưa có bài làm.</p>
     {% endif %}
   </aside>
 </div>
