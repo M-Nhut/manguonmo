@@ -1,0 +1,90 @@
+{% extends "base.html" %}
+
+{% block title %}Kho Tài Liệu Số - Tin học 11 Ứng dụng{% endblock %}
+
+{% block content %}
+<header class="studio-page-header" data-hero-stagger>
+  <h1>Kho Tài Liệu Số</h1>
+
+  {% if current_user.is_teacher or current_user.is_admin %}
+    <div>
+      <a href="{{ url_for('main.lessons_list') }}" data-magnetic="0.14" class="clay-btn clay-btn-primary clay-btn-sm">
+        + Tải lên trong bài học
+      </a>
+    </div>
+  {% endif %}
+</header>
+
+<!-- Segmented Format Filter Tabs -->
+<nav aria-label="Lọc theo định dạng tài liệu" class="mb-6">
+  <div class="segmented-tabs">
+    <a href="{{ url_for('main.materials_list') }}" {% if not current_type %}aria-current="page"{% endif %} class="segmented-tab {% if not current_type %}active{% endif %}">
+      Tất cả ({{ counts.all }})
+    </a>
+    <a href="{{ url_for('main.materials_list', type='docx') }}" {% if current_type == 'docx' %}aria-current="page"{% endif %} class="segmented-tab {% if current_type == 'docx' %}active{% endif %}">
+      Word DOCX ({{ counts.docx }})
+    </a>
+    <a href="{{ url_for('main.materials_list', type='pdf') }}" {% if current_type == 'pdf' %}aria-current="page"{% endif %} class="segmented-tab {% if current_type == 'pdf' %}active{% endif %}">
+      Tài liệu PDF ({{ counts.pdf }})
+    </a>
+    <a href="{{ url_for('main.materials_list', type='pptx') }}" {% if current_type == 'pptx' %}aria-current="page"{% endif %} class="segmented-tab {% if current_type == 'pptx' %}active{% endif %}">
+      PowerPoint ({{ counts.pptx }})
+    </a>
+    <a href="{{ url_for('main.materials_list', type='video') }}" {% if current_type == 'video' %}aria-current="page"{% endif %} class="segmented-tab {% if current_type == 'video' %}active{% endif %}">
+      Video Bài Giảng ({{ counts.video | default(0) }})
+    </a>
+  </div>
+</nav>
+
+<!-- Materials Grid -->
+{% if materials %}
+  <div class="grid-3 mb-9" data-reveal-group>
+    {% for m in materials %}
+      <article class="clay-card pro-card-tilt flex flex-col justify-between gap-4 group" data-reveal>
+        <div>
+          <div class="flex justify-between items-center mb-3">
+            {% if m.file_type in ['pptx', 'ppt'] %}
+              <span class="clay-badge badge-pptx">PPTX</span>
+            {% elif m.file_type == 'docx' %}
+              <span class="clay-badge badge-docx">DOCX</span>
+            {% elif m.file_type == 'pdf' %}
+              <span class="clay-badge badge-pdf">PDF</span>
+            {% elif m.file_type in ['mp4', 'webm', 'ogg', 'mov'] %}
+              <span class="clay-badge badge-video">VIDEO {{ m.file_type | upper }}</span>
+            {% endif %}
+            <span class="text-xs text-slate-600 font-mono">
+              {{ m.file_size | filesize }}
+            </span>
+          </div>
+
+          <h2 class="font-display text-base font-bold text-slate-900 mb-1.5 leading-snug">
+            <a href="{{ url_for('main.view_material', material_id=m.id) }}" class="card-link hover:text-[#0B4FD8] transition after:absolute after:inset-0">
+              {{ m.title }}
+            </a>
+          </h2>
+
+          <p class="text-xs text-slate-600">
+            {{ m.lesson.title }}
+          </p>
+        </div>
+
+        <footer class="flex gap-2 border-t border-slate-100 pt-3">
+          <span class="clay-btn clay-btn-primary clay-btn-sm flex-1" aria-hidden="true">
+            {% if m.file_type in ['mp4', 'webm', 'ogg', 'mov'] %}Xem Video{% else %}Xem trực tuyến{% endif %}
+          </span>
+          <a href="{{ url_for('main.download_material', material_id=m.id) }}" class="relative z-20 clay-btn clay-btn-secondary clay-btn-sm" aria-label="Tải về {{ m.title }}">
+            Tải về
+          </a>
+        </footer>
+      </article>
+    {% endfor %}
+  </div>
+{% else %}
+  <div class="clay-card text-center py-10">
+    <h2 class="font-display text-lg font-extrabold text-slate-900 mb-1.5">Chưa có tài liệu thuộc định dạng này</h2>
+    <p class="text-slate-600 text-sm">
+      Giáo viên có thể truy cập vào bài học để tải lên tệp DOCX, PDF, PPTX hoặc Video (.mp4, .webm).
+    </p>
+  </div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,348 @@
+{% extends "base.html" %}
+
+{% block title %}{{ course.title }} - Tin học 11{% endblock %}
+
+{% block content %}
+<div class="mb-4 flex justify-between items-center flex-wrap gap-3">
+  <div class="flex items-center gap-3 flex-wrap">
+    <a href="{{ url_for('main.lessons_list') }}" class="text-sm font-bold text-[#0F766E] hover:text-[#0B4FD8] inline-flex items-center gap-1.5">
+      ← Tất cả Chủ đề
+    </a>
+    <span class="text-slate-300" aria-hidden="true">/</span>
+    <a href="{{ url_for('main.classroom_detail', class_id=course.classroom_id) }}" class="text-sm font-semibold text-slate-600 hover:text-[#0B4FD8]">
+      {{ course.classroom.name }}
+    </a>
+  </div>
+  {% if current_user.is_teacher or current_user.is_admin %}
+    <div class="flex items-center gap-2 flex-wrap">
+      <button type="button" onclick="openDsDialog('edit-course-modal')" class="clay-btn clay-btn-secondary clay-btn-sm">
+        Chỉnh sửa Chủ đề &amp; Poster
+      </button>
+      <button type="button" onclick="openDsDialog('create-lesson-modal')" class="clay-btn clay-btn-primary clay-btn-sm">
+        + Thêm Bài Học Mới
+      </button>
+    </div>
+  {% endif %}
+</div>
+
+<!-- =========================================================================
+     PRO MAX EDITORIAL TOPIC HERO BANNER
+     ========================================================================= -->
+<section class="pro-hero-banner p-6 sm:p-7" data-hero-stagger>
+  <div class="pro-mesh-orb w-64 h-64 bg-teal-300 -top-20 -right-12" data-parallax="-12" aria-hidden="true"></div>
+  <div class="grid grid-cols-1 lg:grid-cols-12 items-center gap-6 relative z-10">
+    <div class="lg:col-span-7">
+      <div class="flex flex-wrap items-center gap-2 mb-3">
+        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-teal-50 border border-teal-200 text-[#0F766E] font-mono text-xs font-extrabold">
+          {{ lessons|length }} BÀI HỌC CÓ POSTER
+        </span>
+        <span class="text-xs font-bold text-slate-600">GV: {{ course.classroom.teacher.full_name }}</span>
+      </div>
+      <h1 class="font-display text-2xl sm:text-3xl font-extrabold text-slate-900 leading-tight">
+        {{ course.title }}
+      </h1>
+      <p class="text-sm sm:text-base text-slate-600 mt-2 leading-relaxed">
+        {{ course.description or 'Chuyên đề học tập tích hợp lý thuyết SGK, poster trực quan và học liệu đa phương tiện.' }}
+      </p>
+
+      <div class="flex flex-wrap items-center gap-2.5 mt-4">
+        {% if lessons %}
+          <a href="{{ url_for('main.lesson_detail', lesson_id=lessons[0].id) }}" class="clay-btn clay-btn-primary clay-btn-sm">
+            Bắt đầu từ Bài {{ lessons[0].order_index }} →
+          </a>
+        {% endif %}
+        <a href="{{ url_for('main.practice_hub') }}" class="clay-btn clay-btn-secondary clay-btn-sm">
+          Ôn luyện chủ đề
+        </a>
+        <a href="{{ url_for('main.arena_hub') }}" class="clay-btn clay-btn-secondary clay-btn-sm">
+          Đấu Trường Game
+        </a>
+      </div>
+    </div>
+
+    <div class="lg:col-span-5">
+      <div class="relative aspect-[16/9] rounded-2xl overflow-hidden border border-slate-200 bg-slate-900 shadow-lg poster-shine">
+        <img src="{{ course|poster_src }}"
+             alt="Poster {{ course.title }}"
+             class="w-full h-full object-cover block">
+        {% if current_user.is_admin or current_user.is_teacher %}
+          <button type="button"
+                  onclick="openDsDialog('edit-course-modal')"
+                  class="absolute bottom-3 right-3 px-3 py-1.5 rounded-lg bg-white/95 text-[#0B4FD8] text-xs font-bold shadow border border-slate-200 hover:bg-white cursor-pointer">
+            Đổi Poster Chủ đề
+          </button>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- =========================================================================
+     FULL LESSON POSTER GALLERY (WITH POSTER GRID / COMPACT LIST TOGGLE)
+     ========================================================================= -->
+<section class="mb-10">
+  <div class="flex items-center justify-between mb-5 flex-wrap gap-3" data-reveal>
+    <div>
+      <span class="text-xs font-extrabold uppercase tracking-wider text-[#0D9488] block">Nội Dung Bài Học</span>
+      <h2 class="font-display text-xl font-extrabold text-slate-900">
+        Danh Sách Bài Học Trong Chủ Đề ({{ lessons|length }})
+      </h2>
+    </div>
+    <div class="inline-flex items-center gap-1 p-1 rounded-xl bg-white border border-slate-200 shadow-xs" role="group" aria-label="Chế độ hiển thị bài học">
+      <button type="button" id="btn-view-poster" onclick="setCourseViewMode('poster')"
+              class="px-3 py-1.5 rounded-lg text-xs font-extrabold bg-[#0D9488] text-white cursor-pointer transition">
+        Lưới Poster
+      </button>
+      <button type="button" id="btn-view-list" onclick="setCourseViewMode('list')"
+              class="px-3 py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 cursor-pointer transition">
+        Danh sách gọn
+      </button>
+    </div>
+  </div>
+
+  {% if lessons %}
+    <!-- VIEW 1: BIG VISUAL POSTER CARD GRID (DEFAULT) -->
+    <div id="course-poster-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 items-stretch" data-reveal-group>
+      {% for l in lessons %}
+        <article class="lesson-poster-card pro-card-tilt group" data-reveal>
+          <div>
+            <div class="relative aspect-[16/9] bg-slate-900 poster-shine border-b border-slate-100">
+              <img src="{{ l|poster_src }}"
+                   alt="Poster {{ l.title }}"
+                   loading="lazy"
+                   class="w-full h-full object-cover block group-hover:scale-105 transition duration-500 motion-reduce:transform-none">
+              <div class="absolute inset-0 bg-gradient-to-t from-slate-950/80 via-slate-900/20 to-transparent" aria-hidden="true"></div>
+
+              <span class="absolute top-3 left-3 px-2.5 py-1 rounded-lg bg-white/95 text-[#0F766E] font-mono text-xs font-extrabold shadow-sm">
+                BÀI {% if l.order_index < 10 %}0{{ l.order_index }}{% else %}{{ l.order_index }}{% endif %}
+              </span>
+
+              <div class="absolute top-3 right-3 flex items-center gap-1.5 z-20">
+                {% if l.video_embed %}
+                  <span class="px-2 py-0.5 rounded-md bg-rose-600 text-white text-[11px] font-bold">VIDEO</span>
+                {% endif %}
+                {% if current_user.is_admin or current_user.is_teacher %}
+                  <a href="{{ url_for('main.lesson_detail', lesson_id=l.id, edit=1) }}"
+                     class="px-2.5 py-0.5 rounded-md bg-white/95 text-[#0B4FD8] text-xs font-bold shadow border border-slate-200 hover:bg-white">
+                    Sửa bài
+                  </a>
+                {% endif %}
+              </div>
+
+              <div class="absolute bottom-2.5 left-3 right-3 flex flex-wrap gap-1.5">
+                {% for m in l.materials %}
+                  {% if m.file_type == 'docx' %}
+                    <span class="px-2 py-0.5 rounded bg-blue-600/90 text-white text-[10px] font-mono font-bold">DOCX</span>
+                  {% elif m.file_type == 'pdf' %}
+                    <span class="px-2 py-0.5 rounded bg-rose-600/90 text-white text-[10px] font-mono font-bold">PDF</span>
+                  {% elif m.file_type in ['pptx', 'ppt'] %}
+                    <span class="px-2 py-0.5 rounded bg-amber-600/90 text-white text-[10px] font-mono font-bold">PPTX</span>
+                  {% elif m.file_type in ['mp4', 'webm', 'ogg', 'mov'] %}
+                    <span class="px-2 py-0.5 rounded bg-emerald-600/90 text-white text-[10px] font-mono font-bold">MP4</span>
+                  {% endif %}
+                {% endfor %}
+              </div>
+            </div>
+
+            <div class="p-5 relative z-10">
+              <h3 class="font-display text-base font-extrabold text-slate-900 leading-snug group-hover:text-[#0D9488] transition-colors">
+                {{ l.title }}
+              </h3>
+              <p class="text-xs sm:text-sm text-slate-600 mt-1.5 line-clamp-2 leading-relaxed">
+                {% if l.content %}
+                  {{ l.content | replace('#', '') | truncate(120) }}
+                {% else %}
+                  Lý thuyết trọng tâm, hình ảnh minh họa và tài liệu thực hành bài học.
+                {% endif %}
+              </p>
+            </div>
+          </div>
+
+          <footer class="px-5 py-3.5 bg-slate-50/90 border-t border-slate-100 flex items-center justify-between text-xs font-bold relative z-10">
+            <span class="text-slate-600">{{ l.materials.count() }} tệp học liệu</span>
+            <a href="{{ url_for('main.lesson_detail', lesson_id=l.id) }}"
+               class="card-link font-extrabold text-[#0D9488] group-hover:underline after:absolute after:inset-0">
+              Mở bài học →
+            </a>
+          </footer>
+        </article>
+      {% endfor %}
+    </div>
+
+    <!-- VIEW 2: COMPACT SYLLABUS LIST (OPTIONAL TOGGLE) -->
+    <div id="course-compact-list" class="syllabus-list" hidden>
+      {% for l in lessons %}
+        <article class="syllabus-row card-interactive">
+          <div class="syllabus-row-left">
+            <img src="{{ l|poster_src }}" alt="Poster {{ l.title }}" loading="lazy" class="w-24 h-14 rounded-xl object-cover border border-slate-200 shrink-0 hidden sm:block shadow-sm">
+            <span class="syllabus-index">BÀI {% if l.order_index < 10 %}0{{ l.order_index }}{% else %}{{ l.order_index }}{% endif %}</span>
+            <div class="min-w-0">
+              <h3 class="syllabus-title">
+                <a href="{{ url_for('main.lesson_detail', lesson_id=l.id) }}" class="card-link hover:text-[#0B4FD8] after:absolute after:inset-0">
+                  {{ l.title }}
+                </a>
+              </h3>
+              <div class="syllabus-meta">
+                {{ l.materials.count() }} tệp đính kèm {% if l.video_embed %}• Có Video YouTube/HTML{% endif %}
+              </div>
+            </div>
+          </div>
+          <div class="syllabus-row-right">
+            {% if current_user.is_admin or current_user.is_teacher %}
+              <a href="{{ url_for('main.lesson_detail', lesson_id=l.id, edit=1) }}" class="clay-btn clay-btn-secondary clay-btn-sm">
+                Sửa bài
+              </a>
+            {% endif %}
+            <a href="{{ url_for('main.lesson_detail', lesson_id=l.id) }}" class="clay-btn clay-btn-primary clay-btn-sm">
+              Mở bài học →
+            </a>
+          </div>
+        </article>
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="clay-card text-center py-8">
+      <p class="text-slate-600 text-sm">Chủ đề này chưa có bài học nào.</p>
+    </div>
+  {% endif %}
+</section>
+
+{% if current_user.is_teacher or current_user.is_admin %}
+<!-- Native <dialog> Modal Edit Course & Poster -->
+<dialog id="edit-course-modal" class="ds-dialog" closedby="any" aria-labelledby="edit-course-title">
+  <div class="p-6 sm:p-7">
+    <div class="flex items-start justify-between gap-3 pb-3 mb-4 border-b border-slate-200">
+      <div>
+        <h2 id="edit-course-title" class="font-display text-xl font-extrabold text-slate-900">Chỉnh Sửa Chủ Đề &amp; Ảnh Poster</h2>
+        <p class="text-sm text-slate-600 mt-0.5">Cập nhật tên chủ đề, mô tả và ảnh Poster đại diện</p>
+      </div>
+      <button type="button" onclick="closeDsDialog('edit-course-modal')" class="inline-flex items-center justify-center w-9 h-9 rounded-lg text-slate-600 hover:bg-slate-100 cursor-pointer shrink-0" aria-label="Đóng hộp thoại">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+      </button>
+    </div>
+
+    <form method="POST" action="{{ url_for('main.edit_course', course_id=course.id) }}" enctype="multipart/form-data">
+      <div class="clay-input-group">
+        <label for="edit-course-name" class="clay-label">Tiêu đề chủ đề / chuyên đề <span class="text-[#BE123C]" aria-hidden="true">*</span></label>
+        <input type="text" id="edit-course-name" name="title" class="clay-input" value="{{ course.title }}" required autofocus>
+      </div>
+
+      <div class="clay-input-group">
+        <label for="edit-course-desc" class="clay-label">Mô tả chủ đề</label>
+        <textarea id="edit-course-desc" name="description" class="clay-textarea" rows="3">{{ course.description }}</textarea>
+      </div>
+
+      <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 mb-4">
+        <span class="clay-label text-[#0B4FD8]">Ảnh Poster Chủ Đề</span>
+        <div class="grid grid-cols-2 sm:grid-cols-3 gap-2 mb-3">
+          <button type="button" onclick="document.getElementById('course-poster-input').value='img/posters/poster_a_os.jpg'" class="p-2 rounded-lg border border-slate-300 bg-white hover:border-[#0B4FD8] text-xs font-semibold text-slate-800 text-left cursor-pointer">Poster Hệ điều hành</button>
+          <button type="button" onclick="document.getElementById('course-poster-input').value='img/posters/poster_a_hardware.jpg'" class="p-2 rounded-lg border border-slate-300 bg-white hover:border-[#0B4FD8] text-xs font-semibold text-slate-800 text-left cursor-pointer">Poster Phần cứng</button>
+          <button type="button" onclick="document.getElementById('course-poster-input').value='img/posters/poster_c_cloud.jpg'" class="p-2 rounded-lg border border-slate-300 bg-white hover:border-[#0B4FD8] text-xs font-semibold text-slate-800 text-left cursor-pointer">Poster Đám mây</button>
+          <button type="button" onclick="document.getElementById('course-poster-input').value='img/posters/poster_f_database.jpg'" class="p-2 rounded-lg border border-slate-300 bg-white hover:border-[#0B4FD8] text-xs font-semibold text-slate-800 text-left cursor-pointer">Poster CSDL &amp; SQL</button>
+          <button type="button" onclick="document.getElementById('course-poster-input').value='img/posters/poster_e_gimp.jpg'" class="p-2 rounded-lg border border-slate-300 bg-white hover:border-[#0B4FD8] text-xs font-semibold text-slate-800 text-left cursor-pointer">Poster GIMP &amp; Video</button>
+          <button type="button" onclick="document.getElementById('course-poster-input').value='img/posters/poster_f_web.jpg'" class="p-2 rounded-lg border border-slate-300 bg-white hover:border-[#0B4FD8] text-xs font-semibold text-slate-800 text-left cursor-pointer">Poster Thiết kế Web</button>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label for="course-poster-input" class="text-xs font-semibold text-slate-700 block mb-1">Đường dẫn hoặc URL ảnh</label>
+            <input id="course-poster-input" type="text" name="poster_url" class="clay-input" value="{{ course.poster_url or '' }}" placeholder="Để trống = tự động">
+          </div>
+          <div>
+            <label for="course-poster-file" class="text-xs font-semibold text-slate-700 block mb-1">Hoặc tải ảnh lên (.jpg, .png, .webp)</label>
+            <input id="course-poster-file" type="file" name="poster_file" class="clay-input py-2" accept=".png,.jpg,.jpeg,.webp,.gif">
+          </div>
+        </div>
+      </div>
+
+      <div class="flex justify-end gap-2.5 pt-2">
+        <button type="button" onclick="closeDsDialog('edit-course-modal')" class="clay-btn clay-btn-secondary">Hủy</button>
+        <button type="submit" class="clay-btn clay-btn-primary">Lưu Chủ Đề</button>
+      </div>
+    </form>
+  </div>
+</dialog>
+
+<!-- Native <dialog> Modal Add Lesson -->
+<dialog id="create-lesson-modal" class="ds-dialog" closedby="any" aria-labelledby="create-lesson-title">
+  <div class="p-6 sm:p-7">
+    <div class="flex items-start justify-between gap-3 pb-3 mb-4 border-b border-slate-200">
+      <div>
+        <h2 id="create-lesson-title" class="font-display text-xl font-extrabold text-slate-900">Thêm Bài Học Mới</h2>
+        <p class="text-slate-600 text-sm mt-0.5">Nhập tiêu đề, các đề mục lý thuyết, ảnh Poster và link YouTube / mã HTML video</p>
+      </div>
+      <button type="button" onclick="closeDsDialog('create-lesson-modal')" class="inline-flex items-center justify-center w-9 h-9 rounded-lg text-slate-600 hover:bg-slate-100 cursor-pointer shrink-0" aria-label="Đóng hộp thoại">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+      </button>
+    </div>
+
+    <form method="POST" action="{{ url_for('main.create_lesson', course_id=course.id) }}" enctype="multipart/form-data">
+      <div class="grid grid-cols-1 sm:grid-cols-12 gap-4">
+        <div class="sm:col-span-3 clay-input-group">
+          <label for="new-lesson-order" class="clay-label">Thứ tự bài</label>
+          <input type="number" id="new-lesson-order" name="order_index" class="clay-input" value="{{ lessons|length + 1 }}" required>
+        </div>
+
+        <div class="sm:col-span-9 clay-input-group">
+          <label for="new-lesson-title" class="clay-label">Tiêu đề bài học <span class="text-[#BE123C]" aria-hidden="true">*</span></label>
+          <input type="text" id="new-lesson-title" name="title" class="clay-input" placeholder="Ví dụ: Bài 1. Hệ quản trị cơ sở dữ liệu" required autofocus>
+        </div>
+      </div>
+
+      <div class="clay-input-group">
+        <label for="new-lesson-content" class="clay-label">Các đề mục &amp; Nội dung lý thuyết (Dùng # hoặc I. cho đề mục lớn)</label>
+        <textarea id="new-lesson-content" name="content" class="clay-textarea" rows="5" placeholder="# I. Khái niệm cơ bản&#10;1. Định nghĩa...&#10;# II. Nội dung thực hành"></textarea>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-3">
+        <div class="clay-input-group">
+          <label for="new-lesson-poster-url" class="clay-label">Link ảnh Poster (Tùy chọn)</label>
+          <input type="text" id="new-lesson-poster-url" name="poster_url" class="clay-input" placeholder="Để trống = tự động theo chủ đề">
+        </div>
+        <div class="clay-input-group">
+          <label for="new-lesson-poster-file" class="clay-label">Hoặc tải ảnh Poster (.jpg, .png)</label>
+          <input type="file" id="new-lesson-poster-file" name="poster_file" class="clay-input py-2" accept=".png,.jpg,.jpeg,.webp,.gif">
+        </div>
+      </div>
+
+      <div class="clay-input-group">
+        <label for="new-lesson-video" class="clay-label">Video Bài Giảng: Link YouTube hoặc Mã HTML &lt;iframe&gt; (Tùy chọn)</label>
+        <input type="text" id="new-lesson-video" name="video_embed" class="clay-input" placeholder="Ví dụ: https://www.youtube.com/watch?v=... hoặc mã <iframe>">
+      </div>
+
+      <div class="flex gap-2.5 justify-end mt-5 pt-3 border-t border-slate-100">
+        <button type="button" onclick="closeDsDialog('create-lesson-modal')" class="clay-btn clay-btn-secondary">
+          Hủy
+        </button>
+        <button type="submit" class="clay-btn clay-btn-primary">
+          Tạo Bài Học
+        </button>
+      </div>
+    </form>
+  </div>
+</dialog>
+{% endif %}
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  function setCourseViewMode(mode) {
+    const grid = document.getElementById('course-poster-grid');
+    const list = document.getElementById('course-compact-list');
+    const bPoster = document.getElementById('btn-view-poster');
+    const bList = document.getElementById('btn-view-list');
+    if (!grid || !list) return;
+    const isPoster = mode === 'poster';
+    grid.hidden = !isPoster;
+    list.hidden = isPoster;
+    if (bPoster && bList) {
+      bPoster.className = isPoster
+        ? 'px-3 py-1.5 rounded-lg text-xs font-extrabold bg-[#0D9488] text-white cursor-pointer transition'
+        : 'px-3 py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 cursor-pointer transition';
+      bList.className = !isPoster
+        ? 'px-3 py-1.5 rounded-lg text-xs font-extrabold bg-[#0D9488] text-white cursor-pointer transition'
+        : 'px-3 py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 cursor-pointer transition';
+    }
+  }
+</script>
+{% endblock %}

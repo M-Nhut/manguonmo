@@ -3,3 +3,21 @@ __pycache__/
 *.pyc
 *.sqlite3
 *.db
+# Environments
+.env
+__pycache__/
+*.py[cod]
+*$py.class
+*.sqlite3
+instance/
+uploads/*
+!uploads/.gitkeep
+
+# Node / Frontend
+node_modules/
+.npm/
+
+# IDE & OS
+.DS_Store
+.vscode/
+.idea/

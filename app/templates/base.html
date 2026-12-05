@@ -1,0 +1,593 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}Tin học 11 (Ứng Dụng) - Học tập trực tuyến{% endblock %}</title>
+
+  <!-- Preconnect & Vietnamese-Optimized Google Fonts (Be Vietnam Pro, Inter, JetBrains Mono) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+
+  <!-- Tailwind CSS CDN Configuration -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            primary: {
+              DEFAULT: '#0B4FD8',
+              50: '#EFF6FF',
+              100: '#DBEAFE',
+              200: '#BFDBFE',
+              300: '#93C5FD',
+              400: '#60A5FA',
+              500: '#2563EB',
+              600: '#0B4FD8',
+              700: '#093EB0',
+              800: '#08328C',
+              900: '#062466',
+            }
+          },
+          fontFamily: {
+            display: ['"Be Vietnam Pro"', 'sans-serif'],
+            sans: ['Inter', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace'],
+          }
+        }
+      }
+    }
+  </script>
+
+  <!-- 3-Layer Tokens, UI/UX Pro Max v4.0 Spatial Kinetic Studio & Motion System -->
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/tokens.css') }}?v=4.0">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/glassmorphism-flat.css') }}?v=4.0">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/motion.css') }}?v=4.1">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/chatbot.css') }}?v=2.0">
+  {% block extra_css %}{% endblock %}
+</head>
+<body class="text-slate-700 antialiased selection:bg-[#0D9488] selection:text-white {% block body_class %}{% endblock %}">
+
+  <!-- Global Top Scroll Progress Hairline -->
+  <div class="global-scroll-progress" aria-hidden="true">
+    <div id="global-scroll-progress-fill" class="global-scroll-progress-fill"></div>
+  </div>
+
+  <a href="#main-content" class="skip-link">Chuyển đến nội dung chính</a>
+
+  {% if current_user.is_authenticated %}
+    <!-- ================= AUTHENTICATED APP SHELL ================= -->
+    <div class="app-layout">
+
+      <!-- Mobile Drawer Backdrop -->
+      <div id="sidebar-overlay" class="sidebar-overlay" onclick="toggleSidebar(false)" aria-hidden="true"></div>
+
+      <!-- Left Sidebar Navigation (264px) -->
+      <aside id="app-sidebar" class="clay-sidebar" aria-label="Điều hướng ứng dụng">
+        <div>
+          <div class="clay-sidebar-header">
+            <a href="{{ url_for('main.index') }}" class="clay-logo">
+              <div class="clay-logo-icon">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1-2.5-2.5Z"/>
+                  <path d="M6 6h10"/>
+                  <path d="M6 10h10"/>
+                  <path d="M6 14h6"/>
+                </svg>
+              </div>
+              <div class="leading-tight">
+                <span class="text-base font-extrabold tracking-tight text-slate-900 block">Tin Học 11</span>
+                <span class="text-xs font-semibold text-slate-600 block">GDPT 2018 • Ứng dụng</span>
+              </div>
+            </a>
+          </div>
+
+          <nav aria-label="Menu chính">
+            <ul class="sidebar-menu">
+              <li class="sidebar-heading">Không gian học tập</li>
+
+              <li>
+                {% if current_user.is_admin %}
+                  {% set dash_url = url_for('main.admin_dashboard') %}
+                {% elif current_user.is_teacher %}
+                  {% set dash_url = url_for('main.teacher_dashboard') %}
+                {% else %}
+                  {% set dash_url = url_for('main.student_dashboard') %}
+                {% endif %}
+                {% set is_dash = request.path in ['/admin', '/teacher/dashboard', '/student/dashboard'] %}
+                <a href="{{ dash_url }}" {% if is_dash %}aria-current="page"{% endif %} class="sidebar-link {% if is_dash %}active{% endif %}">
+                  <span class="sidebar-link-icon">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <rect width="7" height="9" x="3" y="3" rx="1"/>
+                      <rect width="7" height="5" x="14" y="3" rx="1"/>
+                      <rect width="7" height="9" x="14" y="12" rx="1"/>
+                      <rect width="7" height="5" x="3" y="16" rx="1"/>
+                    </svg>
+                  </span>
+                  <span>Tổng quan</span>
+                </a>
+              </li>
+
+              <li>
+                {% set is_lessons = request.path.startswith('/lessons') or request.path.startswith('/courses') or request.path.startswith('/classrooms') %}
+                <a href="{{ url_for('main.lessons_list') }}" {% if is_lessons %}aria-current="page"{% endif %} class="sidebar-link {% if is_lessons %}active{% endif %}">
+                  <span class="sidebar-link-icon">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/>
+                      <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/>
+                    </svg>
+                  </span>
+                  <span>Bài học SGK</span>
+                </a>
+              </li>
+
+              <li>
+                {% set is_practice = request.path.startswith('/practice') %}
+                <a href="{{ url_for('main.practice_hub') }}" {% if is_practice %}aria-current="page"{% endif %} class="sidebar-link {% if is_practice %}active{% endif %}">
+                  <span class="sidebar-link-icon">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z"/>
+                    </svg>
+                  </span>
+                  <span>Ôn luyện đề 30 câu</span>
+                </a>
+              </li>
+
+              <li>
+                {% set is_arena = request.path.startswith('/arena') %}
+                <a href="{{ url_for('main.arena_hub') }}" {% if is_arena %}aria-current="page"{% endif %} class="sidebar-link {% if is_arena %}active{% endif %} justify-between">
+                  <span class="inline-flex items-center gap-[11px]">
+                    <span class="sidebar-link-icon">
+                      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/>
+                      </svg>
+                    </span>
+                    <span>Đấu trường &amp; BXH</span>
+                  </span>
+                  <span class="px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 border border-amber-300 font-mono text-[10px] font-extrabold">HOT</span>
+                </a>
+              </li>
+
+              <li>
+                {% set is_forum = request.path.startswith('/forum') %}
+                <a href="{{ url_for('main.forum_feed') }}" {% if is_forum %}aria-current="page"{% endif %} class="sidebar-link {% if is_forum %}active{% endif %}">
+                  <span class="sidebar-link-icon">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+                      <path d="M8 10h8"/>
+                      <path d="M8 14h5"/>
+                    </svg>
+                  </span>
+                  <span>Diễn đàn hỏi bài</span>
+                </a>
+              </li>
+
+              <li>
+                {% set is_exams = request.path.startswith('/exams') %}
+                <a href="{{ url_for('main.exams_list') }}" {% if is_exams %}aria-current="page"{% endif %} class="sidebar-link {% if is_exams %}active{% endif %}">
+                  <span class="sidebar-link-icon">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+                      <path d="m9 12 2 2 4-4"/>
+                    </svg>
+                  </span>
+                  <span>Kiểm tra &amp; Phòng thi</span>
+                </a>
+              </li>
+
+              <li>
+                {% set is_materials = request.path.startswith('/materials') %}
+                <a href="{{ url_for('main.materials_list') }}" {% if is_materials %}aria-current="page"{% endif %} class="sidebar-link {% if is_materials %}active{% endif %}">
+                  <span class="sidebar-link-icon">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <path d="M4 20h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.93a2 2 0 0 1-1.66-.9l-.82-1.2A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13c0 1.1.9 2 2 2Z"/>
+                    </svg>
+                  </span>
+                  <span>Kho tài liệu</span>
+                </a>
+              </li>
+
+              <li>
+                {% set is_ai = request.path.startswith('/ai-advisor') %}
+                <a href="{{ url_for('main.ai_advisor') }}" {% if is_ai %}aria-current="page"{% endif %} class="sidebar-link {% if is_ai %}active{% endif %}">
+                  <span class="sidebar-link-icon">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <path d="M12 2v4"/><path d="m16.2 7.8 2.9-2.9"/><path d="M18 12h4"/><path d="m16.2 16.2 2.9 2.9"/><path d="M12 18v4"/><path d="m4.9 19.1 2.9-2.9"/><path d="M2 12h4"/><path d="m4.9 4.9 2.9 2.9"/>
+                      <circle cx="12" cy="12" r="3"/>
+                    </svg>
+                  </span>
+                  <span>AI Lộ trình học</span>
+                </a>
+              </li>
+
+              {% if current_user.is_admin or current_user.is_teacher %}
+                <li class="sidebar-heading">Điều hành &amp; Quản trị</li>
+                <li>
+                  {% set is_manage = request.path.startswith('/admin/manage') %}
+                  <a href="{{ url_for('main.admin_manage') }}" {% if is_manage %}aria-current="page"{% endif %} class="sidebar-link {% if is_manage %}active{% endif %}">
+                    <span class="sidebar-link-icon">
+                      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <circle cx="12" cy="12" r="3"/>
+                        <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+                      </svg>
+                    </span>
+                    <span>Quản trị &amp; Nhật ký</span>
+                  </a>
+                </li>
+              {% endif %}
+            </ul>
+          </nav>
+        </div>
+
+        <!-- User Account Dock -->
+        <div class="sidebar-footer">
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <div class="w-9 h-9 rounded-lg bg-[#0B4FD8] text-white flex items-center justify-center font-bold text-sm shrink-0" aria-hidden="true">
+                {{ current_user.full_name[:1] }}
+              </div>
+              <div class="min-w-0">
+                <div class="font-bold text-sm text-slate-900 truncate">
+                  {{ current_user.full_name }}
+                </div>
+                <span class="text-xs text-slate-600 font-semibold block">
+                  {% if current_user.is_admin %}Quản trị viên{% elif current_user.is_teacher %}Giáo viên{% else %}Học sinh{% endif %}
+                </span>
+              </div>
+            </div>
+            <a href="{{ url_for('auth.logout') }}"
+               aria-label="Đăng xuất khỏi tài khoản"
+               title="Đăng xuất"
+               class="inline-flex items-center justify-center w-10 h-10 rounded-lg text-slate-600 hover:text-[#BE123C] hover:bg-rose-50 transition shrink-0">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
+                <polyline points="16 17 21 12 16 7"/>
+                <line x1="21" y1="12" x2="9" y2="12"/>
+              </svg>
+            </a>
+          </div>
+        </div>
+      </aside>
+
+      <!-- Main App Workspace -->
+      <div class="app-main">
+        {% block reading_bar %}{% endblock %}
+        <!-- Contextual Topbar (No duplicate nav links) -->
+        <header class="app-topbar">
+          <div class="flex items-center gap-3 min-w-0">
+            <button type="button"
+                    id="sidebar-toggle-btn"
+                    class="sidebar-toggle-btn"
+                    onclick="toggleSidebar()"
+                    aria-expanded="false"
+                    aria-controls="app-sidebar"
+                    aria-label="Mở menu điều hướng">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <line x1="3" y1="12" x2="21" y2="12"/>
+                <line x1="3" y1="6" x2="21" y2="6"/>
+                <line x1="3" y1="18" x2="21" y2="18"/>
+              </svg>
+            </button>
+            <div class="flex items-center gap-2.5 min-w-0">
+              <span class="font-display font-bold text-slate-900 text-sm sm:text-base truncate">
+                Hệ thống Học tập &amp; Khảo thí Tin học 11
+              </span>
+              <span class="hidden sm:inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 border border-slate-200 shrink-0">
+                SGK Kết nối tri thức
+              </span>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-2.5 shrink-0">
+            {% block topbar_actions %}
+            <span class="hidden md:inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold {% if current_user.is_admin %}badge-admin{% elif current_user.is_teacher %}badge-teacher{% else %}badge-student{% endif %}">
+              <span class="w-1.5 h-1.5 rounded-full bg-current" aria-hidden="true"></span>
+              {% if current_user.is_admin %}Quản trị{% elif current_user.is_teacher %}Giáo viên{% else %}Học sinh{% endif %}
+            </span>
+            <a href="{{ url_for('main.practice_hub') }}" class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-300 bg-white hover:border-[#0B4FD8] hover:text-[#0B4FD8] text-slate-700 text-xs font-semibold transition">
+              Ôn luyện nhanh
+            </a>
+            {% endblock %}
+          </div>
+        </header>
+
+        <main id="main-content" tabindex="-1" class="app-content-body focus:outline-none">
+          {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+              <div class="flash-messages">
+                {% for category, message in messages %}
+                  <div class="clay-alert alert-{{ category }}" role="{% if category in ['danger', 'warning'] %}alert{% else %}status{% endif %}">
+                    <div class="flex items-center gap-2.5">
+                      {% if category == 'success' %}
+                        <svg class="w-5 h-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+                      {% elif category in ['danger', 'warning'] %}
+                        <svg class="w-5 h-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+                      {% else %}
+                        <svg class="w-5 h-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+                      {% endif %}
+                      <span>{{ message }}</span>
+                    </div>
+                    <button type="button" onclick="this.parentElement.remove()" class="inline-flex items-center justify-center w-8 h-8 rounded-lg hover:bg-black/5 cursor-pointer text-current shrink-0" aria-label="Đóng thông báo">
+                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+                    </button>
+                  </div>
+                {% endfor %}
+              </div>
+            {% endif %}
+          {% endwith %}
+
+          {% block content %}{% endblock %}
+
+          <footer class="mt-14 pt-6 border-t border-slate-200 text-slate-600 text-sm">
+            <div class="flex flex-wrap justify-between items-center gap-4">
+              <span class="font-semibold text-slate-800">Tin Học 11 • Nền tảng Học tập &amp; Khảo thí Trực tuyến</span>
+              <div class="flex flex-wrap gap-5 font-medium">
+                <a href="{{ url_for('main.lessons_list') }}" class="hover:text-[#0B4FD8] transition">Bài học</a>
+                <a href="{{ url_for('main.practice_hub') }}" class="hover:text-[#0B4FD8] transition">Ôn luyện</a>
+                <a href="{{ url_for('main.exams_list') }}" class="hover:text-[#0B4FD8] transition">Kiểm tra</a>
+                <a href="{{ url_for('main.materials_list') }}" class="hover:text-[#0B4FD8] transition">Tài liệu</a>
+              </div>
+            </div>
+          </footer>
+        </main>
+      </div>
+
+    </div>
+
+  {% else %}
+    <!-- ================= GUEST LANDING & AUTH SHELL (v4.0 SPATIAL STUDIO) ================= -->
+    <div class="guest-nav-shell">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <header class="flex items-center justify-between gap-4 h-16">
+          <a href="{{ url_for('main.index') }}" class="flex items-center gap-2.5 shrink-0 group">
+            <div class="clay-logo-icon group-hover:scale-105 transition">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1-2.5-2.5Z"/>
+                <path d="M6 6h10"/>
+                <path d="M6 10h10"/>
+                <path d="M6 14h6"/>
+              </svg>
+            </div>
+            <div class="leading-tight">
+              <span class="font-display text-base font-extrabold tracking-tight text-slate-900 block">Tin Học 11</span>
+              <span class="text-xs font-semibold text-[#0F766E] block">Spatial Studio • GDPT 2018</span>
+            </div>
+          </a>
+
+          <nav aria-label="Điều hướng chính" class="hidden md:flex items-center gap-1">
+            <a href="{{ url_for('main.index') }}#curriculum" class="guest-nav-link">Chủ đề nổi bật</a>
+            <a href="{{ url_for('main.index') }}#question-types" class="guest-nav-link">Trải nghiệm thi</a>
+            <a href="{{ url_for('main.index') }}#teacher-tools" class="guest-nav-link">Giáo viên &amp; Anti-Cheat</a>
+          </nav>
+
+          <div class="flex items-center gap-2.5 shrink-0">
+            <a href="{{ url_for('auth.login') }}" class="px-4 py-2 rounded-xl border border-slate-300/90 bg-white/90 text-slate-800 hover:border-[#0D9488] hover:text-[#0F766E] text-sm font-semibold transition shadow-xs">
+              Đăng nhập
+            </a>
+            <a href="{{ url_for('auth.register') }}" data-magnetic="0.18" class="clay-btn clay-btn-primary px-4 py-2 min-h-[40px] rounded-xl text-white text-sm font-bold shadow-sm">
+              <span>Bắt đầu ngay</span>
+            </a>
+          </div>
+        </header>
+      </div>
+    </div>
+
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+          <div class="mt-4 flash-messages">
+            {% for category, message in messages %}
+              <div class="clay-alert alert-{{ category }}" role="{% if category in ['danger', 'warning'] %}alert{% else %}status{% endif %}">
+                <span>{{ message }}</span>
+                <button type="button" onclick="this.parentElement.remove()" class="inline-flex items-center justify-center w-8 h-8 rounded-lg hover:bg-black/5 cursor-pointer text-current shrink-0" aria-label="Đóng thông báo">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+                </button>
+              </div>
+            {% endfor %}
+          </div>
+        {% endif %}
+      {% endwith %}
+
+      <main id="main-content" tabindex="-1" class="focus:outline-none">
+        {% block guest_content %}{{ self.content() }}{% endblock %}
+      </main>
+
+      <footer class="mt-16 pt-8 pb-10 border-t border-slate-200 text-slate-600 text-sm">
+        <div class="flex flex-wrap justify-between items-center gap-6">
+          <div class="flex items-center gap-3">
+            <span class="font-display font-extrabold text-slate-900">Tin Học 11</span>
+            <span aria-hidden="true">•</span>
+            <span>Định hướng Tin học Ứng dụng (GDPT 2018)</span>
+          </div>
+          <div class="flex flex-wrap items-center gap-6 font-medium text-slate-700">
+            <a href="{{ url_for('main.index') }}#curriculum" class="hover:text-[#0B4FD8] transition">Chương trình</a>
+            <a href="{{ url_for('main.index') }}#question-types" class="hover:text-[#0B4FD8] transition">Thi trực tuyến</a>
+            <a href="{{ url_for('auth.login') }}" class="hover:text-[#0B4FD8] transition">Đăng nhập</a>
+            <a href="{{ url_for('auth.register') }}" class="hover:text-[#0B4FD8] transition">Đăng ký</a>
+          </div>
+        </div>
+      </footer>
+    </div>
+  {% endif %}
+
+  <!-- Floating Back-to-Top Pill -->
+  <button type="button" id="back-to-top-btn" class="back-to-top-pill" aria-label="Cuộn lên đầu trang">
+    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m18 15-6-6-6 6"/></svg>
+    <span>Đầu trang</span>
+  </button>
+
+  {% if request.endpoint != 'main.take_exam' %}
+  <!-- BiT-11 AI Chatbot Widget v2 (Chibi Humanoid Robot + Proactive Exam Alert) -->
+  <div id="tin11-chatbot-root" class="bit11-root" aria-label="Trợ lý AI BiT-11">
+    <!-- Chat Drawer Panel (Clean — No Chip Clutter) -->
+    <section id="tin11-chatbot-panel" class="bit11-panel" role="dialog" aria-label="Trợ lý AI BiT-11 Tin Học 11" aria-hidden="true">
+      <header class="bit11-header">
+        <div class="bit11-header-id">
+          <div class="bit11-header-avatar" aria-hidden="true">
+            <svg class="bit11-mascot-svg is-header" data-mood="idle" viewBox="0 0 88 96" fill="none">
+              <g class="chibi-float-group">
+                <line x1="44" y1="9" x2="44" y2="17" stroke="#CCFBF1" stroke-width="3" stroke-linecap="round"/>
+                <circle class="bit11-antenna-orb" cx="44" cy="7" r="4.5" fill="#5EEAD4"/>
+                <rect x="13" y="29" width="7" height="14" rx="3.5" fill="#0D9488"/>
+                <rect x="68" y="29" width="7" height="14" rx="3.5" fill="#0D9488"/>
+                <rect x="18" y="16" width="52" height="38" rx="19" fill="#FFFFFF" stroke="#99F6E4" stroke-width="2.2"/>
+                <rect x="24" y="23" width="40" height="22" rx="11" fill="#0F172A"/>
+                <circle class="bit11-eye-normal" cx="35" cy="33" r="3.6" fill="#2DD4BF"/>
+                <circle class="bit11-eye-normal" cx="53" cy="33" r="3.6" fill="#2DD4BF"/>
+                <path class="bit11-eye-happy" d="M31 34c1.6-3 6.4-3 8 0" stroke="#5EEAD4" stroke-width="2.6" stroke-linecap="round"/>
+                <path class="bit11-eye-happy" d="M49 34c1.6-3 6.4-3 8 0" stroke="#5EEAD4" stroke-width="2.6" stroke-linecap="round"/>
+                <ellipse cx="29" cy="38.5" rx="3" ry="1.6" fill="#FB7185" opacity="0.72"/>
+                <ellipse cx="59" cy="38.5" rx="3" ry="1.6" fill="#FB7185" opacity="0.72"/>
+                <path d="M40 39.5c2 1.8 6 1.8 8 0" stroke="#5EEAD4" stroke-width="2.1" stroke-linecap="round"/>
+                <rect x="28" y="55" width="32" height="22" rx="10" fill="#FFFFFF" stroke="#99F6E4" stroke-width="2"/>
+                <circle cx="44" cy="66" r="4.5" fill="#0D9488"/>
+                <rect x="19" y="57" width="8" height="16" rx="4" fill="#E0F2FE" stroke="#0B4FD8" stroke-width="1.6"/>
+                <rect class="chibi-arm-right" x="61" y="55" width="8" height="16" rx="4" fill="#E0F2FE" stroke="#0B4FD8" stroke-width="1.6"/>
+                <rect class="chibi-leg-left" x="32" y="76" width="9" height="11" rx="4.5" fill="#0B4FD8"/>
+                <rect class="chibi-leg-right" x="47" y="76" width="9" height="11" rx="4.5" fill="#0B4FD8"/>
+              </g>
+            </svg>
+          </div>
+          <div class="min-w-0">
+            <div class="bit11-header-title">BiT-11 • Trợ Lý Tin 11</div>
+            <div class="bit11-header-meta">
+              <span>Trực tuyến</span>
+              <span id="tin11-chatbot-model" class="bit11-model-badge">Gemini 3.5</span>
+            </div>
+          </div>
+        </div>
+        <div class="bit11-header-actions">
+          <button type="button" id="tin11-chatbot-reset" class="bit11-icon-btn" title="Làm mới cuộc trò chuyện" aria-label="Làm mới cuộc trò chuyện">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
+          </button>
+          <button type="button" id="tin11-chatbot-close" class="bit11-icon-btn" title="Đóng (Esc)" aria-label="Đóng hộp thoại trợ lý">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+          </button>
+        </div>
+      </header>
+
+      <div class="bit11-context-bar">
+        <span id="tin11-chatbot-tier">Hồ sơ: Đang tải...</span>
+        <span class="font-mono text-xs text-[#0B4FD8]">SGK + Live DB</span>
+      </div>
+
+      <div id="tin11-chatbot-messages" class="bit11-messages" aria-live="polite" aria-relevant="additions"></div>
+
+      <form id="tin11-chatbot-form" class="bit11-composer">
+        <label for="tin11-chatbot-input" class="sr-only">Nhập câu hỏi cho BiT-11</label>
+        <input type="text" id="tin11-chatbot-input" class="bit11-input" maxlength="1000" placeholder="Hỏi bài SGK, SQL, đề chưa làm..." autocomplete="off" required>
+        <button type="submit" id="tin11-chatbot-send" class="bit11-send-btn" aria-label="Gửi tin nhắn">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></svg>
+        </button>
+      </form>
+    </section>
+
+    <!-- Proactive Floating Exam Reminder Bubble -->
+    <div id="tin11-exam-toast" class="bit11-exam-toast hidden" role="status" aria-live="polite">
+      <div class="bit11-toast-top">
+        <span class="bit11-toast-kicker">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+          Nhắc nhở từ BiT-11
+        </span>
+        <button type="button" id="tin11-toast-close" class="bit11-toast-close" aria-label="Đóng thông báo nhắc bài kiểm tra">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+        </button>
+      </div>
+      <div id="tin11-toast-msg" class="bit11-toast-msg">Bạn có bài kiểm tra chưa làm!</div>
+      <div id="tin11-toast-sub" class="bit11-toast-sub"></div>
+      <div class="bit11-toast-actions">
+        <a id="tin11-toast-link" href="{{ url_for('main.exams_list') }}" class="bit11-toast-cta">Làm bài ngay →</a>
+        <button type="button" id="tin11-toast-ask" class="bit11-toast-secondary">Xem chi tiết</button>
+      </div>
+    </div>
+
+    <!-- Bottom-Right Full-Body Chibi Humanoid Robot FAB -->
+    <div class="bit11-fab-wrap">
+      <button type="button" id="tin11-chatbot-fab" class="bit11-fab" aria-expanded="false" aria-controls="tin11-chatbot-panel" aria-label="Mở trợ lý AI BiT-11">
+        <span id="tin11-pending-badge" class="bit11-pending-badge hidden" aria-label="Số bài kiểm tra chưa làm">0</span>
+        <svg class="bit11-mascot-svg" data-mood="idle" viewBox="0 0 88 96" fill="none" aria-hidden="true">
+          <defs>
+            <linearGradient id="chibiBodyGrad" x1="18" y1="16" x2="70" y2="80" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#FFFFFF"/>
+              <stop offset="100%" stop-color="#E6F7F6"/>
+            </linearGradient>
+            <linearGradient id="chibiTrimGrad" x1="20" y1="20" x2="68" y2="86" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#0D9488"/>
+              <stop offset="100%" stop-color="#0B4FD8"/>
+            </linearGradient>
+          </defs>
+          <!-- Soft Ground Shadow -->
+          <ellipse class="chibi-shadow" cx="44" cy="91" rx="18" ry="3.5" fill="#0F172A"/>
+
+          <g class="chibi-float-group">
+            <!-- Antenna -->
+            <line x1="44" y1="9" x2="44" y2="17" stroke="url(#chibiTrimGrad)" stroke-width="3" stroke-linecap="round"/>
+            <circle class="bit11-antenna-orb" cx="44" cy="7" r="4.6" fill="#2DD4BF" stroke="#0F766E" stroke-width="1.4"/>
+
+            <!-- Side Ear Headphones -->
+            <rect x="12" y="28" width="7" height="15" rx="3.5" fill="url(#chibiTrimGrad)"/>
+            <rect x="69" y="28" width="7" height="15" rx="3.5" fill="url(#chibiTrimGrad)"/>
+
+            <!-- Oversized Chibi Head Helmet -->
+            <rect x="17" y="16" width="54" height="39" rx="19.5" fill="url(#chibiBodyGrad)" stroke="url(#chibiTrimGrad)" stroke-width="2.4"/>
+            <!-- Glossy Dark Visor -->
+            <rect x="23.5" y="23" width="41" height="23" rx="11.5" fill="#0F172A"/>
+            <!-- Visor Specular Reflection -->
+            <path d="M29 26.5h12" stroke="rgba(255,255,255,0.28)" stroke-width="2" stroke-linecap="round"/>
+
+            <!-- Cute Glowing LED Eyes -->
+            <circle class="bit11-eye-normal" cx="35" cy="33.5" r="3.8" fill="#2DD4BF"/>
+            <circle class="bit11-eye-normal" cx="53" cy="33.5" r="3.8" fill="#2DD4BF"/>
+            <circle class="bit11-eye-normal" cx="36.2" cy="32.2" r="1.2" fill="#FFFFFF"/>
+            <circle class="bit11-eye-normal" cx="54.2" cy="32.2" r="1.2" fill="#FFFFFF"/>
+
+            <!-- Happy Arc Eyes (Hover / Answered) -->
+            <path class="bit11-eye-happy" d="M30.5 34.5c1.8-3.4 7.2-3.4 9 0" stroke="#5EEAD4" stroke-width="2.8" stroke-linecap="round"/>
+            <path class="bit11-eye-happy" d="M48.5 34.5c1.8-3.4 7.2-3.4 9 0" stroke="#5EEAD4" stroke-width="2.8" stroke-linecap="round"/>
+
+            <!-- Rosy Chibi Cheeks & Tiny Smile -->
+            <ellipse cx="29" cy="39" rx="3.2" ry="1.7" fill="#FB7185" opacity="0.72"/>
+            <ellipse cx="59" cy="39" rx="3.2" ry="1.7" fill="#FB7185" opacity="0.72"/>
+            <path d="M40.5 39.8c1.8 1.8 5.2 1.8 7 0" stroke="#5EEAD4" stroke-width="2.1" stroke-linecap="round"/>
+
+            <!-- Chibi Neck -->
+            <rect x="38" y="54" width="12" height="4" rx="2" fill="#0F766E"/>
+
+            <!-- Left & Right Chibi Arms (Right Arm Waves!) -->
+            <rect x="17" y="57" width="9" height="17" rx="4.5" fill="url(#chibiBodyGrad)" stroke="url(#chibiTrimGrad)" stroke-width="2"/>
+            <rect class="chibi-arm-right" x="62" y="54" width="9" height="17" rx="4.5" fill="url(#chibiBodyGrad)" stroke="url(#chibiTrimGrad)" stroke-width="2"/>
+
+            <!-- Compact Humanoid Chibi Torso -->
+            <rect x="27" y="56" width="34" height="22" rx="10" fill="url(#chibiBodyGrad)" stroke="url(#chibiTrimGrad)" stroke-width="2.2"/>
+            <!-- Glowing Chest Core -->
+            <circle cx="44" cy="67" r="5" fill="#0D9488"/>
+            <circle cx="44" cy="67" r="2.3" fill="#CCFBF1"/>
+
+            <!-- Cute Stubby Chibi Legs & Boots -->
+            <g class="chibi-leg-left">
+              <rect x="32" y="76" width="9.5" height="11.5" rx="4.8" fill="url(#chibiTrimGrad)"/>
+              <ellipse cx="36.8" cy="86.5" rx="5.2" ry="2.2" fill="#0F172A" opacity="0.22"/>
+            </g>
+            <g class="chibi-leg-right">
+              <rect x="46.5" y="76" width="9.5" height="11.5" rx="4.8" fill="url(#chibiTrimGrad)"/>
+              <ellipse cx="51.2" cy="86.5" rx="5.2" ry="2.2" fill="#0F172A" opacity="0.22"/>
+            </g>
+          </g>
+        </svg>
+      </button>
+      <span class="bit11-fab-tooltip" aria-hidden="true">Hỏi BiT-11 • Trợ lý AI Tin 11</span>
+    </div>
+  </div>
+  {% endif %}
+
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.7/dist/gsap.min.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.7/dist/ScrollTrigger.min.js" defer></script>
+  <script src="{{ url_for('static', filename='js/main.js') }}?v=4.0" defer></script>
+  {% if request.endpoint != 'main.take_exam' %}
+  <script src="{{ url_for('static', filename='js/chatbot.js') }}?v=2.0" defer></script>
+  {% endif %}
+  {% block extra_js %}{% endblock %}
+</body>
+</html>
