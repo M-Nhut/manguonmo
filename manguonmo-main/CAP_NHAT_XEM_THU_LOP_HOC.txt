@@ -1,0 +1,23 @@
+CẬP NHẬT: TÌM HỌC SINH THEO TÊN TÀI KHOẢN VÀ XEM THỬ LỚP HỌC
+
+1. Thêm học sinh vào lớp
+- Giáo viên/quản trị viên nhập chính xác tên tài khoản (username) của học sinh.
+- Hệ thống chỉ tìm tài khoản có role=student theo username; không tìm theo họ tên/email.
+- Kiểm tra tài khoản tồn tại và tránh thêm trùng.
+
+2. Lớp học đang có trên không gian học tập học sinh
+- Hiển thị tối đa 6 lớp chưa tham gia, kèm mã lớp, mô tả và số chủ đề.
+- Có nút xem thử bài giảng và nút đăng ký lớp.
+- Xem thử giới hạn một bài đầu tiên trong mỗi chủ đề của lớp chưa tham gia.
+- Muốn xem các bài còn lại, học sinh phải đăng ký/tham gia lớp.
+- Khu vực Ôn luyện tự do vẫn có thể truy cập từ trang học sinh.
+
+3. Kiểm soát truy cập
+- Route xem chủ đề chỉ trả về một bài đầu tiên với học sinh chưa tham gia.
+- Route xem bài học chặn các bài không phải bài đầu tiên khi học sinh chưa tham gia.
+- Lớp đã tham gia, lớp công khai hệ thống, giáo viên và quản trị viên giữ quyền truy cập tương ứng.
+
+Kiểm tra:
+- Python compileall: thành công.
+- Biên dịch Jinja các template đã sửa (đăng ký filter poster_src giả lập): thành công.
+- Chưa chạy kiểm thử tích hợp với Flask/database thực tế trong môi trường đóng gói.

@@ -1,0 +1,251 @@
+{% extends "base.html" %}
+
+{% block title %}Tin Học 11 — Nền Tảng Học Tập &amp; Khảo Thí Trực Tuyến{% endblock %}
+
+{% block content %}
+<!-- =========================================================================
+     1. MINIMAL 3D SPATIAL HERO
+     ========================================================================= -->
+<section class="relative pt-8 pb-12 lg:pt-14 lg:pb-16 overflow-hidden">
+  <div class="absolute inset-0 spatial-dot-grid opacity-45 pointer-events-none" aria-hidden="true"></div>
+  <div class="pro-mesh-orb w-96 h-96 bg-teal-300/50 -top-28 -left-20" data-parallax="-14" aria-hidden="true"></div>
+  <div class="pro-mesh-orb pro-mesh-orb-2 w-80 h-80 bg-blue-300/50 top-10 -right-16" data-parallax="12" aria-hidden="true"></div>
+
+  <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center relative z-10">
+
+    <!-- Left 6 Cols: Crisp Headline, 2 CTAs & 1-Click Demo Pills -->
+    <div class="lg:col-span-6 space-y-6">
+      <div data-hero-stagger class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/95 border border-teal-200 text-[#0F766E] text-xs font-bold tracking-wide uppercase">
+        <span class="w-2 h-2 rounded-full bg-[#0D9488] animate-live-dot" aria-hidden="true"></span>
+        <span>Tin Học 11 • GDPT 2018</span>
+      </div>
+
+      <h1 data-hero-stagger class="font-display text-4xl sm:text-5xl xl:text-[3.35rem] font-extrabold text-slate-900 tracking-tight leading-[1.1]">
+        Học Tin học 11
+        <span class="block text-gradient-brand mt-1.5">trực quan 3D &amp; thông minh.</span>
+      </h1>
+
+      <p data-hero-stagger class="text-base sm:text-lg text-slate-600 leading-relaxed max-w-lg">
+        31 bài SGK Kết nối tri thức, Đấu trường 60FPS, Trợ lý AI và phòng thi Anti-Cheat.
+      </p>
+
+      <!-- Main CTAs -->
+      <div data-hero-stagger class="flex flex-wrap items-center gap-3 pt-1">
+        <a href="{{ url_for('auth.register') }}"
+           data-magnetic="0.18"
+           class="clay-btn clay-btn-primary text-white px-6 py-3.5 text-sm sm:text-base">
+          <span>Bắt đầu miễn phí</span>
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+        </a>
+        <a href="{{ url_for('auth.login') }}"
+           data-magnetic="0.14"
+           class="clay-btn clay-btn-secondary text-slate-900 px-6 py-3.5 text-sm sm:text-base">
+          <span>Đăng nhập</span>
+        </a>
+      </div>
+
+      <!-- Compact 1-Row 1-Click Demo Pills -->
+      <div data-hero-stagger class="pt-4 border-t border-slate-200/80 flex flex-wrap items-center gap-2">
+        <span class="text-xs font-bold text-slate-500 mr-1">Dùng thử nhanh:</span>
+
+        <form method="POST" action="{{ url_for('auth.login') }}">
+          <input type="hidden" name="login_input" value="hs.nam">
+          <input type="hidden" name="password" value="student123">
+          <button type="submit" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white border border-slate-200 hover:border-[#047857] hover:bg-emerald-50/60 text-xs font-bold text-slate-800 hover:text-[#047857] transition cursor-pointer">
+            <span class="w-2 h-2 rounded-full bg-emerald-500" aria-hidden="true"></span>
+            Học sinh
+          </button>
+        </form>
+
+        <form method="POST" action="{{ url_for('auth.login') }}">
+          <input type="hidden" name="login_input" value="gv.huong">
+          <input type="hidden" name="password" value="teacher123">
+          <button type="submit" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white border border-slate-200 hover:border-[#0B4FD8] hover:bg-blue-50/60 text-xs font-bold text-slate-800 hover:text-[#0B4FD8] transition cursor-pointer">
+            <span class="w-2 h-2 rounded-full bg-[#0B4FD8]" aria-hidden="true"></span>
+            Giáo viên
+          </button>
+        </form>
+
+        <form method="POST" action="{{ url_for('auth.login') }}">
+          <input type="hidden" name="login_input" value="admin">
+          <input type="hidden" name="password" value="admin123">
+          <button type="submit" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white border border-slate-200 hover:border-amber-600 hover:bg-amber-50/60 text-xs font-bold text-slate-800 hover:text-amber-800 transition cursor-pointer">
+            <span class="w-2 h-2 rounded-full bg-amber-600" aria-hidden="true"></span>
+            Quản trị
+          </button>
+        </form>
+      </div>
+    </div>
+
+    <!-- Right 6 Cols: Pure Interactive 3D Knowledge Core Stage -->
+    <div data-hero-stagger class="lg:col-span-6 relative">
+      <div class="hero-3d-stage">
+        <div class="px-4 py-2.5 bg-slate-950/60 backdrop-blur-md border-b border-white/10 flex items-center justify-between gap-2 relative z-10">
+          <div class="flex items-center gap-1.5" aria-hidden="true">
+            <span class="w-2.5 h-2.5 rounded-full bg-rose-400"></span>
+            <span class="w-2.5 h-2.5 rounded-full bg-amber-400"></span>
+            <span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
+          </div>
+          <span class="text-xs font-mono font-semibold text-slate-300">tin11.studio</span>
+          <span class="inline-flex items-center gap-1.5 text-xs font-bold text-teal-200 bg-teal-500/20 border border-teal-400/35 px-2 py-0.5 rounded-full">
+            <span class="w-1.5 h-1.5 rounded-full bg-teal-300 animate-live-dot" aria-hidden="true"></span>
+            3D
+          </span>
+        </div>
+
+        <!-- [VỊ TRÍ ẢNH 1 - HERO 3D STAGE]: Không gian 3D tương tác Three.js -->
+        <div id="hero-3d-canvas-wrap" class="relative h-[320px] sm:h-[360px] w-full overflow-hidden">
+          <div class="holo-grid-floor absolute inset-x-0 bottom-0 h-44 pointer-events-none" aria-hidden="true"></div>
+          <canvas id="hero-3d-canvas" aria-label="Mô hình 3D tương tác Tin học 11"></canvas>
+
+          <div class="absolute inset-x-0 bottom-0 p-4 sm:p-5 bg-gradient-to-t from-slate-950/90 via-slate-950/40 to-transparent z-10 flex flex-wrap items-end justify-between gap-3">
+            <div>
+              <span id="hero-3d-mode-badge" class="inline-block px-2 py-0.5 rounded-md bg-teal-500/25 border border-teal-400/40 text-teal-200 font-mono text-xs font-bold uppercase mb-1">
+                CHỦ ĐỀ 1 • 5 BÀI
+              </span>
+              <div id="hero-3d-mode-title" class="text-sm sm:text-base font-display font-bold text-white leading-snug">
+                Hệ điều hành &amp; Kiến trúc 3D
+              </div>
+              <div id="hero-3d-mode-sub" class="text-xs text-slate-300 font-medium">
+                Linux • CPU • I/O
+              </div>
+            </div>
+
+            <div class="flex items-center gap-1.5" role="group" aria-label="Chọn mô hình 3D">
+              <button type="button" data-3d-mode="os" aria-pressed="true" class="stage-mode-pill is-active">HĐH</button>
+              <button type="button" data-3d-mode="sql" aria-pressed="false" class="stage-mode-pill">SQL</button>
+              <button type="button" data-3d-mode="shield" aria-pressed="false" class="stage-mode-pill">Anti-Cheat</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- =========================================================================
+     2. 4 VISUAL POSTER TRACKS (#curriculum)
+     ========================================================================= -->
+<section id="curriculum" class="py-10">
+  <div class="flex flex-wrap items-center justify-between gap-3 mb-5" data-reveal>
+    <div class="flex flex-wrap items-center gap-2.5">
+      <h2 class="font-display text-2xl font-extrabold text-slate-900 tracking-tight">
+        4 Mảng Kiến Thức Cốt Lõi
+      </h2>
+      <span class="px-2.5 py-0.5 rounded-full bg-teal-50 border border-teal-200 text-[#0F766E] text-xs font-bold">
+        7 Chủ Đề • 31 Bài SGK
+      </span>
+    </div>
+    <a href="{{ url_for('auth.login') }}" class="text-sm font-bold text-[#0B4FD8] hover:underline">
+      Mở kho bài học →
+    </a>
+  </div>
+
+  <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4" data-reveal-group>
+    <article data-reveal class="topic-poster-card pro-card-tilt group overflow-hidden">
+      <div class="relative aspect-[16/10] bg-slate-900 poster-shine">
+        <img src="{{ url_for('static', filename='img/posters/poster_a_hardware.jpg') }}"
+             alt="Máy tính và Hệ điều hành"
+             loading="lazy"
+             class="w-full h-full object-cover block group-hover:scale-105 transition duration-500 motion-reduce:transform-none">
+        <div class="absolute inset-0 bg-gradient-to-t from-slate-950/90 via-slate-950/25 to-transparent" aria-hidden="true"></div>
+        <span class="absolute top-2.5 left-2.5 px-2 py-0.5 rounded-md bg-slate-950/75 text-white font-mono text-xs font-bold">01</span>
+        <span class="absolute top-2.5 right-2.5 px-2 py-0.5 rounded-md bg-white/95 text-[#0F766E] font-mono text-xs font-extrabold">5 bài</span>
+        <h3 class="absolute bottom-3 left-3.5 right-3.5 font-display text-base font-extrabold text-white leading-snug">
+          <a href="{{ url_for('auth.login') }}" class="card-link after:absolute after:inset-0 text-white hover:text-teal-200 transition-colors">
+            Máy tính &amp; Hệ điều hành
+          </a>
+        </h3>
+      </div>
+    </article>
+
+    <article data-reveal class="topic-poster-card pro-card-tilt group overflow-hidden">
+      <div class="relative aspect-[16/10] bg-slate-900 poster-shine">
+        <img src="{{ url_for('static', filename='img/posters/poster_c_cloud.jpg') }}"
+             alt="Lưu trữ và An toàn số"
+             loading="lazy"
+             class="w-full h-full object-cover block group-hover:scale-105 transition duration-500 motion-reduce:transform-none">
+        <div class="absolute inset-0 bg-gradient-to-t from-slate-950/90 via-slate-950/25 to-transparent" aria-hidden="true"></div>
+        <span class="absolute top-2.5 left-2.5 px-2 py-0.5 rounded-md bg-slate-950/75 text-white font-mono text-xs font-bold">02</span>
+        <span class="absolute top-2.5 right-2.5 px-2 py-0.5 rounded-md bg-white/95 text-[#0F766E] font-mono text-xs font-extrabold">4 bài</span>
+        <h3 class="absolute bottom-3 left-3.5 right-3.5 font-display text-base font-extrabold text-white leading-snug">
+          <a href="{{ url_for('auth.login') }}" class="card-link after:absolute after:inset-0 text-white hover:text-teal-200 transition-colors">
+            Lưu trữ &amp; An toàn số
+          </a>
+        </h3>
+      </div>
+    </article>
+
+    <article data-reveal class="topic-poster-card pro-card-tilt group overflow-hidden">
+      <div class="relative aspect-[16/10] bg-slate-900 poster-shine">
+        <img src="{{ url_for('static', filename='img/posters/poster_f_database.jpg') }}"
+             alt="Cơ sở dữ liệu và SQL"
+             loading="lazy"
+             class="w-full h-full object-cover block group-hover:scale-105 transition duration-500 motion-reduce:transform-none">
+        <div class="absolute inset-0 bg-gradient-to-t from-slate-950/90 via-slate-950/25 to-transparent" aria-hidden="true"></div>
+        <span class="absolute top-2.5 left-2.5 px-2 py-0.5 rounded-md bg-slate-950/75 text-white font-mono text-xs font-bold">03</span>
+        <span class="absolute top-2.5 right-2.5 px-2 py-0.5 rounded-md bg-white/95 text-[#0F766E] font-mono text-xs font-extrabold">15 bài</span>
+        <h3 class="absolute bottom-3 left-3.5 right-3.5 font-display text-base font-extrabold text-white leading-snug">
+          <a href="{{ url_for('auth.login') }}" class="card-link after:absolute after:inset-0 text-white hover:text-teal-200 transition-colors">
+            Cơ sở dữ liệu &amp; SQL
+          </a>
+        </h3>
+      </div>
+    </article>
+
+    <article data-reveal class="topic-poster-card pro-card-tilt group overflow-hidden">
+      <div class="relative aspect-[16/10] bg-slate-900 poster-shine">
+        <img src="{{ url_for('static', filename='img/posters/poster_e_gimp.jpg') }}"
+             alt="Thiết kế ảnh và Dựng phim"
+             loading="lazy"
+             class="w-full h-full object-cover block group-hover:scale-105 transition duration-500 motion-reduce:transform-none">
+        <div class="absolute inset-0 bg-gradient-to-t from-slate-950/90 via-slate-950/25 to-transparent" aria-hidden="true"></div>
+        <span class="absolute top-2.5 left-2.5 px-2 py-0.5 rounded-md bg-slate-950/75 text-white font-mono text-xs font-bold">04</span>
+        <span class="absolute top-2.5 right-2.5 px-2 py-0.5 rounded-md bg-white/95 text-[#0F766E] font-mono text-xs font-extrabold">7 bài</span>
+        <h3 class="absolute bottom-3 left-3.5 right-3.5 font-display text-base font-extrabold text-white leading-snug">
+          <a href="{{ url_for('auth.login') }}" class="card-link after:absolute after:inset-0 text-white hover:text-teal-200 transition-colors">
+            Thiết kế ảnh &amp; Dựng phim
+          </a>
+        </h3>
+      </div>
+    </article>
+  </div>
+</section>
+
+<!-- =========================================================================
+     3. COMPACT FINAL CTA BANNER (STUDENTS + TEACHERS)
+     ========================================================================= -->
+<section id="teacher-tools" class="py-8" data-reveal>
+  <div class="ds-banner ds-banner-dark rounded-3xl p-6 sm:p-8 shadow-xl relative overflow-hidden">
+    <div class="holo-grid-floor absolute inset-x-0 bottom-0 h-36 opacity-40 pointer-events-none" aria-hidden="true"></div>
+    <div class="relative z-10 flex flex-wrap items-center justify-between gap-6">
+      <div class="space-y-3">
+        <h2 class="font-display text-2xl sm:text-3xl font-extrabold text-white tracking-tight">
+          Học tập &amp; Khảo thí trên một nền tảng
+        </h2>
+        <div class="flex flex-wrap items-center gap-2 text-xs font-bold text-slate-200">
+          <span class="px-2.5 py-1 rounded-full bg-white/10 border border-white/15">Đấu trường 60FPS</span>
+          <span class="px-2.5 py-1 rounded-full bg-white/10 border border-white/15">Anti-Cheat 7 cảm biến</span>
+          <span class="px-2.5 py-1 rounded-full bg-white/10 border border-white/15">Xuất Excel 1 chạm</span>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-3">
+        <a href="{{ url_for('auth.register') }}" data-magnetic="0.16" class="inline-flex items-center gap-2 min-h-[44px] px-5 py-2.5 rounded-xl bg-white hover:bg-teal-50 text-slate-900 font-bold text-sm transition shadow-md">
+          <span>Tạo tài khoản</span>
+          <span aria-hidden="true">→</span>
+        </a>
+        <a href="{{ url_for('auth.login') }}" class="inline-flex items-center min-h-[44px] px-5 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/20 text-white font-bold text-sm transition">
+          Vào lớp ngay
+        </a>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js" defer></script>
+<script src="{{ url_for('static', filename='js/landing-3d.js') }}?v=4.0" defer></script>
+{% endblock %}
