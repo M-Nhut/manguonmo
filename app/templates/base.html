@@ -4,6 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>{% block title %}Tin học 11 (Ứng Dụng) - Học tập trực tuyến{% endblock %}</title>
+  <link rel="icon" type="image/png" href="{{ url_for('static', filename='img/logo-th.png') }}">
 
   <!-- Preconnect & Vietnamese-Optimized Google Fonts (Be Vietnam Pro, Inter, JetBrains Mono) -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -130,14 +131,9 @@
         <div>
           <div class="clay-sidebar-header">
             <a href="{{ url_for('main.index') }}" class="clay-logo">
-              <div class="clay-logo-icon {% if current_user.is_admin %}!bg-gradient-to-br !from-indigo-700 !to-slate-900{% elif current_user.is_teacher %}!bg-gradient-to-br !from-[#0B4FD8] !to-indigo-700{% endif %}">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                  <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1-2.5-2.5Z"/>
-                  <path d="M6 6h10"/>
-                  <path d="M6 10h10"/>
-                  <path d="M6 14h6"/>
-                </svg>
-              </div>
+              <img src="{{ url_for('static', filename='img/logo-th.png') }}"
+                   alt="Logo Tin Học 11"
+                   class="h-10 w-auto object-contain shrink-0">
               <div class="leading-tight">
                 <span class="text-base font-extrabold tracking-tight text-slate-900 block">Tin Học 11</span>
                 <span class="text-xs font-semibold block {% if current_user.is_admin %}text-indigo-700{% elif current_user.is_teacher %}text-[#0B4FD8]{% else %}text-[#0F766E]{% endif %}">
@@ -468,14 +464,9 @@
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <header class="flex items-center justify-between gap-4 h-16">
           <a href="{{ url_for('main.index') }}" class="flex items-center gap-2.5 shrink-0 group">
-            <div class="clay-logo-icon group-hover:scale-105 transition">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1-2.5-2.5Z"/>
-                <path d="M6 6h10"/>
-                <path d="M6 10h10"/>
-                <path d="M6 14h6"/>
-              </svg>
-            </div>
+            <img src="{{ url_for('static', filename='img/logo-th.png') }}"
+                 alt="Logo Tin Học 11"
+                 class="h-10 w-auto object-contain shrink-0 group-hover:scale-105 transition">
             <div class="leading-tight">
               <span class="font-display text-base font-extrabold tracking-tight text-slate-900 block">Tin Học 11</span>
               <span class="text-xs font-semibold text-[#475569] block">Tin học 11 - GDPT 2018</span>

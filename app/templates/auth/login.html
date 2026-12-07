@@ -21,11 +21,10 @@
 
     <section class="login-intro-panel md:col-span-5 flex flex-col justify-between gap-6 bg-[#0B4FD8] p-6 text-white sm:p-8 lg:p-10" aria-label="Giới thiệu nền tảng">
       <div class="flex items-center gap-3">
-        <div class="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg border border-white/25 bg-white/10">
-          <svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1-2.5-2.5Z"/>
-            <path d="M6 6h10M6 10h10M6 14h6"/>
-          </svg>
+        <div class="flex h-12 px-2 shrink-0 items-center justify-center rounded-xl bg-white shadow-xs">
+          <img src="{{ url_for('static', filename='img/logo-th.png') }}"
+               alt="Logo Tin Học 11"
+               class="h-9 w-auto object-contain">
         </div>
         <div>
           <p class="font-display text-xl font-bold tracking-tight text-white">Tin Học 11</p>
