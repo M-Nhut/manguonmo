@@ -10,6 +10,7 @@ from flask import (
     request, jsonify, current_app, send_from_directory, abort, Response
 )
 from flask_login import login_required, current_user
+from sqlalchemy.exc import IntegrityError
 from werkzeug.utils import secure_filename
 
 from app.models import (
@@ -143,7 +144,11 @@ def ensure_public_hub():
             points=item['points']
         ))
 
-    db.session.commit()
+    try:
+        db.session.commit()
+    except IntegrityError:
+        db.session.rollback()
+        return Classroom.query.filter_by(code=PUBLIC_CLASS_CODE).first()
     return pub
 
 
@@ -156,7 +161,21 @@ def get_student_accessible_classes(user):
     return enrolled
 
 
-# ----------------- HOME & DASHBOARDS -----------------
+# ----------------- HEALTH CHECK & HOME -----------------
+
+@main_bp.route('/healthz')
+def healthz():
+    """Health check endpoint for Render & uptime monitors."""
+    try:
+        db.session.execute(db.text('SELECT 1'))
+        return jsonify({
+            'status': 'ok',
+            'database': db.engine.dialect.name
+        }), 200
+    except Exception as exc:
+        db.session.rollback()
+        return jsonify({'status': 'error', 'detail': str(exc)}), 500
+
 
 @main_bp.route('/')
 def index():
@@ -2566,7 +2585,7 @@ def forum_feed():
         )
         .join(ForumReply, ForumReply.author_id == User.id)
         .join(ForumReplyRating, ForumReplyRating.reply_id == ForumReply.id)
-        .group_by(User.id)
+        .group_by(User.id, User.full_name, User.role)
         .order_by(func.avg(ForumReplyRating.stars).desc(), func.count(ForumReplyRating.id).desc())
         .limit(5)
         .all()

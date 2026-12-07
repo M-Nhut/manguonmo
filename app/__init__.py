@@ -1,6 +1,7 @@
 import os
 from flask import Flask, url_for
 from flask_login import LoginManager
+from werkzeug.middleware.proxy_fix import ProxyFix
 from config import Config
 from app.models import db, User
 from app.utils import (
@@ -15,11 +16,17 @@ login_manager.login_message_category = 'warning'
 
 @login_manager.user_loader
 def load_user(user_id):
-    return User.query.get(int(user_id))
+    try:
+        return db.session.get(User, int(user_id))
+    except (TypeError, ValueError):
+        return None
 
 def create_app(config_class=Config):
     app = Flask(__name__)
     app.config.from_object(config_class)
+
+    # Trust reverse proxy headers (Render / Nginx / Cloudflare) for HTTPS URLs & client IP
+    app.wsgi_app = ProxyFix(app.wsgi_app, x_for=1, x_proto=1, x_host=1, x_prefix=1)
     
     # Ensure upload directory exists
     os.makedirs(app.config['UPLOAD_FOLDER'], exist_ok=True)
@@ -66,36 +73,28 @@ def create_app(config_class=Config):
     app.register_blueprint(auth_bp, url_prefix='/auth')
     app.register_blueprint(main_bp)
 
-    # Lightweight SQLite schema sync for new columns
-    with app.app_context():
-        alter_statements = [
-            "ALTER TABLE questions ADD COLUMN question_type VARCHAR(20) NOT NULL DEFAULT 'mcq'",
-            "ALTER TABLE courses ADD COLUMN poster_url VARCHAR(500) NOT NULL DEFAULT ''",
-            "ALTER TABLE lessons ADD COLUMN poster_url VARCHAR(500) NOT NULL DEFAULT ''",
-            "ALTER TABLE lessons ADD COLUMN video_embed TEXT NOT NULL DEFAULT ''",
-            "ALTER TABLE exams ADD COLUMN access_code VARCHAR(32) NOT NULL DEFAULT ''",
-            "ALTER TABLE exams ADD COLUMN shuffle_questions BOOLEAN NOT NULL DEFAULT 1",
-            """CREATE TABLE IF NOT EXISTS game_scores (
-                id INTEGER PRIMARY KEY AUTOINCREMENT,
-                user_id INTEGER NOT NULL REFERENCES users(id),
-                classroom_id INTEGER REFERENCES classrooms(id),
-                game_mode VARCHAR(32) NOT NULL DEFAULT 'blitz',
-                topic_code VARCHAR(16) NOT NULL DEFAULT 'ALL',
-                score INTEGER NOT NULL DEFAULT 0,
-                xp_earned INTEGER NOT NULL DEFAULT 0,
-                correct_count INTEGER NOT NULL DEFAULT 0,
-                total_count INTEGER NOT NULL DEFAULT 0,
-                max_combo INTEGER NOT NULL DEFAULT 0,
-                duration_sec INTEGER NOT NULL DEFAULT 0,
-                week_key VARCHAR(16) NOT NULL,
-                played_at DATETIME
-            )"""
-        ]
-        for stmt in alter_statements:
+    # Database schema initialization (PostgreSQL-safe + legacy SQLite column sync)
+    if not app.config.get('SKIP_DB_INIT', False):
+        with app.app_context():
             try:
-                db.session.execute(db.text(stmt))
-                db.session.commit()
+                db.create_all()
             except Exception:
                 db.session.rollback()
+
+            if db.engine.dialect.name == 'sqlite':
+                alter_statements = [
+                    "ALTER TABLE questions ADD COLUMN question_type VARCHAR(20) NOT NULL DEFAULT 'mcq'",
+                    "ALTER TABLE courses ADD COLUMN poster_url VARCHAR(500) NOT NULL DEFAULT ''",
+                    "ALTER TABLE lessons ADD COLUMN poster_url VARCHAR(500) NOT NULL DEFAULT ''",
+                    "ALTER TABLE lessons ADD COLUMN video_embed TEXT NOT NULL DEFAULT ''",
+                    "ALTER TABLE exams ADD COLUMN access_code VARCHAR(32) NOT NULL DEFAULT ''",
+                    "ALTER TABLE exams ADD COLUMN shuffle_questions BOOLEAN NOT NULL DEFAULT 1",
+                ]
+                for stmt in alter_statements:
+                    try:
+                        db.session.execute(db.text(stmt))
+                        db.session.commit()
+                    except Exception:
+                        db.session.rollback()
     
     return app
