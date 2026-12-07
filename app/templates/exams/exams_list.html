@@ -9,9 +9,9 @@
     <a href="{{ url_for('main.practice_hub') }}" class="clay-btn clay-btn-secondary clay-btn-sm">
       Góc Ôn Luyện (Đề 30 câu)
     </a>
-    {% if (current_user.is_teacher or current_user.is_admin) and classrooms %}
-    <a href="{{ url_for('main.create_exam', class_id=classrooms[0].id) }}" data-magnetic="0.14" class="clay-btn clay-btn-primary clay-btn-sm">
-      + Tạo Đề Thi Mới
+    {% if current_user.is_teacher or current_user.is_admin %}
+    <a href="{{ url_for('main.exam_create_hub') }}" data-magnetic="0.14" class="clay-btn clay-btn-primary clay-btn-sm">
+      + Soạn Đề Thi (Online / A4)
     </a>
     {% endif %}
   </div>

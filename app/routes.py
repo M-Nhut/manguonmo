@@ -1063,6 +1063,44 @@ def _grade_submission(submission, form_data=None):
     return submission.score
 
 
+@main_bp.route('/teacher/exams/create', methods=['GET', 'POST'])
+@login_required
+@teacher_required
+def exam_create_hub():
+    """Điểm vào thống nhất cho Soạn Đề Thi với 2 tùy chọn: (1) Đề trực tuyến & (2) Sinh đề giấy A4 chuẩn BGD."""
+    if request.args.get('mode') == 'a4':
+        return redirect(url_for('main.exam_builder', class_id=request.args.get('class_id', type=int)))
+
+    if current_user.is_admin:
+        my_classrooms = Classroom.query.filter(Classroom.code != PUBLIC_CLASS_CODE).order_by(Classroom.created_at.desc()).all()
+    else:
+        my_classrooms = Classroom.query.filter(
+            Classroom.teacher_id == current_user.id,
+            Classroom.code != PUBLIC_CLASS_CODE
+        ).order_by(Classroom.created_at.desc()).all()
+
+    if request.method == 'POST':
+        cid = request.form.get('classroom_id', type=int)
+        if not cid:
+            flash('Vui lòng chọn lớp học cho đề thi trực tuyến (hoặc tạo lớp trước).', 'warning')
+            return redirect(url_for('main.exam_create_hub'))
+        return create_exam(cid)
+
+    selected_class = None
+    cid = request.args.get('class_id', type=int)
+    if cid:
+        selected_class = next((c for c in my_classrooms if c.id == cid), None)
+    if not selected_class and my_classrooms:
+        selected_class = my_classrooms[0]
+
+    return render_template(
+        'exams/create.html',
+        classroom=selected_class,
+        classrooms=my_classrooms,
+        hub_mode=True,
+    )
+
+
 @main_bp.route('/classrooms/<int:class_id>/exams/create', methods=['GET', 'POST'])
 @login_required
 @teacher_required
@@ -1084,7 +1122,7 @@ def create_exam(class_id):
         
         if not title:
             flash('Vui lòng nhập tiêu đề bài kiểm tra.', 'warning')
-            return render_template('exams/create.html', classroom=classroom)
+            return render_template('exams/create.html', classroom=classroom, classrooms=[classroom], hub_mode=False)
             
         exam = Exam(
             classroom_id=classroom.id,
@@ -1104,7 +1142,7 @@ def create_exam(class_id):
         flash(f'Đã khởi tạo đề kiểm tra "{title}". Hãy thêm câu hỏi vào đề thi!', 'success')
         return redirect(url_for('main.exam_detail', exam_id=exam.id))
         
-    return render_template('exams/create.html', classroom=classroom)
+    return render_template('exams/create.html', classroom=classroom, classrooms=[classroom], hub_mode=False)
 
 
 @main_bp.route('/exams/<int:exam_id>')
@@ -2948,7 +2986,7 @@ def update_user_role(user_id):
 @login_required
 @teacher_required
 def exam_builder():
-    from app.exam_builder import EXAM_TYPES
+    from app.exam_builder import EXAM_TYPES, DIFFICULTY_PRESETS, DIFFICULTY_LEVELS
     if current_user.is_admin:
         my_classrooms = Classroom.query.filter(Classroom.code != PUBLIC_CLASS_CODE).order_by(Classroom.created_at.desc()).all()
     else:
@@ -2956,11 +2994,16 @@ def exam_builder():
             Classroom.teacher_id == current_user.id,
             Classroom.code != PUBLIC_CLASS_CODE
         ).order_by(Classroom.created_at.desc()).all()
+    selected_class_id = request.args.get('class_id', type=int)
     return render_template(
         'exams/exam_builder.html',
         exam_types=EXAM_TYPES,
+        difficulty_presets=DIFFICULTY_PRESETS,
+        difficulty_levels=DIFFICULTY_LEVELS,
         curriculum=CURRICULUM_TIN11,
         classrooms=my_classrooms,
+        selected_class_id=selected_class_id,
+        gemini_configured=bool((current_app.config.get('GEMINI_API_KEY') or '').strip()),
     )
 
 
@@ -2978,8 +3021,33 @@ def api_exam_builder_generate():
             .limit(80)
             .all()
         )
-    spec = generate_bgd_exam(payload, db_questions=db_questions)
+    spec = generate_bgd_exam(
+        payload,
+        db_questions=db_questions,
+        gemini_api_key=current_app.config.get('GEMINI_API_KEY', ''),
+        gemini_model=current_app.config.get('GEMINI_MODEL', 'gemini-3.5-flash'),
+        gemini_fallback=current_app.config.get('GEMINI_FALLBACK_MODEL', 'gemini-2.5-flash'),
+    )
     return jsonify({'success': True, 'spec': spec})
+
+
+@main_bp.route('/api/teacher/exam-builder/swap-question', methods=['POST'])
+@login_required
+@teacher_required
+def api_exam_builder_swap_question():
+    from app.exam_builder import swap_single_question
+    payload = request.get_json(silent=True) or {}
+    part_name = str(payload.get('part') or 'part1')
+    if part_name not in ('part1', 'part2', 'part3'):
+        return jsonify({'success': False, 'error': 'Phần câu hỏi không hợp lệ.'}), 400
+    selected_topics = [int(x) for x in (payload.get('selected_topics') or []) if str(x).isdigit()]
+    selected_lessons = [int(x) for x in (payload.get('selected_lessons') or []) if str(x).isdigit()]
+    target_level = str(payload.get('level') or 'TH').upper()
+    exclude_ids = payload.get('exclude_ids') or []
+    replacement = swap_single_question(part_name, selected_topics, selected_lessons, target_level, exclude_ids)
+    if not replacement:
+        return jsonify({'success': False, 'error': 'Không tìm thấy câu hỏi thay thế phù hợp.'}), 404
+    return jsonify({'success': True, 'question': replacement})
 
 
 @main_bp.route('/api/teacher/exam-builder/export-docx', methods=['POST'])

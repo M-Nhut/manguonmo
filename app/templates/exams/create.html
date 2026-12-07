@@ -1,22 +1,80 @@
 {% extends 'base.html' %}
-{% block title %}Tạo Đề Kiểm Tra - {{ classroom.name }}{% endblock %}
+{% block title %}Soạn Đề Thi {% if classroom %}- {{ classroom.name }}{% endif %}{% endblock %}
 
 {% block content %}
-<div class="max-w-3xl mx-auto py-4">
+<div class="max-w-4xl mx-auto py-2 space-y-5">
+
+  <!-- UNIFIED 2-OPTION EXAM CREATION SWITCHER -->
+  <section aria-label="Chọn hình thức soạn đề thi" class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-xs">
+    <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+      <div>
+        <span class="text-[11px] font-extrabold uppercase tracking-wider text-[#0B4FD8] block">Trình Soạn Đề Thi Thống Nhất</span>
+        <h1 class="font-display text-xl sm:text-2xl font-extrabold text-slate-900">Chọn hình thức soạn đề kiểm tra</h1>
+      </div>
+      <a href="{{ url_for('main.classroom_detail', class_id=classroom.id) if classroom and not hub_mode else url_for('main.exams_list') }}" class="clay-btn clay-btn-secondary clay-btn-sm">
+        ← Quay lại
+      </a>
+    </div>
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+      <div class="p-4 rounded-xl border-2 border-[#0B4FD8] bg-blue-50/70 flex items-start justify-between gap-3">
+        <div>
+          <div class="inline-flex items-center gap-1.5 text-xs font-extrabold text-[#0B4FD8] mb-1">
+            <span class="w-5 h-5 rounded-full bg-[#0B4FD8] text-white inline-flex items-center justify-center text-[11px]">1</span>
+            <span>TÙY CHỌN 1 • ĐANG CHỌN</span>
+          </div>
+          <div class="font-display text-base font-extrabold text-slate-900">Soạn Đề Thi Trực Tuyến</div>
+          <p class="text-xs text-slate-600 mt-1">Tạo phòng thi trực tuyến giao về lớp, chống gian lận Anti-Cheat v2.0 và chấm điểm tự động.</p>
+        </div>
+      </div>
+
+      <a href="{{ url_for('main.exam_builder', class_id=classroom.id if classroom else None) }}"
+         class="p-4 rounded-xl border-2 border-slate-200 bg-slate-50/70 hover:border-[#0B4FD8] hover:bg-blue-50/40 transition flex items-start justify-between gap-3 no-underline group">
+        <div>
+          <div class="inline-flex items-center gap-1.5 text-xs font-extrabold text-slate-600 group-hover:text-[#0B4FD8] mb-1">
+            <span class="w-5 h-5 rounded-full bg-slate-200 group-hover:bg-[#0B4FD8] group-hover:text-white text-slate-700 inline-flex items-center justify-center text-[11px] transition">2</span>
+            <span>TÙY CHỌN 2 • CHUẨN BGD</span>
+          </div>
+          <div class="font-display text-base font-extrabold text-slate-900 group-hover:text-[#0B4FD8] transition">Sinh Đề Giấy A4 (Xuất Word .docx)</div>
+          <p class="text-xs text-slate-600 mt-1">Times New Roman 13pt, lề 2,5 cm • Bốc ngẫu nhiên theo mức độ (NB/TH/VD/VDC) hoặc sinh đề AI.</p>
+        </div>
+        <span class="text-sm font-extrabold text-[#0B4FD8] shrink-0 mt-1">→</span>
+      </a>
+    </div>
+  </section>
+
+  <!-- OPTION 1 FORM: ONLINE EXAM CREATION -->
   <div class="bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 shadow-sm">
     <div class="flex flex-wrap items-center justify-between gap-3 mb-6 pb-4 border-b border-slate-200">
       <div>
+        {% if classroom %}
         <span class="inline-block px-3 py-1 rounded-full bg-blue-50 border border-blue-200 text-[#0B4FD8] text-xs font-bold mb-1.5">
           Lớp: {{ classroom.name }} ({{ classroom.code }})
         </span>
-        <h1 class="font-display text-2xl font-extrabold text-slate-900 tracking-tight">Tạo phòng thi và thiết lập giám sát</h1>
+        {% endif %}
+        <h2 class="font-display text-xl font-extrabold text-slate-900 tracking-tight">Tạo phòng thi trực tuyến và thiết lập giám sát</h2>
       </div>
-      <a href="{{ url_for('main.classroom_detail', class_id=classroom.id) }}" class="clay-btn clay-btn-secondary clay-btn-sm">
-        Quay lại
-      </a>
     </div>
 
-    <form method="POST" class="space-y-5">
+    {% if hub_mode and not classrooms %}
+    <div class="p-6 rounded-xl bg-amber-50 border border-amber-200 text-center space-y-3">
+      <p class="text-sm font-semibold text-amber-900">Bạn chưa có lớp học nào để giao đề thi trực tuyến. Hãy tạo lớp trước hoặc chuyển sang <strong>Tùy chọn 2: Sinh Đề Giấy A4 (Word)</strong> ở trên để soạn đề ngay!</p>
+      <div class="flex flex-wrap justify-center gap-2">
+        <a href="{{ url_for('main.teacher_dashboard') }}" class="clay-btn clay-btn-secondary clay-btn-sm">Đi tạo lớp học</a>
+        <a href="{{ url_for('main.exam_builder') }}" class="clay-btn clay-btn-primary clay-btn-sm">Mở Sinh Đề Giấy A4 →</a>
+      </div>
+    </div>
+    {% else %}
+    <form method="POST" action="{{ url_for('main.exam_create_hub') if hub_mode else url_for('main.create_exam', class_id=classroom.id) }}" class="space-y-5">
+      {% if hub_mode %}
+      <div>
+        <label for="create-exam-class" class="clay-label">Chọn lớp học giao đề <span class="text-[#BE123C]" aria-hidden="true">*</span></label>
+        <select id="create-exam-class" name="classroom_id" class="clay-select" required>
+          {% for cl in classrooms %}
+          <option value="{{ cl.id }}" {% if classroom and cl.id == classroom.id %}selected{% endif %}>{{ cl.name }} ({{ cl.code }})</option>
+          {% endfor %}
+        </select>
+      </div>
+      {% endif %}
       <div>
         <label for="create-exam-title" class="clay-label">Tiêu đề bài kiểm tra <span class="text-[#BE123C]" aria-hidden="true">*</span></label>
         <input type="text" id="create-exam-title" name="title" class="clay-input" placeholder="Ví dụ: Kiểm tra 15 phút - Chủ đề 4: Hệ Cơ sở dữ liệu" required autofocus>
@@ -84,12 +142,13 @@
       </fieldset>
 
       <div class="flex justify-end gap-3 pt-2">
-        <a href="{{ url_for('main.classroom_detail', class_id=classroom.id) }}" class="clay-btn clay-btn-secondary clay-btn-sm">Hủy</a>
+        <a href="{{ url_for('main.classroom_detail', class_id=classroom.id) if classroom and not hub_mode else url_for('main.exams_list') }}" class="clay-btn clay-btn-secondary clay-btn-sm">Hủy</a>
         <button type="submit" class="clay-btn clay-btn-primary">
           Tạo Đề &amp; Thêm Câu Hỏi →
         </button>
       </div>
     </form>
+    {% endif %}
   </div>
 </div>
 {% endblock %}

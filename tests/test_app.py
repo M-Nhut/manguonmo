@@ -858,8 +858,13 @@ def test_new_features_approval_admin_crud_teacher_ui_and_bgd_word_export(client)
     client.post('/auth/login', data={'login_input': 'test_teacher', 'password': 'pass123'})
     tdash_html = client.get('/teacher/dashboard').data.decode('utf-8')
     assert 'Không Gian Giảng Dạy' in tdash_html
-    assert 'Soạn Đề A4 (BGD)' in tdash_html
+    assert 'Soạn Đề Thi' in tdash_html
     assert 'Bài giảng lớp tôi' in tdash_html
+
+    # Verify unified 2-option Exam Creation Hub renders both Online & A4 options
+    hub_html = client.get('/teacher/exams/create').data.decode('utf-8')
+    assert 'Soạn Đề Thi Trực Tuyến' in hub_html
+    assert 'Sinh Đề Giấy A4' in hub_html
 
     client.post('/classrooms/create', data={'name': '11A5 Chuyên Tin', 'description': 'Lớp GV'})
     cls = Classroom.query.filter_by(name='11A5 Chuyên Tin').first()
@@ -950,6 +955,99 @@ def test_new_features_approval_admin_crud_teacher_ui_and_bgd_word_export(client)
     take_html = client.get(f'/exams/{new_exam_id}/take').data.decode('utf-8')
     assert 'aside id="proctoringHud"' in take_html
     assert 'lg:col-span-8' in take_html
+
+
+def test_exam_builder_difficulty_weights_swap_and_ai_mode(client, monkeypatch):
+    import io
+    from docx import Document
+    import app.exam_builder as eb
+
+    client.post('/auth/login', data={'login_input': 'test_teacher', 'password': 'pass123'})
+
+    # 1. Bank mode with explicit custom difficulty weights (NB/TH/VD/VDC)
+    r_bank = client.post('/api/teacher/exam-builder/generate', json={
+        'generation_mode': 'bank',
+        'exam_type': 'ck1',
+        'selected_topics': [1, 2, 3, 4],
+        'difficulty_weights': {'NB': 40, 'TH': 30, 'VD': 20, 'VDC': 10},
+        'part1_count': 10,
+        'part1_pts': 0.25,
+        'part2_count': 2,
+        'part2_pts': 1.0,
+        'part3_count': 1,
+        'part3_pts': 1.5,
+    })
+    assert r_bank.status_code == 200
+    spec_bank = r_bank.get_json()['spec']
+    assert spec_bank['source'] == 'bank'
+    assert len(spec_bank['part1']) == 10
+    lvl_counts = {x['code']: x['count'] for x in spec_bank['level_summary']}
+    assert lvl_counts['NB'] >= 3 and lvl_counts['TH'] >= 2 and lvl_counts['VD'] >= 1
+
+    # 2. Single-question swap endpoint
+    first_id = spec_bank['part1'][0]['id']
+    r_swap = client.post('/api/teacher/exam-builder/swap-question', json={
+        'part': 'part1',
+        'level': 'VD',
+        'selected_topics': [1, 4, 6],
+        'exclude_ids': [first_id],
+    })
+    assert r_swap.status_code == 200
+    swapped = r_swap.get_json()['question']
+    assert swapped['id'] != first_id
+    assert swapped['level'] == 'VD'
+
+    # 3. AI mode (mocked Gemini JSON response) + Word export containing Specification Matrix
+    def fake_ai_call(api_key, model_name, system_prompt, user_prompt):
+        return {
+            'part1': [{
+                'topic_num': 4, 'lesson_num': 14, 'level': 'VD',
+                'content': 'Câu hỏi AI mới: Mệnh đề nào lọc nhóm trong SQL?',
+                'option_a': 'HAVING', 'option_b': 'ORDER BY', 'option_c': 'FROM', 'option_d': 'AS',
+                'correct_option': 'A',
+            }],
+            'part2': [{
+                'topic_num': 4, 'lesson_num': 13, 'level': 'VDC',
+                'content': 'Tình huống AI mới về thiết kế CSDL quản lý thư viện:',
+                'option_a': 'Mỗi sách cần có mã sách duy nhất làm khóa chính.',
+                'option_b': 'Khóa chính được phép để trống NULL.',
+                'option_c': 'Bảng phiếu mượn liên kết tới bảng sách bằng khóa ngoại.',
+                'option_d': 'Không cần khóa ngoại khi truy vấn JOIN.',
+                'correct_option': 'D,S,D,S',
+            }],
+            'part3': [{
+                'topic_num': 4, 'lesson_num': 14, 'level': 'VD',
+                'content': 'Viết câu lệnh SQL liệt kê sách có số lượng > 5.',
+                'answer_guide': 'SELECT * FROM SACH WHERE so_luong > 5;',
+            }],
+        }
+
+    monkeypatch.setattr(eb, '_call_gemini_exam_json', fake_ai_call)
+    client.application.config['GEMINI_API_KEY'] = 'fake-key'
+
+    r_ai = client.post('/api/teacher/exam-builder/generate', json={
+        'generation_mode': 'ai',
+        'ai_prompt': 'Tập trung vào SQL quản lý thư viện',
+        'selected_topics': [4],
+        'difficulty_weights': {'NB': 0, 'TH': 0, 'VD': 70, 'VDC': 30},
+        'part1_count': 1, 'part1_pts': 2.0,
+        'part2_count': 1, 'part2_pts': 4.0,
+        'part3_count': 1, 'part3_pts': 4.0,
+        'include_matrix_in_docx': True,
+    })
+    assert r_ai.status_code == 200
+    spec_ai = r_ai.get_json()['spec']
+    assert spec_ai['source'] == 'ai'
+    assert 'Câu hỏi AI mới' in spec_ai['part1'][0]['content']
+    assert 'Tình huống AI mới' in spec_ai['part2'][0]['content']
+
+    r_doc = client.post('/api/teacher/exam-builder/export-docx', json=spec_ai)
+    assert r_doc.status_code == 200
+    doc = Document(io.BytesIO(r_doc.data))
+    full_text = '\n'.join(p.text for p in doc.paragraphs)
+    assert 'Câu hỏi AI mới' in full_text
+    assert 'Bảng Ma Trận Phân Bố Câu Hỏi' in full_text
+
 
 
 
