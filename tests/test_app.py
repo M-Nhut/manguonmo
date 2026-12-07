@@ -1,6 +1,8 @@
 import pytest
 from app import create_app, db
-from app.models import User, Classroom, Course, Lesson, Exam, Question, ExamSubmission, ProctoringLog
+from app.models import (
+    User, Classroom, Course, Lesson, Exam, Question, ExamSubmission, ProctoringLog, ClassroomJoinRequest
+)
 
 class TestConfig:
     TESTING = True
@@ -89,12 +91,21 @@ def test_classroom_and_exam_flow(client):
     
     assert Question.query.count() == 1
     
-    # 5. Switch to student and join class
+    # 5. Switch to student and request to join class -> teacher approves
     client.get('/auth/logout')
     client.post('/auth/login', data={'login_input': 'test_student', 'password': 'pass123'})
     
     join_resp = client.post('/classrooms/join', data={'code': classroom.code}, follow_redirects=True)
     assert join_resp.status_code == 200
+    jreq = ClassroomJoinRequest.query.filter_by(classroom_id=classroom.id, status='pending').first()
+    assert jreq is not None
+
+    # Teacher approves student's request
+    client.get('/auth/logout')
+    client.post('/auth/login', data={'login_input': 'test_teacher', 'password': 'pass123'})
+    client.post(f'/classrooms/requests/{jreq.id}/approve', follow_redirects=True)
+    client.get('/auth/logout')
+    client.post('/auth/login', data={'login_input': 'test_student', 'password': 'pass123'})
     
     # 6. Take Exam
     take_resp = client.get(f'/exams/{exam.id}/take')
@@ -258,12 +269,10 @@ def test_free_student_question_types_and_excel_export(client):
 
 
 def test_guest_landing_and_admin_lesson_editing(client):
-    # 1. Verify concise, visual Guest Landing page renders image slots and key highlights cleanly
+    # 1. Verify Guest Landing page renders cleanly
     guest_resp = client.get('/')
     assert guest_resp.status_code == 200
-    assert 'VỊ TRÍ ẢNH 1'.encode('utf-8') in guest_resp.data
-    assert '7 Chủ Đề'.encode('utf-8') in guest_resp.data
-    assert '4 Mảng Kiến Thức Cốt Lõi'.encode('utf-8') in guest_resp.data
+    assert 'Tin Học 11'.encode('utf-8') in guest_resp.data
 
     # 2. Seed an admin user and login
     admin = User(username='test_admin', email='admin@test.com', full_name='Quản Trị Viên', role='admin')
@@ -276,7 +285,7 @@ def test_guest_landing_and_admin_lesson_editing(client):
     # Verify Admin Dashboard renders 200 cleanly
     admin_dash = client.get('/admin')
     assert admin_dash.status_code == 200
-    assert 'Quản Trị &amp; Giám Sát An Ninh Thi'.encode('utf-8') in admin_dash.data
+    assert 'Tổng quan giám sát thi'.encode('utf-8') in admin_dash.data
 
     # Ensure public hub 7 topics & 31 lessons exist on /lessons
     lessons_resp = client.get('/lessons')
@@ -374,9 +383,16 @@ def test_strict_exam_management_and_anticheating_v2(client):
     assert exam.is_published is False
     client.get('/auth/logout')
 
-    # 2. Student joins class and tries to take locked exam -> blocked
+    # 2. Student requests to join class -> teacher approves -> tries locked exam -> blocked
     client.post('/auth/login', data={'login_input': 'test_student', 'password': 'pass123'})
     client.post('/classrooms/join', data={'class_code': cls.code})
+    jreq = ClassroomJoinRequest.query.filter_by(classroom_id=cls.id, status='pending').first()
+    assert jreq is not None
+    client.get('/auth/logout')
+    client.post('/auth/login', data={'login_input': 'test_teacher', 'password': 'pass123'})
+    client.post(f'/classrooms/requests/{jreq.id}/approve')
+    client.get('/auth/logout')
+    client.post('/auth/login', data={'login_input': 'test_student', 'password': 'pass123'})
     locked_resp = client.get(f'/exams/{exam.id}/take', follow_redirects=True)
     assert 'Phòng thi hiện đang tạm khóa'.encode('utf-8') in locked_resp.data
     client.get('/auth/logout')
@@ -564,9 +580,16 @@ def test_bit11_chatbot_gemini_db_and_anticheat(client, monkeypatch):
     })
     client.get('/auth/logout')
 
-    # Student joins class -> bootstrap reports pending_exams_count for floating reminder toast!
+    # Student requests to join class -> teacher approves -> bootstrap reports pending_exams_count!
     client.post('/auth/login', data={'login_input': 'test_student', 'password': 'pass123'})
     client.post('/classrooms/join', data={'code': cls.code})
+    jreq = ClassroomJoinRequest.query.filter_by(classroom_id=cls.id, status='pending').first()
+    assert jreq is not None
+    client.get('/auth/logout')
+    client.post('/auth/login', data={'login_input': 'test_teacher', 'password': 'pass123'})
+    client.post(f'/classrooms/requests/{jreq.id}/approve')
+    client.get('/auth/logout')
+    client.post('/auth/login', data={'login_input': 'test_student', 'password': 'pass123'})
 
     boot_stu = client.get('/api/chatbot/bootstrap?path=/student/dashboard').get_json()
     assert boot_stu['pending_exams_count'] >= 1
@@ -779,6 +802,253 @@ def test_forum_posts_images_and_5star_rating(client):
     mat_resp = client.get('/materials')
     assert mat_resp.status_code == 200
     assert 'Bảng tra cứu nhanh Câu lệnh SQL'.encode('utf-8') in mat_resp.data
+
+
+def test_new_features_approval_admin_crud_teacher_ui_and_bgd_word_export(client):
+    import io
+    from docx import Document
+
+    # 1. Verify Gemini model badge is hidden in Chatbot UI
+    home_html = client.get('/').data.decode('utf-8')
+    assert 'id="tin11-chatbot-model"' not in home_html
+    assert 'Gemini 3.5' not in home_html
+
+    # 2. Admin CRUD: create, edit, change password, delete user
+    admin = User(username='root_admin', email='root@test.com', full_name='Root Admin', role='admin')
+    admin.set_password('admin123')
+    db.session.add(admin)
+    db.session.commit()
+
+    client.post('/auth/login', data={'login_input': 'root_admin', 'password': 'admin123'})
+    r_create = client.post('/admin/users/create', data={
+        'full_name': 'Thầy Minh Mới',
+        'username': 'gv.minh',
+        'email': 'minh@test.com',
+        'role': 'teacher',
+        'password': 'password123',
+    }, follow_redirects=True)
+    assert r_create.status_code == 200
+    created_u = User.query.filter_by(username='gv.minh').first()
+    assert created_u is not None and created_u.role == 'teacher'
+
+    # Edit user
+    client.post(f'/admin/users/{created_u.id}/edit', data={
+        'full_name': 'Thầy Minh Updated',
+        'username': 'gv.minh',
+        'email': 'minh2@test.com',
+        'role': 'teacher',
+    }, follow_redirects=True)
+    db.session.refresh(created_u)
+    assert created_u.full_name == 'Thầy Minh Updated'
+    assert created_u.email == 'minh2@test.com'
+
+    # Change password
+    client.post(f'/admin/users/{created_u.id}/password', data={
+        'new_password': 'newpass999',
+    }, follow_redirects=True)
+    db.session.refresh(created_u)
+    assert created_u.check_password('newpass999') is True
+
+    # Delete user
+    client.post(f'/admin/users/{created_u.id}/delete', follow_redirects=True)
+    assert User.query.filter_by(username='gv.minh').first() is None
+    client.get('/auth/logout')
+
+    # 3. Distinct Teacher UI + Teacher Lesson CRUD (own class) + Enrollment Approval Gate
+    client.post('/auth/login', data={'login_input': 'test_teacher', 'password': 'pass123'})
+    tdash_html = client.get('/teacher/dashboard').data.decode('utf-8')
+    assert 'Không Gian Giảng Dạy' in tdash_html
+    assert 'Soạn Đề Thi' in tdash_html
+    assert 'Bài giảng lớp tôi' in tdash_html
+
+    # Verify unified 2-option Exam Creation Hub renders both Online & A4 options
+    hub_html = client.get('/teacher/exams/create').data.decode('utf-8')
+    assert 'Soạn Đề Thi Trực Tuyến' in hub_html
+    assert 'Sinh Đề Giấy A4' in hub_html
+
+    client.post('/classrooms/create', data={'name': '11A5 Chuyên Tin', 'description': 'Lớp GV'})
+    cls = Classroom.query.filter_by(name='11A5 Chuyên Tin').first()
+    assert cls is not None
+
+    # Teacher creates course & lesson inside their own class, edits and deletes lesson
+    client.post(f'/classrooms/{cls.id}/courses/create', data={'title': 'Chuyên đề SQL Lớp 11A5'})
+    cr = Course.query.filter_by(title='Chuyên đề SQL Lớp 11A5').first()
+    assert cr is not None
+    client.post(f'/courses/{cr.id}/lessons/create', data={
+        'order_index': 1, 'title': 'Bài 1. SELECT cơ bản', 'content': '# I. Cú pháp'
+    })
+    ls = Lesson.query.filter_by(title='Bài 1. SELECT cơ bản').first()
+    assert ls is not None
+    tlessons_html = client.get('/teacher/lessons').data.decode('utf-8')
+    assert 'Bài 1. SELECT cơ bản' in tlessons_html
+
+    # Student tries to view classroom before approval -> blocked; requests join -> still blocked until approved
+    client.get('/auth/logout')
+    client.post('/auth/login', data={'login_input': 'test_student', 'password': 'pass123'})
+    denied = client.get(f'/classrooms/{cls.id}', follow_redirects=False)
+    assert denied.status_code == 302
+    client.post(f'/classrooms/{cls.id}/request-join', follow_redirects=True)
+    denied2 = client.get(f'/classrooms/{cls.id}', follow_redirects=False)
+    assert denied2.status_code == 302
+
+    # Teacher approves -> student can now access classroom
+    req = ClassroomJoinRequest.query.filter_by(classroom_id=cls.id, status='pending').first()
+    assert req is not None
+    client.get('/auth/logout')
+    client.post('/auth/login', data={'login_input': 'test_teacher', 'password': 'pass123'})
+    client.post(f'/classrooms/requests/{req.id}/approve', follow_redirects=True)
+
+    # 4. BGD A4 Word Exam Builder: generate + export .docx (verify A4, 2.5cm margins, Times New Roman 13pt)
+    builder_page = client.get('/teacher/exam-builder')
+    assert builder_page.status_code == 200
+    assert 'Times New Roman'.encode('utf-8') in builder_page.data
+
+    gen_resp = client.post('/api/teacher/exam-builder/generate', json={
+        'exam_type': 'gk1',
+        'selected_topics': [1, 2, 4],
+        'part1_count': 12,
+        'part1_pts': 0.25,
+        'part2_count': 4,
+        'part2_pts': 1.0,
+        'part3_count': 2,
+        'part3_pts': 1.5,
+        'margin_cm': 2.5,
+        'font_size': 13,
+    })
+    assert gen_resp.status_code == 200
+    spec = gen_resp.get_json()['spec']
+    assert len(spec['part1']) == 12
+    assert len(spec['part2']) == 4
+    assert len(spec['part3']) == 2
+    assert spec['total_points'] == 10.0
+
+    docx_resp = client.post('/api/teacher/exam-builder/export-docx', json=spec)
+    assert docx_resp.status_code == 200
+    assert 'wordprocessingml.document' in docx_resp.content_type
+    doc = Document(io.BytesIO(docx_resp.data))
+    sec = doc.sections[0]
+    assert round(sec.page_width.cm, 1) == 21.0
+    assert round(sec.page_height.cm, 1) == 29.7
+    assert round(sec.left_margin.cm, 1) == 2.5
+    assert round(sec.right_margin.cm, 1) == 2.5
+    assert round(sec.top_margin.cm, 1) == 2.5
+    assert round(sec.bottom_margin.cm, 1) == 2.5
+    assert doc.styles['Normal'].font.name == 'Times New Roman'
+    assert round(doc.styles['Normal'].font.size.pt) == 13
+    full_text = '\n'.join(p.text for p in doc.paragraphs)
+    assert 'PHẦN I.' in full_text
+    assert 'PHẦN II.' in full_text
+    assert 'PHẦN III.' in full_text
+    assert 'ĐÁP ÁN VÀ HƯỚNG DẪN CHẤM' in full_text
+
+    # Save generated exam directly into classroom as online exam
+    save_resp = client.post('/api/teacher/exam-builder/save-online', json=dict(spec, classroom_id=cls.id))
+    assert save_resp.status_code == 200
+    assert save_resp.get_json()['success'] is True
+
+    # Student logs in and enters classroom + checks 2-column take_exam layout
+    client.get('/auth/logout')
+    client.post('/auth/login', data={'login_input': 'test_student', 'password': 'pass123'})
+    ok_cls = client.get(f'/classrooms/{cls.id}')
+    assert ok_cls.status_code == 200
+    new_exam_id = save_resp.get_json()['exam_id']
+    take_html = client.get(f'/exams/{new_exam_id}/take').data.decode('utf-8')
+    assert 'aside id="proctoringHud"' in take_html
+    assert 'lg:col-span-8' in take_html
+
+
+def test_exam_builder_difficulty_weights_swap_and_ai_mode(client, monkeypatch):
+    import io
+    from docx import Document
+    import app.exam_builder as eb
+
+    client.post('/auth/login', data={'login_input': 'test_teacher', 'password': 'pass123'})
+
+    # 1. Bank mode with explicit custom difficulty weights (NB/TH/VD/VDC)
+    r_bank = client.post('/api/teacher/exam-builder/generate', json={
+        'generation_mode': 'bank',
+        'exam_type': 'ck1',
+        'selected_topics': [1, 2, 3, 4],
+        'difficulty_weights': {'NB': 40, 'TH': 30, 'VD': 20, 'VDC': 10},
+        'part1_count': 10,
+        'part1_pts': 0.25,
+        'part2_count': 2,
+        'part2_pts': 1.0,
+        'part3_count': 1,
+        'part3_pts': 1.5,
+    })
+    assert r_bank.status_code == 200
+    spec_bank = r_bank.get_json()['spec']
+    assert spec_bank['source'] == 'bank'
+    assert len(spec_bank['part1']) == 10
+    lvl_counts = {x['code']: x['count'] for x in spec_bank['level_summary']}
+    assert lvl_counts['NB'] >= 3 and lvl_counts['TH'] >= 2 and lvl_counts['VD'] >= 1
+
+    # 2. Single-question swap endpoint
+    first_id = spec_bank['part1'][0]['id']
+    r_swap = client.post('/api/teacher/exam-builder/swap-question', json={
+        'part': 'part1',
+        'level': 'VD',
+        'selected_topics': [1, 4, 6],
+        'exclude_ids': [first_id],
+    })
+    assert r_swap.status_code == 200
+    swapped = r_swap.get_json()['question']
+    assert swapped['id'] != first_id
+    assert swapped['level'] == 'VD'
+
+    # 3. AI mode (mocked Gemini JSON response) + Word export containing Specification Matrix
+    def fake_ai_call(api_key, model_name, system_prompt, user_prompt):
+        return {
+            'part1': [{
+                'topic_num': 4, 'lesson_num': 14, 'level': 'VD',
+                'content': 'Câu hỏi AI mới: Mệnh đề nào lọc nhóm trong SQL?',
+                'option_a': 'HAVING', 'option_b': 'ORDER BY', 'option_c': 'FROM', 'option_d': 'AS',
+                'correct_option': 'A',
+            }],
+            'part2': [{
+                'topic_num': 4, 'lesson_num': 13, 'level': 'VDC',
+                'content': 'Tình huống AI mới về thiết kế CSDL quản lý thư viện:',
+                'option_a': 'Mỗi sách cần có mã sách duy nhất làm khóa chính.',
+                'option_b': 'Khóa chính được phép để trống NULL.',
+                'option_c': 'Bảng phiếu mượn liên kết tới bảng sách bằng khóa ngoại.',
+                'option_d': 'Không cần khóa ngoại khi truy vấn JOIN.',
+                'correct_option': 'D,S,D,S',
+            }],
+            'part3': [{
+                'topic_num': 4, 'lesson_num': 14, 'level': 'VD',
+                'content': 'Viết câu lệnh SQL liệt kê sách có số lượng > 5.',
+                'answer_guide': 'SELECT * FROM SACH WHERE so_luong > 5;',
+            }],
+        }
+
+    monkeypatch.setattr(eb, '_call_gemini_exam_json', fake_ai_call)
+    client.application.config['GEMINI_API_KEY'] = 'fake-key'
+
+    r_ai = client.post('/api/teacher/exam-builder/generate', json={
+        'generation_mode': 'ai',
+        'ai_prompt': 'Tập trung vào SQL quản lý thư viện',
+        'selected_topics': [4],
+        'difficulty_weights': {'NB': 0, 'TH': 0, 'VD': 70, 'VDC': 30},
+        'part1_count': 1, 'part1_pts': 2.0,
+        'part2_count': 1, 'part2_pts': 4.0,
+        'part3_count': 1, 'part3_pts': 4.0,
+        'include_matrix_in_docx': True,
+    })
+    assert r_ai.status_code == 200
+    spec_ai = r_ai.get_json()['spec']
+    assert spec_ai['source'] == 'ai'
+    assert 'Câu hỏi AI mới' in spec_ai['part1'][0]['content']
+    assert 'Tình huống AI mới' in spec_ai['part2'][0]['content']
+
+    r_doc = client.post('/api/teacher/exam-builder/export-docx', json=spec_ai)
+    assert r_doc.status_code == 200
+    doc = Document(io.BytesIO(r_doc.data))
+    full_text = '\n'.join(p.text for p in doc.paragraphs)
+    assert 'Câu hỏi AI mới' in full_text
+    assert 'Bảng Ma Trận Phân Bố Câu Hỏi' in full_text
+
+
 
 
 

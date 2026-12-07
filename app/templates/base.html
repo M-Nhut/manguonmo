@@ -4,6 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>{% block title %}Tin học 11 (Ứng Dụng) - Học tập trực tuyến{% endblock %}</title>
+  <link rel="icon" type="image/png" href="{{ url_for('static', filename='img/logo-th.png') }}">
 
   <!-- Preconnect & Vietnamese-Optimized Google Fonts (Be Vietnam Pro, Inter, JetBrains Mono) -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -125,158 +126,188 @@
       <!-- Mobile Drawer Backdrop -->
       <div id="sidebar-overlay" class="sidebar-overlay" onclick="toggleSidebar(false)" aria-hidden="true"></div>
 
-      <!-- Left Sidebar Navigation (264px) -->
-      <aside id="app-sidebar" class="clay-sidebar" aria-label="Điều hướng ứng dụng">
+      <!-- Left Sidebar Navigation (264px) — Role-Specific Studio -->
+      <aside id="app-sidebar" class="clay-sidebar {% if current_user.is_admin %}border-r-2 border-indigo-200/80 bg-gradient-to-b from-slate-50 via-white to-indigo-50/30{% elif current_user.is_teacher %}border-r-2 border-blue-200/80 bg-gradient-to-b from-blue-50/35 via-white to-slate-50/50{% endif %}" aria-label="Điều hướng ứng dụng">
         <div>
           <div class="clay-sidebar-header">
             <a href="{{ url_for('main.index') }}" class="clay-logo">
-              <div class="clay-logo-icon">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                  <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1-2.5-2.5Z"/>
-                  <path d="M6 6h10"/>
-                  <path d="M6 10h10"/>
-                  <path d="M6 14h6"/>
-                </svg>
-              </div>
+              <img src="{{ url_for('static', filename='img/logo-th.png') }}"
+                   alt="Logo Tin Học 11"
+                   class="h-10 w-auto object-contain shrink-0">
               <div class="leading-tight">
                 <span class="text-base font-extrabold tracking-tight text-slate-900 block">Tin Học 11</span>
-                <span class="text-xs font-semibold text-slate-600 block">GDPT 2018 • Ứng dụng</span>
+                <span class="text-xs font-semibold block {% if current_user.is_admin %}text-indigo-700{% elif current_user.is_teacher %}text-[#0B4FD8]{% else %}text-[#0F766E]{% endif %}">
+                  {% if current_user.is_admin %}Trung Tâm Quản Trị{% elif current_user.is_teacher %}Không Gian Giảng Dạy{% else %}Góc Học Tập • GDPT 2018{% endif %}
+                </span>
               </div>
             </a>
           </div>
 
           <nav aria-label="Menu chính">
             <ul class="sidebar-menu">
-              <li class="sidebar-heading">Không gian học tập</li>
-
+              {% if current_user.is_admin %}
+              <!-- ================= ADMIN SIDEBAR ================= -->
+              <li class="sidebar-heading">Trung tâm Quản trị</li>
               <li>
-                {% if current_user.is_admin %}
-                  {% set dash_url = url_for('main.admin_dashboard') %}
-                {% elif current_user.is_teacher %}
-                  {% set dash_url = url_for('main.teacher_dashboard') %}
-                {% else %}
-                  {% set dash_url = url_for('main.student_dashboard') %}
-                {% endif %}
-                {% set is_dash = request.path in ['/admin', '/teacher/dashboard', '/student/dashboard'] %}
-                <a href="{{ dash_url }}" {% if is_dash %}aria-current="page"{% endif %} class="sidebar-link {% if is_dash %}active{% endif %}">
-                  <span class="sidebar-link-icon">
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                      <rect width="7" height="9" x="3" y="3" rx="1"/>
-                      <rect width="7" height="5" x="14" y="3" rx="1"/>
-                      <rect width="7" height="9" x="14" y="12" rx="1"/>
-                      <rect width="7" height="5" x="3" y="16" rx="1"/>
-                    </svg>
-                  </span>
-                  <span>Tổng quan</span>
+                {% set is_dash = request.path == '/admin' %}
+                <a href="{{ url_for('main.admin_dashboard') }}" {% if is_dash %}aria-current="page"{% endif %} class="sidebar-link {% if is_dash %}active{% endif %}">
+                  <span class="sidebar-link-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="7" height="9" x="3" y="3" rx="1"/><rect width="7" height="5" x="14" y="3" rx="1"/><rect width="7" height="9" x="14" y="12" rx="1"/><rect width="7" height="5" x="3" y="16" rx="1"/></svg></span>
+                  <span>Tổng quan hệ thống</span>
                 </a>
               </li>
-
+              <li>
+                {% set is_manage = request.path.startswith('/admin/manage') %}
+                <a href="{{ url_for('main.admin_manage') }}" {% if is_manage %}aria-current="page"{% endif %} class="sidebar-link {% if is_manage %}active{% endif %}">
+                  <span class="sidebar-link-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></span>
+                  <span>Tài khoản &amp; Quản trị</span>
+                </a>
+              </li>
+              <li class="sidebar-heading">Học liệu &amp; Khảo thí</li>
               <li>
                 {% set is_lessons = request.path.startswith('/lessons') or request.path.startswith('/courses') or request.path.startswith('/classrooms') %}
                 <a href="{{ url_for('main.lessons_list') }}" {% if is_lessons %}aria-current="page"{% endif %} class="sidebar-link {% if is_lessons %}active{% endif %}">
-                  <span class="sidebar-link-icon">
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                      <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/>
-                      <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/>
-                    </svg>
-                  </span>
+                  <span class="sidebar-link-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg></span>
+                  <span>Quản lý Bài học SGK</span>
+                </a>
+              </li>
+              <li>
+                {% set is_exams = request.path.startswith('/exams') or request.path.startswith('/teacher/exam') %}
+                <a href="{{ url_for('main.exams_list') }}" {% if is_exams %}aria-current="page"{% endif %} class="sidebar-link {% if is_exams %}active{% endif %}">
+                  <span class="sidebar-link-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg></span>
+                  <span>Soạn đề &amp; Phòng thi</span>
+                </a>
+              </li>
+              <li>
+                {% set is_materials = request.path.startswith('/materials') %}
+                <a href="{{ url_for('main.materials_list') }}" {% if is_materials %}aria-current="page"{% endif %} class="sidebar-link {% if is_materials %}active{% endif %}">
+                  <span class="sidebar-link-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.93a2 2 0 0 1-1.66-.9l-.82-1.2A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13c0 1.1.9 2 2 2Z"/></svg></span>
+                  <span>Kho tài liệu</span>
+                </a>
+              </li>
+              <li>
+                {% set is_forum = request.path.startswith('/forum') %}
+                <a href="{{ url_for('main.forum_feed') }}" {% if is_forum %}aria-current="page"{% endif %} class="sidebar-link {% if is_forum %}active{% endif %}">
+                  <span class="sidebar-link-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></span>
+                  <span>Quản lý Diễn đàn</span>
+                </a>
+              </li>
+
+              {% elif current_user.is_teacher %}
+              <!-- ================= TEACHER STUDIO SIDEBAR (DISTINCT FROM STUDENT) ================= -->
+              <li class="sidebar-heading">Không gian Giảng dạy</li>
+              <li>
+                {% set is_dash = request.path == '/teacher/dashboard' %}
+                <a href="{{ url_for('main.teacher_dashboard') }}" {% if is_dash %}aria-current="page"{% endif %} class="sidebar-link {% if is_dash %}active{% endif %}">
+                  <span class="sidebar-link-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="7" height="9" x="3" y="3" rx="1"/><rect width="7" height="5" x="14" y="3" rx="1"/><rect width="7" height="9" x="14" y="12" rx="1"/><rect width="7" height="5" x="3" y="16" rx="1"/></svg></span>
+                  <span>Lớp học &amp; Duyệt HS</span>
+                </a>
+              </li>
+              <li>
+                {% set is_tlessons = request.path.startswith('/teacher/lessons') %}
+                <a href="{{ url_for('main.teacher_lessons') }}" {% if is_tlessons %}aria-current="page"{% endif %} class="sidebar-link {% if is_tlessons %}active{% endif %}">
+                  <span class="sidebar-link-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 1 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg></span>
+                  <span>Bài giảng lớp tôi</span>
+                </a>
+              </li>
+              <li>
+                {% set is_exams = request.path.startswith('/exams') or request.path.startswith('/teacher/exam') %}
+                <a href="{{ url_for('main.exams_list') }}" {% if is_exams %}aria-current="page"{% endif %} class="sidebar-link {% if is_exams %}active{% endif %}">
+                  <span class="sidebar-link-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg></span>
+                  <span>Soạn đề &amp; Phòng thi</span>
+                </a>
+              </li>
+              <li class="sidebar-heading">Tài nguyên &amp; Hỗ trợ</li>
+              <li>
+                {% set is_lessons = request.path.startswith('/lessons') or request.path.startswith('/courses') %}
+                <a href="{{ url_for('main.lessons_list') }}" {% if is_lessons %}aria-current="page"{% endif %} class="sidebar-link {% if is_lessons %}active{% endif %}">
+                  <span class="sidebar-link-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg></span>
+                  <span>Kho SGK Tin 11</span>
+                </a>
+              </li>
+              <li>
+                {% set is_materials = request.path.startswith('/materials') %}
+                <a href="{{ url_for('main.materials_list') }}" {% if is_materials %}aria-current="page"{% endif %} class="sidebar-link {% if is_materials %}active{% endif %}">
+                  <span class="sidebar-link-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.93a2 2 0 0 1-1.66-.9l-.82-1.2A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13c0 1.1.9 2 2 2Z"/></svg></span>
+                  <span>Kho tài liệu</span>
+                </a>
+              </li>
+              <li>
+                {% set is_forum = request.path.startswith('/forum') %}
+                <a href="{{ url_for('main.forum_feed') }}" {% if is_forum %}aria-current="page"{% endif %} class="sidebar-link {% if is_forum %}active{% endif %}">
+                  <span class="sidebar-link-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></span>
+                  <span>Giải đáp Diễn đàn</span>
+                </a>
+              </li>
+              <li>
+                {% set is_manage = request.path.startswith('/admin/manage') %}
+                <a href="{{ url_for('main.admin_manage') }}" {% if is_manage %}aria-current="page"{% endif %} class="sidebar-link {% if is_manage %}active{% endif %}">
+                  <span class="sidebar-link-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M12 8v4"/><path d="M12 16h.01"/></svg></span>
+                  <span>Nhật ký Anti-Cheat</span>
+                </a>
+              </li>
+
+              {% else %}
+              <!-- ================= STUDENT SIDEBAR ================= -->
+              <li class="sidebar-heading">Không gian học tập</li>
+              <li>
+                {% set is_dash = request.path == '/student/dashboard' %}
+                <a href="{{ url_for('main.student_dashboard') }}" {% if is_dash %}aria-current="page"{% endif %} class="sidebar-link {% if is_dash %}active{% endif %}">
+                  <span class="sidebar-link-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="7" height="9" x="3" y="3" rx="1"/><rect width="7" height="5" x="14" y="3" rx="1"/><rect width="7" height="9" x="14" y="12" rx="1"/><rect width="7" height="5" x="3" y="16" rx="1"/></svg></span>
+                  <span>Tổng quan</span>
+                </a>
+              </li>
+              <li>
+                {% set is_lessons = request.path.startswith('/lessons') or request.path.startswith('/courses') or request.path.startswith('/classrooms') %}
+                <a href="{{ url_for('main.lessons_list') }}" {% if is_lessons %}aria-current="page"{% endif %} class="sidebar-link {% if is_lessons %}active{% endif %}">
+                  <span class="sidebar-link-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg></span>
                   <span>Bài học SGK</span>
                 </a>
               </li>
-
               <li>
                 {% set is_practice = request.path.startswith('/practice') %}
                 <a href="{{ url_for('main.practice_hub') }}" {% if is_practice %}aria-current="page"{% endif %} class="sidebar-link {% if is_practice %}active{% endif %}">
-                  <span class="sidebar-link-icon">
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                      <path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z"/>
-                    </svg>
-                  </span>
+                  <span class="sidebar-link-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z"/></svg></span>
                   <span>Ôn luyện đề 30 câu</span>
                 </a>
               </li>
-
               <li>
                 {% set is_arena = request.path.startswith('/arena') %}
                 <a href="{{ url_for('main.arena_hub') }}" {% if is_arena %}aria-current="page"{% endif %} class="sidebar-link {% if is_arena %}active{% endif %} justify-between">
                   <span class="inline-flex items-center gap-[11px]">
-                    <span class="sidebar-link-icon">
-                      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                        <path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/>
-                      </svg>
-                    </span>
+                    <span class="sidebar-link-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg></span>
                     <span>Đấu trường &amp; BXH</span>
                   </span>
                   <span class="px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 border border-amber-300 font-mono text-[10px] font-extrabold">HOT</span>
                 </a>
               </li>
-
               <li>
                 {% set is_forum = request.path.startswith('/forum') %}
                 <a href="{{ url_for('main.forum_feed') }}" {% if is_forum %}aria-current="page"{% endif %} class="sidebar-link {% if is_forum %}active{% endif %}">
-                  <span class="sidebar-link-icon">
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                      <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
-                      <path d="M8 10h8"/>
-                      <path d="M8 14h5"/>
-                    </svg>
-                  </span>
+                  <span class="sidebar-link-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><path d="M8 10h8"/><path d="M8 14h5"/></svg></span>
                   <span>Diễn đàn hỏi bài</span>
                 </a>
               </li>
-
               <li>
                 {% set is_exams = request.path.startswith('/exams') %}
                 <a href="{{ url_for('main.exams_list') }}" {% if is_exams %}aria-current="page"{% endif %} class="sidebar-link {% if is_exams %}active{% endif %}">
-                  <span class="sidebar-link-icon">
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                      <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
-                      <path d="m9 12 2 2 4-4"/>
-                    </svg>
-                  </span>
+                  <span class="sidebar-link-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg></span>
                   <span>Kiểm tra &amp; Phòng thi</span>
                 </a>
               </li>
-
               <li>
                 {% set is_materials = request.path.startswith('/materials') %}
                 <a href="{{ url_for('main.materials_list') }}" {% if is_materials %}aria-current="page"{% endif %} class="sidebar-link {% if is_materials %}active{% endif %}">
-                  <span class="sidebar-link-icon">
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                      <path d="M4 20h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.93a2 2 0 0 1-1.66-.9l-.82-1.2A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13c0 1.1.9 2 2 2Z"/>
-                    </svg>
-                  </span>
+                  <span class="sidebar-link-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.93a2 2 0 0 1-1.66-.9l-.82-1.2A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13c0 1.1.9 2 2 2Z"/></svg></span>
                   <span>Kho tài liệu</span>
                 </a>
               </li>
-
               <li>
                 {% set is_ai = request.path.startswith('/ai-advisor') %}
                 <a href="{{ url_for('main.ai_advisor') }}" {% if is_ai %}aria-current="page"{% endif %} class="sidebar-link {% if is_ai %}active{% endif %}">
-                  <span class="sidebar-link-icon">
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                      <path d="M12 2v4"/><path d="m16.2 7.8 2.9-2.9"/><path d="M18 12h4"/><path d="m16.2 16.2 2.9 2.9"/><path d="M12 18v4"/><path d="m4.9 19.1 2.9-2.9"/><path d="M2 12h4"/><path d="m4.9 4.9 2.9 2.9"/>
-                      <circle cx="12" cy="12" r="3"/>
-                    </svg>
-                  </span>
+                  <span class="sidebar-link-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v4"/><path d="m16.2 7.8 2.9-2.9"/><path d="M18 12h4"/><path d="m16.2 16.2 2.9 2.9"/><path d="M12 18v4"/><path d="m4.9 19.1 2.9-2.9"/><path d="M2 12h4"/><path d="m4.9 4.9 2.9 2.9"/><circle cx="12" cy="12" r="3"/></svg></span>
                   <span>AI Lộ trình học</span>
                 </a>
               </li>
-
-              {% if current_user.is_admin or current_user.is_teacher %}
-                <li class="sidebar-heading">Điều hành &amp; Quản trị</li>
-                <li>
-                  {% set is_manage = request.path.startswith('/admin/manage') %}
-                  <a href="{{ url_for('main.admin_manage') }}" {% if is_manage %}aria-current="page"{% endif %} class="sidebar-link {% if is_manage %}active{% endif %}">
-                    <span class="sidebar-link-icon">
-                      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                        <circle cx="12" cy="12" r="3"/>
-                        <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/>
-                      </svg>
-                    </span>
-                    <span>Quản trị &amp; Nhật ký</span>
-                  </a>
-                </li>
               {% endif %}
             </ul>
           </nav>
@@ -347,9 +378,19 @@
               <span class="w-1.5 h-1.5 rounded-full bg-current" aria-hidden="true"></span>
               {% if current_user.is_admin %}Quản trị{% elif current_user.is_teacher %}Giáo viên{% else %}Học sinh{% endif %}
             </span>
+            {% if current_user.is_admin %}
+            <a href="{{ url_for('main.admin_manage') }}" class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-indigo-200 bg-indigo-50 hover:bg-indigo-600 hover:text-white text-indigo-800 text-xs font-bold transition">
+              Quản lý Tài khoản
+            </a>
+            {% elif current_user.is_teacher %}
+            <a href="{{ url_for('main.exam_create_hub') }}" class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-blue-200 bg-blue-50 hover:bg-[#0B4FD8] hover:text-white text-[#0B4FD8] text-xs font-bold transition">
+              + Soạn Đề Thi
+            </a>
+            {% else %}
             <a href="{{ url_for('main.practice_hub') }}" class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-300 bg-white hover:border-[#0B4FD8] hover:text-[#0B4FD8] text-slate-700 text-xs font-semibold transition">
               Ôn luyện nhanh
             </a>
+            {% endif %}
             {% endblock %}
           </div>
         </header>
@@ -381,15 +422,65 @@
 
           {% block content %}{% endblock %}
 
-          <footer class="mt-14 pt-6 border-t border-slate-200 text-slate-600 text-sm">
-            <div class="flex flex-wrap justify-between items-center gap-4">
-              <span class="font-semibold text-slate-800">Tin Học 11 • Nền tảng Học tập &amp; Khảo thí Trực tuyến</span>
-              <div class="flex flex-wrap gap-5 font-medium">
-                <a href="{{ url_for('main.lessons_list') }}" class="hover:text-[#0B4FD8] transition">Bài học</a>
-                <a href="{{ url_for('main.practice_hub') }}" class="hover:text-[#0B4FD8] transition">Ôn luyện</a>
-                <a href="{{ url_for('main.exams_list') }}" class="hover:text-[#0B4FD8] transition">Kiểm tra</a>
-                <a href="{{ url_for('main.materials_list') }}" class="hover:text-[#0B4FD8] transition">Tài liệu</a>
+          <footer class="mt-14 pt-8 pb-6 border-t border-slate-200 text-slate-600 text-xs">
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 pb-6 border-b border-slate-200/80">
+              <div class="space-y-2.5">
+                <div class="flex items-center gap-2.5">
+                  <img src="{{ url_for('static', filename='img/logo-th.png') }}" alt="Logo Tin Học 11" class="h-9 w-auto object-contain">
+                  <div>
+                    <div class="font-display text-sm font-extrabold text-slate-900">Tin Học 11</div>
+                    <div class="text-[11px] font-semibold text-[#0B4FD8]">Học tập &amp; Khảo thí Trực tuyến</div>
+                  </div>
+                </div>
+                <p class="leading-relaxed text-slate-600">
+                  Nền tảng mã nguồn mở phục vụ giảng dạy, ôn luyện và kiểm tra môn Tin học 11 (Định hướng Tin học Ứng dụng — SGK Kết nối tri thức, GDPT 2018).
+                </p>
+                <div class="flex flex-wrap gap-1.5 pt-0.5">
+                  <span class="px-2 py-0.5 rounded bg-blue-50 border border-blue-200 text-[#0B4FD8] font-bold text-[10px]">GDPT 2018</span>
+                  <span class="px-2 py-0.5 rounded bg-emerald-50 border border-emerald-200 text-[#047857] font-bold text-[10px]">Anti-Cheat v2.0</span>
+                  <span class="px-2 py-0.5 rounded bg-slate-100 border border-slate-200 text-slate-700 font-bold text-[10px]">Chuẩn A4 BGD</span>
+                </div>
               </div>
+
+              <div>
+                <h3 class="font-display text-xs font-extrabold uppercase tracking-wider text-slate-900 mb-2.5">Chương trình SGK (7 Chủ đề)</h3>
+                <ul class="space-y-1.5 text-slate-600">
+                  <li>Chủ đề 1: Hệ điều hành &amp; Phần mềm nguồn mở</li>
+                  <li>Chủ đề 2–3: Đám mây, Tìm kiếm &amp; An toàn số</li>
+                  <li>Chủ đề 4–5: Hệ Cơ sở dữ liệu &amp; Nghề DBA</li>
+                  <li>Chủ đề 6: Thực hành tạo &amp; khai thác SQL</li>
+                  <li>Chủ đề 7: Chỉnh sửa ảnh GIMP &amp; Làm phim</li>
+                </ul>
+              </div>
+
+              <div>
+                <h3 class="font-display text-xs font-extrabold uppercase tracking-wider text-slate-900 mb-2.5">Liên kết nhanh</h3>
+                <ul class="space-y-1.5 font-medium">
+                  <li><a href="{{ url_for('main.lessons_list') }}" class="hover:text-[#0B4FD8] transition">Kho 31 Bài học SGK</a></li>
+                  <li><a href="{{ url_for('main.exams_list') }}" class="hover:text-[#0B4FD8] transition">Phòng thi &amp; Soạn đề kiểm tra</a></li>
+                  <li><a href="{{ url_for('main.materials_list') }}" class="hover:text-[#0B4FD8] transition">Kho tài liệu (PDF / DOCX / PPTX)</a></li>
+                  <li><a href="{{ url_for('main.forum_feed') }}" class="hover:text-[#0B4FD8] transition">Diễn đàn Hỏi đáp Tin học 11</a></li>
+                  {% if current_user.is_student %}
+                  <li><a href="{{ url_for('main.practice_hub') }}" class="hover:text-[#0B4FD8] transition">Ôn luyện đề 30 câu chuẩn BGD</a></li>
+                  {% endif %}
+                </ul>
+              </div>
+
+              <div>
+                <h3 class="font-display text-xs font-extrabold uppercase tracking-wider text-slate-900 mb-2.5">Thông tin &amp; Hỗ trợ</h3>
+                <ul class="space-y-1.5 text-slate-600">
+                  <li><strong>Học phần:</strong> Phát triển Phần mềm Mã nguồn mở</li>
+                  <li><strong>Cấu trúc đề:</strong> Chuẩn BGD 2025 (TN • Đúng/Sai • Tự luận)</li>
+                  <li><strong>Hỗ trợ kỹ thuật:</strong> hotro@tin11.edu.vn</li>
+                  <li><strong>Giờ hỗ trợ:</strong> Thứ 2 – Thứ 7 (07:30 – 21:00)</li>
+                  <li><strong>Giấy phép:</strong> MIT Open Source License</li>
+                </ul>
+              </div>
+            </div>
+
+            <div class="pt-4 flex flex-wrap justify-between items-center gap-3 text-[11px] text-slate-500">
+              <span>© 2026 Tin Học 11 • Hệ thống Học tập &amp; Khảo thí Trực tuyến (GDPT 2018).</span>
+              <span class="font-mono">Flask • PostgreSQL • Render Cloud • Bảo mật SSL/RLS</span>
             </div>
           </footer>
         </main>
@@ -403,14 +494,9 @@
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
         <header class="flex items-center justify-between gap-4 h-16">
           <a href="{{ url_for('main.index') }}" class="flex items-center gap-2.5 shrink-0 group">
-            <div class="clay-logo-icon group-hover:scale-105 transition">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1-2.5-2.5Z"/>
-                <path d="M6 6h10"/>
-                <path d="M6 10h10"/>
-                <path d="M6 14h6"/>
-              </svg>
-            </div>
+            <img src="{{ url_for('static', filename='img/logo-th.png') }}"
+                 alt="Logo Tin Học 11"
+                 class="h-10 w-auto object-contain shrink-0 group-hover:scale-105 transition">
             <div class="leading-tight">
               <span class="font-display text-base font-extrabold tracking-tight text-slate-900 block">Tin Học 11</span>
               <span class="text-xs font-semibold text-[#475569] block">Tin học 11 - GDPT 2018</span>
@@ -455,14 +541,68 @@
         {% block guest_content %}{{ self.content() }}{% endblock %}
       </main>
 
-      <footer class="mt-16 pt-8 pb-10 border-t border-slate-200 text-slate-600 text-sm">
-        <div class="flex flex-wrap justify-between items-center gap-6">
-          <div class="flex items-center gap-3">
-            <span class="font-display font-extrabold text-slate-900">Tin Học 11</span>
-            <span aria-hidden="true">•</span>
-            <span>Định hướng Tin học Ứng dụng (GDPT 2018)</span>
+      <footer class="mt-16 pt-10 pb-10 border-t border-slate-200 text-slate-600 text-sm">
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8 pb-8 border-b border-slate-200">
+          <!-- Col 1: Brand & Overview -->
+          <div class="space-y-3">
+            <div class="flex items-center gap-2.5">
+              <img src="{{ url_for('static', filename='img/logo-th.png') }}" alt="Logo Tin Học 11" class="h-10 w-auto object-contain">
+              <div>
+                <div class="font-display text-base font-extrabold text-slate-900">Tin Học 11</div>
+                <div class="text-xs font-semibold text-[#0B4FD8]">GDPT 2018 • Tin học Ứng dụng</div>
+              </div>
+            </div>
+            <p class="text-xs leading-relaxed text-slate-600">
+              Hệ thống học tập trực tuyến, luyện thi thông minh, soạn đề chuẩn giấy A4 Bộ GD&amp;ĐT và giám sát phòng thi chống gian lận dành cho học sinh &amp; giáo viên THPT.
+            </p>
+            <div class="flex flex-wrap gap-1.5">
+              <span class="px-2 py-0.5 rounded bg-blue-50 border border-blue-200 text-[#0B4FD8] text-[11px] font-bold">7 Chủ đề • 31 Bài</span>
+              <span class="px-2 py-0.5 rounded bg-emerald-50 border border-emerald-200 text-[#047857] text-[11px] font-bold">Mã nguồn mở MIT</span>
+            </div>
           </div>
-          <div class="flex flex-wrap items-center gap-6 font-medium text-slate-700">
+
+          <!-- Col 2: Curriculum -->
+          <div>
+            <h3 class="font-display text-xs font-extrabold uppercase tracking-wider text-slate-900 mb-3">Nội dung chương trình</h3>
+            <ul class="space-y-2 text-xs text-slate-600">
+              <li><a href="{{ url_for('main.index') }}#curriculum" class="hover:text-[#0B4FD8] transition">Chủ đề 1: Máy tính &amp; Hệ điều hành</a></li>
+              <li><a href="{{ url_for('main.index') }}#curriculum" class="hover:text-[#0B4FD8] transition">Chủ đề 2–3: Lưu trữ Đám mây &amp; An toàn số</a></li>
+              <li><a href="{{ url_for('main.index') }}#curriculum" class="hover:text-[#0B4FD8] transition">Chủ đề 4–5: Cơ sở dữ liệu &amp; Nghề DBA</a></li>
+              <li><a href="{{ url_for('main.index') }}#curriculum" class="hover:text-[#0B4FD8] transition">Chủ đề 6: Thực hành tạo &amp; truy vấn SQL</a></li>
+              <li><a href="{{ url_for('main.index') }}#curriculum" class="hover:text-[#0B4FD8] transition">Chủ đề 7: Đồ họa GIMP &amp; Biên tập Video</a></li>
+            </ul>
+          </div>
+
+          <!-- Col 3: Features & Standards -->
+          <div>
+            <h3 class="font-display text-xs font-extrabold uppercase tracking-wider text-slate-900 mb-3">Tính năng &amp; Quy chuẩn</h3>
+            <ul class="space-y-2 text-xs text-slate-600">
+              <li><a href="{{ url_for('main.index') }}#question-types" class="hover:text-[#0B4FD8] transition">Đề chuẩn BGD 2025 (TN • Đúng/Sai 4 ý • Tự luận)</a></li>
+              <li><a href="{{ url_for('main.index') }}#teacher-tools" class="hover:text-[#0B4FD8] transition">Soạn đề giấy A4 Word (TNR 13pt, lề 2,5 cm)</a></li>
+              <li><a href="{{ url_for('main.index') }}#teacher-tools" class="hover:text-[#0B4FD8] transition">Phòng thi Anti-Cheat v2.0 (7 cảm biến)</a></li>
+              <li><a href="{{ url_for('auth.login') }}" class="hover:text-[#0B4FD8] transition">Trợ lý AI BiT-11 &amp; Diễn đàn Hỏi đáp</a></li>
+              <li><a href="{{ url_for('auth.register') }}" class="hover:text-[#0B4FD8] transition">Đăng ký tài khoản Học sinh / Giáo viên</a></li>
+            </ul>
+          </div>
+
+          <!-- Col 4: Contact & Project Info -->
+          <div>
+            <h3 class="font-display text-xs font-extrabold uppercase tracking-wider text-slate-900 mb-3">Liên hệ &amp; Hỗ trợ</h3>
+            <ul class="space-y-2 text-xs text-slate-600">
+              <li><strong>Đơn vị phát triển:</strong> Nhóm dự án PTPM.MNM</li>
+              <li><strong>Sách tham chiếu:</strong> Tin học 11 — Kết nối tri thức</li>
+              <li><strong>Email hỗ trợ:</strong> hotro@tin11.edu.vn</li>
+              <li><strong>Thời gian hỗ trợ:</strong> Thứ 2 – Thứ 7 (07:30 – 21:00)</li>
+              <li><strong>Mã nguồn:</strong> <a href="https://github.com/M-Nhut/manguonmo" target="_blank" rel="noopener" class="text-[#0B4FD8] hover:underline font-medium">GitHub M-Nhut/manguonmo</a></li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="pt-6 flex flex-wrap justify-between items-center gap-4 text-xs text-slate-500">
+          <div>
+            © 2026 <strong class="text-slate-800">Tin Học 11</strong> — Hệ thống Học tập &amp; Khảo thí Trực tuyến (Định hướng Tin học Ứng dụng • GDPT 2018).
+          </div>
+          <div class="flex flex-wrap items-center gap-5 font-medium text-slate-600">
             <a href="{{ url_for('main.index') }}#curriculum" class="hover:text-[#0B4FD8] transition">Chương trình</a>
             <a href="{{ url_for('main.index') }}#question-types" class="hover:text-[#0B4FD8] transition">Thi trực tuyến</a>
             <a href="{{ url_for('auth.login') }}" class="hover:text-[#0B4FD8] transition">Đăng nhập</a>
@@ -481,7 +621,7 @@
 
   {% if request.endpoint != 'main.take_exam' %}
   <!-- BiT-11 AI Chatbot Widget v2 (Chibi Humanoid Robot + Proactive Exam Alert) -->
-  <div id="tin11-chatbot-root" class="bit11-root" aria-label="Trợ lý AI BiT-11">
+  <div id="tin11-chatbot-root" class="bit11-root" data-user-id="{{ current_user.id if current_user.is_authenticated else 'guest' }}" aria-label="Trợ lý AI BiT-11">
     <!-- Chat Drawer Panel (Clean — No Chip Clutter) -->
     <section id="tin11-chatbot-panel" class="bit11-panel" role="dialog" aria-label="Trợ lý AI BiT-11 Tin Học 11" aria-hidden="true">
       <header class="bit11-header">
@@ -515,7 +655,6 @@
             <div class="bit11-header-title">BiT-11 • Trợ Lý Tin 11</div>
             <div class="bit11-header-meta">
               <span>Trực tuyến</span>
-              <span id="tin11-chatbot-model" class="bit11-model-badge">Gemini 3.5</span>
             </div>
           </div>
         </div>

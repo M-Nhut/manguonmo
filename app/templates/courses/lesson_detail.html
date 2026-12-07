@@ -14,7 +14,7 @@
     ← Quay lại chuyên đề: {{ lesson.course.title }}
   </a>
 
-  {% if current_user.is_admin or current_user.is_teacher %}
+  {% if can_edit %}
     <div class="flex items-center gap-2 flex-wrap">
       <button type="button" onclick="openDsDialog('edit-lesson-modal')" class="clay-btn clay-btn-primary clay-btn-sm">
         Chỉnh sửa Bài học • Poster • Video YouTube

@@ -16,7 +16,7 @@
   </div>
 
   <div class="flex items-center gap-2.5 flex-wrap">
-    {% if current_user.is_teacher or current_user.is_admin %}
+    {% if can_manage_class %}
     <button type="button" onclick="openDsDialog('create-course-modal')" class="clay-btn clay-btn-primary clay-btn-sm">
       + Tạo Chuyên Đề
     </button>
@@ -26,6 +26,34 @@
     {% endif %}
   </div>
 </header>
+
+{% if can_manage_class and pending_requests %}
+<section class="bg-amber-50/70 rounded-2xl border-2 border-amber-300 p-5 mb-7 shadow-xs">
+  <h2 class="font-display text-base font-extrabold text-slate-900 mb-3">
+    Yêu Cầu Tham Gia Lớp Chờ Duyệt ({{ pending_requests|length }})
+  </h2>
+  <div class="space-y-2.5">
+    {% for req in pending_requests %}
+    <div class="p-3.5 rounded-xl bg-white border border-amber-200 flex flex-wrap items-center justify-between gap-3">
+      <div>
+        <div class="text-sm font-bold text-slate-900">{{ req.student.full_name }} <code class="text-xs font-mono text-slate-500">(@{{ req.student.username }})</code></div>
+        <div class="text-xs text-slate-600">{{ req.student.email }}{% if req.note %} • Ghi chú: {{ req.note }}{% endif %}</div>
+      </div>
+      <div class="flex items-center gap-2">
+        <form method="POST" action="{{ url_for('main.approve_join_request', req_id=req.id) }}">
+          <input type="hidden" name="next" value="{{ url_for('main.classroom_detail', class_id=classroom.id) }}">
+          <button type="submit" class="clay-btn clay-btn-primary clay-btn-sm !bg-[#047857]">✓ Duyệt vào lớp</button>
+        </form>
+        <form method="POST" action="{{ url_for('main.reject_join_request', req_id=req.id) }}">
+          <input type="hidden" name="next" value="{{ url_for('main.classroom_detail', class_id=classroom.id) }}">
+          <button type="submit" class="clay-btn clay-btn-secondary clay-btn-sm text-[#BE123C]">Từ chối</button>
+        </form>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+</section>
+{% endif %}
 
 <!-- Courses Section -->
 <section class="mb-8">
@@ -45,7 +73,7 @@
                    class="w-full h-full object-cover block group-hover:scale-105 transition duration-500 motion-reduce:transform-none">
               <div class="absolute inset-0 bg-gradient-to-t from-slate-950/75 via-transparent to-transparent" aria-hidden="true"></div>
               <span class="absolute top-3 left-3 px-2.5 py-1 rounded-lg bg-white/95 text-[#0F766E] font-mono text-xs font-extrabold shadow-sm">
-                {{ cr.lessons.count() }} BÀI HỌC
+                {{ course_lesson_counts.get(cr.id, 0) }} BÀI HỌC
               </span>
             </div>
             <div class="p-5 relative z-10">
@@ -87,7 +115,7 @@
           <span class="clay-badge badge-pdf shrink-0">{{ ex.duration_minutes }} phút</span>
         </div>
         <p class="text-slate-600 text-sm">
-          Số câu: <strong class="text-slate-900">{{ ex.questions.count() }}</strong> • Giới hạn vi phạm: <strong
+          Số câu: <strong class="text-slate-900">{{ exam_q_counts.get(ex.id, 0) }}</strong> • Giới hạn vi phạm: <strong
             class="text-slate-900">{{ ex.max_violations }} lần</strong>
         </p>
       </div>
@@ -132,6 +160,7 @@
           <th scope="col">Tên Đăng Nhập</th>
           <th scope="col">Email</th>
           <th scope="col">Trạng Thái</th>
+          {% if can_manage_class %}<th scope="col" class="text-right">Thao tác</th>{% endif %}
         </tr>
       </thead>
       <tbody>
@@ -141,6 +170,13 @@
           <td><code class="text-xs font-mono bg-slate-100 px-2 py-0.5 rounded">{{ s.username }}</code></td>
           <td>{{ s.email }}</td>
           <td><span class="clay-badge badge-student">Đang học</span></td>
+          {% if can_manage_class %}
+          <td class="text-right">
+            <form method="POST" action="{{ url_for('main.remove_student_from_classroom', class_id=classroom.id, student_id=s.id) }}" onsubmit="return confirm('Mời học sinh {{ s.full_name }} ra khỏi lớp?');">
+              <button type="submit" class="px-2.5 py-1 rounded-lg border border-rose-200 bg-rose-50 hover:bg-rose-600 hover:text-white text-[#BE123C] text-xs font-bold cursor-pointer transition">Xóa khỏi lớp</button>
+            </form>
+          </td>
+          {% endif %}
         </tr>
         {% endfor %}
       </tbody>

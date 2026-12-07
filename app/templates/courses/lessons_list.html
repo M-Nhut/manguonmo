@@ -248,7 +248,7 @@
                     {% if l.video_embed %}
                       <span class="px-2 py-0.5 rounded-md bg-rose-600/95 text-white text-[11px] font-bold shadow-sm">VIDEO</span>
                     {% endif %}
-                    {% if current_user.is_admin or current_user.is_teacher %}
+                    {% if current_user.is_admin or (current_user.is_teacher and course.classroom.code != 'PUBLIC-TIN11' and (course.teacher_id == current_user.id or course.classroom.teacher_id == current_user.id)) %}
                       <a href="{{ url_for('main.lesson_detail', lesson_id=l.id, edit=1) }}"
                          class="inline-flex items-center min-h-[26px] px-2.5 py-0.5 rounded-md bg-white/95 text-[#0B4FD8] text-xs font-bold shadow-sm hover:bg-white border border-slate-200">
                         Sửa bài
@@ -257,8 +257,9 @@
                   </div>
 
                   <div class="absolute bottom-2.5 left-3 right-3 flex items-center justify-between text-white text-xs font-semibold">
+                    {% set m_cnt = material_counts.get(l.id, 0) if material_counts is defined else 0 %}
                     <span class="px-2 py-0.5 rounded bg-slate-950/65 backdrop-blur-sm border border-white/15">
-                      {% if l.materials.count() > 0 %}{{ l.materials.count() }} tài liệu đính kèm{% else %}Lý thuyết SGK{% endif %}
+                      {% if m_cnt > 0 %}{{ m_cnt }} tài liệu đính kèm{% else %}Lý thuyết SGK{% endif %}
                     </span>
                   </div>
                 </div>
