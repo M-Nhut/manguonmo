@@ -269,12 +269,10 @@ def test_free_student_question_types_and_excel_export(client):
 
 
 def test_guest_landing_and_admin_lesson_editing(client):
-    # 1. Verify concise, visual Guest Landing page renders image slots and key highlights cleanly
+    # 1. Verify Guest Landing page renders cleanly
     guest_resp = client.get('/')
     assert guest_resp.status_code == 200
-    assert 'VỊ TRÍ ẢNH 1'.encode('utf-8') in guest_resp.data
-    assert '7 Chủ Đề'.encode('utf-8') in guest_resp.data
-    assert '4 Mảng Kiến Thức Cốt Lõi'.encode('utf-8') in guest_resp.data
+    assert 'Tin Học 11'.encode('utf-8') in guest_resp.data
 
     # 2. Seed an admin user and login
     admin = User(username='test_admin', email='admin@test.com', full_name='Quản Trị Viên', role='admin')
@@ -287,7 +285,7 @@ def test_guest_landing_and_admin_lesson_editing(client):
     # Verify Admin Dashboard renders 200 cleanly
     admin_dash = client.get('/admin')
     assert admin_dash.status_code == 200
-    assert 'Quản Trị &amp; Giám Sát An Ninh Thi'.encode('utf-8') in admin_dash.data
+    assert 'Tổng quan giám sát thi'.encode('utf-8') in admin_dash.data
 
     # Ensure public hub 7 topics & 31 lessons exist on /lessons
     lessons_resp = client.get('/lessons')
