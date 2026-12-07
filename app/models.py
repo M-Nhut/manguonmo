@@ -256,4 +256,25 @@ class ArenaProfile(db.Model):
     user = db.relationship('User', backref=db.backref('arena_profile', uselist=False))
 
 
+class ClassroomJoinRequest(db.Model):
+    __tablename__ = 'classroom_join_requests'
+    __table_args__ = (
+        db.UniqueConstraint('classroom_id', 'student_id', name='uq_classroom_join_request'),
+    )
+
+    id = db.Column(db.Integer, primary_key=True)
+    classroom_id = db.Column(db.Integer, db.ForeignKey('classrooms.id'), nullable=False, index=True)
+    student_id = db.Column(db.Integer, db.ForeignKey('users.id'), nullable=False, index=True)
+    status = db.Column(db.String(20), default='pending', nullable=False, index=True)  # 'pending', 'approved', 'rejected'
+    note = db.Column(db.String(255), default='')
+    requested_at = db.Column(db.DateTime, default=datetime.utcnow, index=True)
+    reviewed_at = db.Column(db.DateTime, nullable=True)
+    reviewed_by_id = db.Column(db.Integer, db.ForeignKey('users.id'), nullable=True)
+
+    classroom = db.relationship('Classroom', backref=db.backref('join_requests', lazy='dynamic', cascade='all, delete-orphan'))
+    student = db.relationship('User', foreign_keys=[student_id], backref=db.backref('join_requests', lazy='dynamic'))
+    reviewed_by = db.relationship('User', foreign_keys=[reviewed_by_id])
+
+
+
 

@@ -1,6 +1,8 @@
 import pytest
 from app import create_app, db
-from app.models import User, Classroom, Course, Lesson, Exam, Question, ExamSubmission, ProctoringLog
+from app.models import (
+    User, Classroom, Course, Lesson, Exam, Question, ExamSubmission, ProctoringLog, ClassroomJoinRequest
+)
 
 class TestConfig:
     TESTING = True
@@ -89,12 +91,21 @@ def test_classroom_and_exam_flow(client):
     
     assert Question.query.count() == 1
     
-    # 5. Switch to student and join class
+    # 5. Switch to student and request to join class -> teacher approves
     client.get('/auth/logout')
     client.post('/auth/login', data={'login_input': 'test_student', 'password': 'pass123'})
     
     join_resp = client.post('/classrooms/join', data={'code': classroom.code}, follow_redirects=True)
     assert join_resp.status_code == 200
+    jreq = ClassroomJoinRequest.query.filter_by(classroom_id=classroom.id, status='pending').first()
+    assert jreq is not None
+
+    # Teacher approves student's request
+    client.get('/auth/logout')
+    client.post('/auth/login', data={'login_input': 'test_teacher', 'password': 'pass123'})
+    client.post(f'/classrooms/requests/{jreq.id}/approve', follow_redirects=True)
+    client.get('/auth/logout')
+    client.post('/auth/login', data={'login_input': 'test_student', 'password': 'pass123'})
     
     # 6. Take Exam
     take_resp = client.get(f'/exams/{exam.id}/take')
@@ -374,9 +385,16 @@ def test_strict_exam_management_and_anticheating_v2(client):
     assert exam.is_published is False
     client.get('/auth/logout')
 
-    # 2. Student joins class and tries to take locked exam -> blocked
+    # 2. Student requests to join class -> teacher approves -> tries locked exam -> blocked
     client.post('/auth/login', data={'login_input': 'test_student', 'password': 'pass123'})
     client.post('/classrooms/join', data={'class_code': cls.code})
+    jreq = ClassroomJoinRequest.query.filter_by(classroom_id=cls.id, status='pending').first()
+    assert jreq is not None
+    client.get('/auth/logout')
+    client.post('/auth/login', data={'login_input': 'test_teacher', 'password': 'pass123'})
+    client.post(f'/classrooms/requests/{jreq.id}/approve')
+    client.get('/auth/logout')
+    client.post('/auth/login', data={'login_input': 'test_student', 'password': 'pass123'})
     locked_resp = client.get(f'/exams/{exam.id}/take', follow_redirects=True)
     assert 'Phòng thi hiện đang tạm khóa'.encode('utf-8') in locked_resp.data
     client.get('/auth/logout')
@@ -564,9 +582,16 @@ def test_bit11_chatbot_gemini_db_and_anticheat(client, monkeypatch):
     })
     client.get('/auth/logout')
 
-    # Student joins class -> bootstrap reports pending_exams_count for floating reminder toast!
+    # Student requests to join class -> teacher approves -> bootstrap reports pending_exams_count!
     client.post('/auth/login', data={'login_input': 'test_student', 'password': 'pass123'})
     client.post('/classrooms/join', data={'code': cls.code})
+    jreq = ClassroomJoinRequest.query.filter_by(classroom_id=cls.id, status='pending').first()
+    assert jreq is not None
+    client.get('/auth/logout')
+    client.post('/auth/login', data={'login_input': 'test_teacher', 'password': 'pass123'})
+    client.post(f'/classrooms/requests/{jreq.id}/approve')
+    client.get('/auth/logout')
+    client.post('/auth/login', data={'login_input': 'test_student', 'password': 'pass123'})
 
     boot_stu = client.get('/api/chatbot/bootstrap?path=/student/dashboard').get_json()
     assert boot_stu['pending_exams_count'] >= 1
@@ -779,6 +804,155 @@ def test_forum_posts_images_and_5star_rating(client):
     mat_resp = client.get('/materials')
     assert mat_resp.status_code == 200
     assert 'Bảng tra cứu nhanh Câu lệnh SQL'.encode('utf-8') in mat_resp.data
+
+
+def test_new_features_approval_admin_crud_teacher_ui_and_bgd_word_export(client):
+    import io
+    from docx import Document
+
+    # 1. Verify Gemini model badge is hidden in Chatbot UI
+    home_html = client.get('/').data.decode('utf-8')
+    assert 'id="tin11-chatbot-model"' not in home_html
+    assert 'Gemini 3.5' not in home_html
+
+    # 2. Admin CRUD: create, edit, change password, delete user
+    admin = User(username='root_admin', email='root@test.com', full_name='Root Admin', role='admin')
+    admin.set_password('admin123')
+    db.session.add(admin)
+    db.session.commit()
+
+    client.post('/auth/login', data={'login_input': 'root_admin', 'password': 'admin123'})
+    r_create = client.post('/admin/users/create', data={
+        'full_name': 'Thầy Minh Mới',
+        'username': 'gv.minh',
+        'email': 'minh@test.com',
+        'role': 'teacher',
+        'password': 'password123',
+    }, follow_redirects=True)
+    assert r_create.status_code == 200
+    created_u = User.query.filter_by(username='gv.minh').first()
+    assert created_u is not None and created_u.role == 'teacher'
+
+    # Edit user
+    client.post(f'/admin/users/{created_u.id}/edit', data={
+        'full_name': 'Thầy Minh Updated',
+        'username': 'gv.minh',
+        'email': 'minh2@test.com',
+        'role': 'teacher',
+    }, follow_redirects=True)
+    db.session.refresh(created_u)
+    assert created_u.full_name == 'Thầy Minh Updated'
+    assert created_u.email == 'minh2@test.com'
+
+    # Change password
+    client.post(f'/admin/users/{created_u.id}/password', data={
+        'new_password': 'newpass999',
+    }, follow_redirects=True)
+    db.session.refresh(created_u)
+    assert created_u.check_password('newpass999') is True
+
+    # Delete user
+    client.post(f'/admin/users/{created_u.id}/delete', follow_redirects=True)
+    assert User.query.filter_by(username='gv.minh').first() is None
+    client.get('/auth/logout')
+
+    # 3. Distinct Teacher UI + Teacher Lesson CRUD (own class) + Enrollment Approval Gate
+    client.post('/auth/login', data={'login_input': 'test_teacher', 'password': 'pass123'})
+    tdash_html = client.get('/teacher/dashboard').data.decode('utf-8')
+    assert 'Không Gian Giảng Dạy' in tdash_html
+    assert 'Soạn Đề A4 (BGD)' in tdash_html
+    assert 'Bài giảng lớp tôi' in tdash_html
+
+    client.post('/classrooms/create', data={'name': '11A5 Chuyên Tin', 'description': 'Lớp GV'})
+    cls = Classroom.query.filter_by(name='11A5 Chuyên Tin').first()
+    assert cls is not None
+
+    # Teacher creates course & lesson inside their own class, edits and deletes lesson
+    client.post(f'/classrooms/{cls.id}/courses/create', data={'title': 'Chuyên đề SQL Lớp 11A5'})
+    cr = Course.query.filter_by(title='Chuyên đề SQL Lớp 11A5').first()
+    assert cr is not None
+    client.post(f'/courses/{cr.id}/lessons/create', data={
+        'order_index': 1, 'title': 'Bài 1. SELECT cơ bản', 'content': '# I. Cú pháp'
+    })
+    ls = Lesson.query.filter_by(title='Bài 1. SELECT cơ bản').first()
+    assert ls is not None
+    tlessons_html = client.get('/teacher/lessons').data.decode('utf-8')
+    assert 'Bài 1. SELECT cơ bản' in tlessons_html
+
+    # Student tries to view classroom before approval -> blocked; requests join -> still blocked until approved
+    client.get('/auth/logout')
+    client.post('/auth/login', data={'login_input': 'test_student', 'password': 'pass123'})
+    denied = client.get(f'/classrooms/{cls.id}', follow_redirects=False)
+    assert denied.status_code == 302
+    client.post(f'/classrooms/{cls.id}/request-join', follow_redirects=True)
+    denied2 = client.get(f'/classrooms/{cls.id}', follow_redirects=False)
+    assert denied2.status_code == 302
+
+    # Teacher approves -> student can now access classroom
+    req = ClassroomJoinRequest.query.filter_by(classroom_id=cls.id, status='pending').first()
+    assert req is not None
+    client.get('/auth/logout')
+    client.post('/auth/login', data={'login_input': 'test_teacher', 'password': 'pass123'})
+    client.post(f'/classrooms/requests/{req.id}/approve', follow_redirects=True)
+
+    # 4. BGD A4 Word Exam Builder: generate + export .docx (verify A4, 2.5cm margins, Times New Roman 13pt)
+    builder_page = client.get('/teacher/exam-builder')
+    assert builder_page.status_code == 200
+    assert 'Times New Roman'.encode('utf-8') in builder_page.data
+
+    gen_resp = client.post('/api/teacher/exam-builder/generate', json={
+        'exam_type': 'gk1',
+        'selected_topics': [1, 2, 4],
+        'part1_count': 12,
+        'part1_pts': 0.25,
+        'part2_count': 4,
+        'part2_pts': 1.0,
+        'part3_count': 2,
+        'part3_pts': 1.5,
+        'margin_cm': 2.5,
+        'font_size': 13,
+    })
+    assert gen_resp.status_code == 200
+    spec = gen_resp.get_json()['spec']
+    assert len(spec['part1']) == 12
+    assert len(spec['part2']) == 4
+    assert len(spec['part3']) == 2
+    assert spec['total_points'] == 10.0
+
+    docx_resp = client.post('/api/teacher/exam-builder/export-docx', json=spec)
+    assert docx_resp.status_code == 200
+    assert 'wordprocessingml.document' in docx_resp.content_type
+    doc = Document(io.BytesIO(docx_resp.data))
+    sec = doc.sections[0]
+    assert round(sec.page_width.cm, 1) == 21.0
+    assert round(sec.page_height.cm, 1) == 29.7
+    assert round(sec.left_margin.cm, 1) == 2.5
+    assert round(sec.right_margin.cm, 1) == 2.5
+    assert round(sec.top_margin.cm, 1) == 2.5
+    assert round(sec.bottom_margin.cm, 1) == 2.5
+    assert doc.styles['Normal'].font.name == 'Times New Roman'
+    assert round(doc.styles['Normal'].font.size.pt) == 13
+    full_text = '\n'.join(p.text for p in doc.paragraphs)
+    assert 'PHẦN I.' in full_text
+    assert 'PHẦN II.' in full_text
+    assert 'PHẦN III.' in full_text
+    assert 'ĐÁP ÁN VÀ HƯỚNG DẪN CHẤM' in full_text
+
+    # Save generated exam directly into classroom as online exam
+    save_resp = client.post('/api/teacher/exam-builder/save-online', json=dict(spec, classroom_id=cls.id))
+    assert save_resp.status_code == 200
+    assert save_resp.get_json()['success'] is True
+
+    # Student logs in and enters classroom + checks 2-column take_exam layout
+    client.get('/auth/logout')
+    client.post('/auth/login', data={'login_input': 'test_student', 'password': 'pass123'})
+    ok_cls = client.get(f'/classrooms/{cls.id}')
+    assert ok_cls.status_code == 200
+    new_exam_id = save_resp.get_json()['exam_id']
+    take_html = client.get(f'/exams/{new_exam_id}/take').data.decode('utf-8')
+    assert 'aside id="proctoringHud"' in take_html
+    assert 'lg:col-span-8' in take_html
+
 
 
 

@@ -87,7 +87,7 @@
                class="w-full h-full object-cover block group-hover:scale-105 transition duration-500 motion-reduce:transform-none">
           <div class="absolute inset-0 bg-gradient-to-t from-slate-950/90 via-slate-950/25 to-transparent" aria-hidden="true"></div>
           <span class="absolute top-2.5 right-2.5 px-2 py-0.5 rounded-md bg-white/95 text-[#0F766E] font-mono text-xs font-extrabold shadow-sm">
-            {{ course.lessons.count() }} bài
+            {{ course_lesson_counts.get(course.id, 0) }} bài
           </span>
           <h3 class="absolute bottom-3 left-3.5 right-3.5 font-display text-sm font-extrabold text-white leading-snug line-clamp-2 drop-shadow-sm">
             <a href="{{ url_for('main.course_detail', course_id=course.id) }}" class="card-link after:absolute after:inset-0 text-white hover:text-teal-200 transition-colors">
@@ -124,7 +124,7 @@
             <div class="min-w-0">
               <div class="text-sm font-bold text-slate-900 truncate">{{ exam.title }}</div>
               <div class="flex flex-wrap items-center gap-2 text-xs text-slate-600 font-medium mt-0.5">
-                <span class="font-mono">{{ exam.duration_minutes }}p • {{ exam.questions.count() }} câu</span>
+                <span class="font-mono">{{ exam.duration_minutes }}p • {{ exam_q_counts.get(exam.id, 0) }} câu</span>
                 {% if exam.access_code and exam.is_published %}
                 <span class="px-1.5 py-0.5 rounded bg-amber-50 text-amber-800 font-bold">PIN</span>
                 {% endif %}
@@ -174,7 +174,7 @@
           <div class="min-w-0 relative z-10">
             <span class="inline-block px-2 py-0.5 rounded-md bg-teal-50 border border-teal-200 text-[#0F766E] font-mono text-xs font-bold mb-1.5">{{ c.code }}</span>
             <h3 class="text-sm font-bold text-slate-900 truncate group-hover:text-[#0D9488] transition-colors">{{ c.name }}</h3>
-            <div class="text-xs text-slate-500 mt-0.5">{{ c.courses.count() }} chủ đề • {{ c.exams.count() }} đề</div>
+            <div class="text-xs text-slate-500 mt-0.5">{{ class_course_counts.get(c.id, 0) }} chủ đề • {{ class_exam_counts.get(c.id, 0) }} đề</div>
           </div>
           <span class="relative z-10 text-sm font-bold text-[#0D9488] shrink-0" aria-hidden="true">→</span>
         </a>
@@ -188,6 +188,54 @@
         </a>
         {% endfor %}
       </div>
+
+      {% if my_join_requests %}
+      <div class="mt-4 pt-4 border-t border-slate-100">
+        <h3 class="text-xs font-extrabold uppercase tracking-wider text-amber-800 mb-2.5">Yêu cầu tham gia lớp của bạn</h3>
+        <div class="space-y-2">
+          {% for req in my_join_requests %}
+          <div class="px-3.5 py-2.5 rounded-xl border {% if req.status == 'pending' %}border-amber-200 bg-amber-50/50{% else %}border-rose-200 bg-rose-50/40{% endif %} flex flex-wrap items-center justify-between gap-2 text-xs">
+            <div>
+              <strong class="text-slate-900">{{ req.classroom.name }}</strong>
+              <span class="text-slate-600">• GV: {{ req.classroom.teacher.full_name }}</span>
+              {% if req.status == 'pending' %}
+              <span class="ml-1.5 px-2 py-0.5 rounded bg-amber-100 text-amber-900 font-bold">Đang chờ GV duyệt</span>
+              {% else %}
+              <span class="ml-1.5 px-2 py-0.5 rounded bg-rose-100 text-[#BE123C] font-bold">Đã bị từ chối</span>
+              {% endif %}
+            </div>
+            <form method="POST" action="{{ url_for('main.cancel_join_request', req_id=req.id) }}">
+              <button type="submit" class="px-2.5 py-1 rounded-lg border border-slate-300 bg-white hover:border-rose-400 text-slate-700 font-semibold cursor-pointer">Hủy</button>
+            </form>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+      {% endif %}
+
+      {% if discoverable_classes %}
+      <div class="mt-4 pt-4 border-t border-slate-100">
+        <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-600 mb-2.5">Đăng ký tham gia lớp của Giáo viên (cần GV duyệt)</h3>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          {% for dc in discoverable_classes %}
+          {% set dreq = req_by_class.get(dc.id) %}
+          <div class="p-3 rounded-xl border border-slate-200 bg-slate-50/70 flex items-center justify-between gap-2">
+            <div class="min-w-0">
+              <div class="text-xs font-bold text-slate-900 truncate">{{ dc.name }}</div>
+              <div class="text-[11px] text-slate-600 truncate">GV: {{ dc.teacher.full_name }} • <code class="font-mono">{{ dc.code }}</code></div>
+            </div>
+            {% if dreq and dreq.status == 'pending' %}
+            <span class="px-2.5 py-1 rounded-lg bg-amber-100 text-amber-900 text-[11px] font-bold shrink-0">Chờ duyệt</span>
+            {% else %}
+            <form method="POST" action="{{ url_for('main.request_join_classroom', class_id=dc.id) }}" class="shrink-0">
+              <button type="submit" class="px-2.5 py-1.5 rounded-lg bg-[#0B4FD8] hover:bg-blue-800 text-white text-xs font-bold cursor-pointer transition">Xin vào</button>
+            </form>
+            {% endif %}
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+      {% endif %}
     </section>
   </div>
 

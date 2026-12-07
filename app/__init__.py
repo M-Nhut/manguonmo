@@ -1,5 +1,7 @@
+import gzip
 import os
-from flask import Flask, url_for
+import traceback
+from flask import Flask, request, url_for
 from flask_login import LoginManager
 from werkzeug.middleware.proxy_fix import ProxyFix
 from config import Config
@@ -27,6 +29,45 @@ def create_app(config_class=Config):
 
     # Trust reverse proxy headers (Render / Nginx / Cloudflare) for HTTPS URLs & client IP
     app.wsgi_app = ProxyFix(app.wsgi_app, x_for=1, x_proto=1, x_host=1, x_prefix=1)
+
+    # Browser caching for static assets (CSS, JS, images) to eliminate slow reloads
+    if not app.config.get('TESTING'):
+        app.config.setdefault('SEND_FILE_MAX_AGE_DEFAULT', 86400)
+
+    # Lightweight Gzip compression for HTML/JSON/CSS/JS responses > 1KB
+    @app.after_request
+    def compress_response(response):
+        if (
+            response.direct_passthrough
+            or response.status_code < 200
+            or response.status_code >= 300
+            or 'Content-Encoding' in response.headers
+            or 'gzip' not in (request.headers.get('Accept-Encoding') or '').lower()
+        ):
+            return response
+        ct = (response.content_type or '').lower()
+        if not any(t in ct for t in ('text/', 'application/json', 'application/javascript', 'image/svg+xml')):
+            return response
+        data = response.get_data()
+        if len(data) < 1024:
+            return response
+        compressed = gzip.compress(data, compresslevel=5)
+        if len(compressed) < len(data):
+            response.set_data(compressed)
+            response.headers['Content-Encoding'] = 'gzip'
+            response.headers['Content-Length'] = len(compressed)
+            response.vary.add('Accept-Encoding')
+        return response
+
+    @app.errorhandler(500)
+    def handle_internal_error(err):
+        db.session.rollback()
+        app.logger.error("Internal Server Error: %s\n%s", err, traceback.format_exc())
+        return (
+            "<h1>Đã xảy ra lỗi hệ thống (500)</h1>"
+            "<p>Hệ thống đã tự động khôi phục phiên làm việc. Vui lòng <a href='/'>tải lại trang</a>.</p>",
+            500,
+        )
     
     # Ensure upload directory exists
     os.makedirs(app.config['UPLOAD_FOLDER'], exist_ok=True)

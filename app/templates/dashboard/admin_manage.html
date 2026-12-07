@@ -14,9 +14,16 @@
     <h1>Quản Trị &amp; Giám Sát Toàn Diện</h1>
   </div>
 
-  <a href="{{ url_for('main.lessons_list') }}" class="clay-btn clay-btn-primary clay-btn-sm">
-    Quản Lý &amp; Sửa Bài Học →
-  </a>
+  <div class="flex flex-wrap items-center gap-2">
+    {% if current_user.is_admin %}
+    <button type="button" onclick="openDsDialog('admin-create-user-modal')" class="clay-btn clay-btn-primary clay-btn-sm">
+      + Thêm Tài Khoản
+    </button>
+    {% endif %}
+    <a href="{{ url_for('main.lessons_list') }}" class="clay-btn clay-btn-secondary clay-btn-sm">
+      Quản Lý Bài Học →
+    </a>
+  </div>
 </header>
 
 <!-- Compact Metric Strip -->
@@ -26,12 +33,12 @@
     <span class="metric-cell-value" data-countup="{{ stats.total_users }}">{{ stats.total_users }}</span>
   </div>
   <div class="metric-cell" data-reveal>
-    <span class="metric-cell-label">Giáo viên</span>
-    <span class="metric-cell-value" data-countup="{{ stats.total_teachers }}">{{ stats.total_teachers }}</span>
+    <span class="metric-cell-label">Giáo viên / Học sinh</span>
+    <span class="metric-cell-value text-[#0B4FD8]">{{ stats.total_teachers }} / {{ stats.total_students }}</span>
   </div>
   <div class="metric-cell" data-reveal>
-    <span class="metric-cell-label">Học sinh</span>
-    <span class="metric-cell-value" data-countup="{{ stats.total_students }}">{{ stats.total_students }}</span>
+    <span class="metric-cell-label">Lớp học / Đề thi</span>
+    <span class="metric-cell-value text-[#047857]">{{ stats.total_classes }} / {{ stats.total_exams }}</span>
   </div>
   <div class="metric-cell" data-reveal>
     <span class="metric-cell-label">Lượt vi phạm</span>
@@ -39,11 +46,23 @@
   </div>
 </div>
 
-<!-- Section 1: User Management & RBAC -->
+<!-- Section 1: Full User Management CRUD (Admin) -->
 <section class="bg-white rounded-2xl border border-slate-200 p-6 shadow-xs mb-6">
   <div class="flex flex-wrap justify-between items-center gap-3 mb-4">
-    <h2 class="font-display text-lg font-extrabold text-slate-900">Quản Lý Tài Khoản &amp; Phân Quyền</h2>
-    <span class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 text-xs font-bold">{{ users|length }} tài khoản</span>
+    <div>
+      <h2 class="font-display text-lg font-extrabold text-slate-900">Quản Lý Tài Khoản (GV / HS / Admin)</h2>
+      <p class="text-xs text-slate-600 mt-0.5">Thêm, sửa thông tin, phân quyền, đổi mật khẩu và xóa tài khoản người dùng</p>
+    </div>
+    <form method="GET" action="{{ url_for('main.admin_manage') }}" class="flex flex-wrap items-center gap-2">
+      <input type="search" name="uq" value="{{ user_q or '' }}" placeholder="Tìm tên, username, email..." class="clay-input py-1.5 text-xs min-h-[36px] w-48">
+      <select name="role" class="clay-select py-1.5 text-xs min-h-[36px] w-32" onchange="this.form.submit()">
+        <option value="">Tất cả vai trò</option>
+        <option value="student" {% if role_filter == 'student' %}selected{% endif %}>Học sinh</option>
+        <option value="teacher" {% if role_filter == 'teacher' %}selected{% endif %}>Giáo viên</option>
+        <option value="admin" {% if role_filter == 'admin' %}selected{% endif %}>Admin</option>
+      </select>
+      <button type="submit" class="clay-btn clay-btn-secondary clay-btn-sm">Lọc</button>
+    </form>
   </div>
 
   <div class="overflow-x-auto">
@@ -55,7 +74,7 @@
           <th scope="col">Email</th>
           <th scope="col">Vai Trò</th>
           {% if current_user.is_admin %}
-            <th scope="col">Cập Nhật Quyền</th>
+            <th scope="col" class="text-right">Thao Tác Quản Trị</th>
           {% endif %}
         </tr>
       </thead>
@@ -64,7 +83,7 @@
           <tr>
             <td class="font-bold text-slate-900">{{ u.full_name }}</td>
             <td><code class="text-xs font-mono bg-slate-100 px-2 py-0.5 rounded">{{ u.username }}</code></td>
-            <td class="text-slate-700">{{ u.email }}</td>
+            <td class="text-slate-700 text-sm">{{ u.email }}</td>
             <td>
               <span class="clay-badge {% if u.role == 'admin' %}badge-admin{% elif u.role == 'teacher' %}badge-teacher{% else %}badge-student{% endif %}">
                 {{ u.role | upper }}
@@ -72,21 +91,27 @@
             </td>
             {% if current_user.is_admin %}
               <td>
-                {% if u.id != current_user.id %}
-                  <form method="POST" action="{{ url_for('main.update_user_role', user_id=u.id) }}" class="flex items-center gap-2">
-                    <label for="manage-role-{{ u.id }}" class="sr-only">Vai trò của {{ u.full_name }}</label>
-                    <select id="manage-role-{{ u.id }}" name="role" class="clay-select py-1.5 px-2.5 text-xs min-h-[36px] w-[130px]">
-                      <option value="student" {% if u.role == 'student' %}selected{% endif %}>Học sinh</option>
-                      <option value="teacher" {% if u.role == 'teacher' %}selected{% endif %}>Giáo viên</option>
-                      <option value="admin" {% if u.role == 'admin' %}selected{% endif %}>Admin</option>
-                    </select>
-                    <button type="submit" class="clay-btn clay-btn-primary clay-btn-sm">
-                      Lưu
+                <div class="flex flex-wrap items-center justify-end gap-1.5">
+                  <button type="button"
+                          onclick="openEditUserModal({{ u.id }}, '{{ u.full_name|e }}', '{{ u.username|e }}', '{{ u.email|e }}', '{{ u.role }}', {{ 'true' if u.id == current_user.id else 'false' }})"
+                          class="min-h-[32px] px-2.5 py-1 rounded-lg border border-blue-200 bg-blue-50 hover:bg-[#0B4FD8] hover:text-white text-[#0B4FD8] text-xs font-bold cursor-pointer transition">
+                    Sửa
+                  </button>
+                  <button type="button"
+                          onclick="openPasswordModal({{ u.id }}, '{{ u.full_name|e }}', '{{ u.username|e }}')"
+                          class="min-h-[32px] px-2.5 py-1 rounded-lg border border-amber-200 bg-amber-50 hover:bg-amber-600 hover:text-white text-amber-800 text-xs font-bold cursor-pointer transition">
+                    Đổi MK
+                  </button>
+                  {% if u.id != current_user.id %}
+                  <form method="POST" action="{{ url_for('main.admin_delete_user', user_id=u.id) }}" onsubmit="return confirm('Xóa vĩnh viễn tài khoản «{{ u.full_name }}» (@{{ u.username }})?');">
+                    <button type="submit" class="min-h-[32px] px-2.5 py-1 rounded-lg border border-rose-200 bg-rose-50 hover:bg-rose-600 hover:text-white text-[#BE123C] text-xs font-bold cursor-pointer transition">
+                      Xóa
                     </button>
                   </form>
-                {% else %}
-                  <span class="text-xs font-semibold text-slate-600">Tài khoản hiện tại</span>
-                {% endif %}
+                  {% else %}
+                  <span class="px-2 py-1 text-[11px] font-semibold text-slate-500">Đang đăng nhập</span>
+                  {% endif %}
+                </div>
               </td>
             {% endif %}
           </tr>
@@ -96,7 +121,93 @@
   </div>
 </section>
 
-<!-- Section 2: Comprehensive Proctoring Audit Log -->
+{% if current_user.is_admin %}
+<!-- Section 2: Pending Join Requests & Classrooms / Exams Overview -->
+{% if pending_requests %}
+<section class="bg-amber-50/70 rounded-2xl border-2 border-amber-300 p-5 mb-6 shadow-xs">
+  <h2 class="font-display text-base font-extrabold text-slate-900 mb-3">
+    Yêu Cầu Tham Gia Lớp Đang Chờ Duyệt ({{ pending_requests|length }})
+  </h2>
+  <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+    {% for req in pending_requests %}
+    <div class="p-3 rounded-xl bg-white border border-amber-200 flex items-center justify-between gap-2 text-xs">
+      <div>
+        <div class="font-bold text-slate-900">{{ req.student.full_name }} (@{{ req.student.username }})</div>
+        <div class="text-slate-600">Lớp: <strong>{{ req.classroom.name }}</strong></div>
+      </div>
+      <div class="flex items-center gap-1.5">
+        <form method="POST" action="{{ url_for('main.approve_join_request', req_id=req.id) }}">
+          <input type="hidden" name="next" value="{{ url_for('main.admin_manage') }}">
+          <button type="submit" class="px-2.5 py-1 rounded-lg bg-[#047857] text-white font-bold cursor-pointer">Duyệt</button>
+        </form>
+        <form method="POST" action="{{ url_for('main.reject_join_request', req_id=req.id) }}">
+          <input type="hidden" name="next" value="{{ url_for('main.admin_manage') }}">
+          <button type="submit" class="px-2.5 py-1 rounded-lg border border-rose-200 bg-rose-50 text-[#BE123C] font-bold cursor-pointer">Từ chối</button>
+        </form>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+</section>
+{% endif %}
+
+<div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
+  <!-- Classrooms Management -->
+  <section class="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs">
+    <div class="flex items-center justify-between gap-2 mb-3.5">
+      <h2 class="font-display text-base font-extrabold text-slate-900">Quản Lý Lớp Học ({{ classrooms|length }})</h2>
+    </div>
+    <div class="space-y-2 max-h-[320px] overflow-y-auto pr-1">
+      {% for cl in classrooms %}
+      <div class="p-3 rounded-xl border border-slate-200 flex items-center justify-between gap-2 text-xs">
+        <div class="min-w-0">
+          <div class="font-bold text-slate-900 truncate">{{ cl.name }}</div>
+          <div class="text-slate-600 font-mono">
+            {{ cl.code }} • GV: {{ cl.teacher.full_name }} • {{ class_student_counts.get(cl.id, 0) }} HS • {{ class_course_counts.get(cl.id, 0) }} CĐ
+          </div>
+        </div>
+        <div class="flex items-center gap-1.5 shrink-0">
+          <a href="{{ url_for('main.classroom_detail', class_id=cl.id) }}" class="px-2.5 py-1 rounded-lg border border-slate-300 bg-white font-bold text-slate-700 hover:border-[#0B4FD8]">Mở</a>
+          {% if cl.code != 'PUBLIC-TIN11' %}
+          <form method="POST" action="{{ url_for('main.admin_delete_classroom', class_id=cl.id) }}" onsubmit="return confirm('Xóa lớp học «{{ cl.name }}» cùng toàn bộ khóa học và đề thi của lớp?');">
+            <button type="submit" class="px-2.5 py-1 rounded-lg border border-rose-200 bg-rose-50 text-[#BE123C] font-bold cursor-pointer">Xóa</button>
+          </form>
+          {% endif %}
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </section>
+
+  <!-- Exams Management -->
+  <section class="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs">
+    <div class="flex items-center justify-between gap-2 mb-3.5">
+      <h2 class="font-display text-base font-extrabold text-slate-900">Quản Lý Đề Kiểm Tra ({{ all_exams|length }})</h2>
+    </div>
+    <div class="space-y-2 max-h-[320px] overflow-y-auto pr-1">
+      {% for ex in all_exams %}
+      <div class="p-3 rounded-xl border border-slate-200 flex items-center justify-between gap-2 text-xs">
+        <div class="min-w-0">
+          <div class="font-bold text-slate-900 truncate">{{ ex.title }}</div>
+          <div class="text-slate-600 font-mono">
+            {{ ex.classroom.code }} • {{ ex.duration_minutes }}p • {{ exam_q_counts.get(ex.id, 0) }} câu •
+            <span class="{% if ex.is_published %}text-[#047857]{% else %}text-slate-500{% endif %} font-bold">{{ 'Đang mở' if ex.is_published else 'Đã khóa' }}</span>
+          </div>
+        </div>
+        <div class="flex items-center gap-1.5 shrink-0">
+          <a href="{{ url_for('main.exam_detail', exam_id=ex.id) }}" class="px-2.5 py-1 rounded-lg border border-slate-300 bg-white font-bold text-slate-700 hover:border-[#0B4FD8]">Sửa</a>
+          <form method="POST" action="{{ url_for('main.admin_delete_exam', exam_id=ex.id) }}" onsubmit="return confirm('Xóa đề thi «{{ ex.title }}»?');">
+            <button type="submit" class="px-2.5 py-1 rounded-lg border border-rose-200 bg-rose-50 text-[#BE123C] font-bold cursor-pointer">Xóa</button>
+          </form>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </section>
+</div>
+{% endif %}
+
+<!-- Section 3: Comprehensive Proctoring Audit Log -->
 <section class="bg-white rounded-2xl border border-slate-200 p-6 shadow-xs">
   <div class="flex flex-wrap justify-between items-center gap-3 mb-4">
     <h2 class="font-display text-lg font-extrabold text-slate-900">Nhật Ký Giám Sát Phòng Thi</h2>
@@ -167,4 +278,130 @@
     </table>
   </div>
 </section>
+
+{% if current_user.is_admin %}
+<!-- Modal 1: Create User -->
+<dialog id="admin-create-user-modal" class="ds-dialog ds-dialog-sm" closedby="any">
+  <div class="p-6">
+    <div class="flex items-center justify-between pb-3 mb-4 border-b border-slate-200">
+      <h2 class="font-display text-lg font-extrabold text-slate-900">Thêm Tài Khoản Mới</h2>
+      <button type="button" onclick="closeDsDialog('admin-create-user-modal')" class="w-8 h-8 rounded-lg hover:bg-slate-100 cursor-pointer">✕</button>
+    </div>
+    <form method="POST" action="{{ url_for('main.admin_create_user') }}" class="space-y-3">
+      <div>
+        <label class="clay-label">Họ và tên *</label>
+        <input type="text" name="full_name" class="clay-input" placeholder="Nguyễn Văn A" required>
+      </div>
+      <div class="grid grid-cols-2 gap-3">
+        <div>
+          <label class="clay-label">Tên đăng nhập *</label>
+          <input type="text" name="username" class="clay-input font-mono" placeholder="gv.minh" required>
+        </div>
+        <div>
+          <label class="clay-label">Vai trò *</label>
+          <select name="role" class="clay-select">
+            <option value="student">Học sinh</option>
+            <option value="teacher">Giáo viên</option>
+            <option value="admin">Quản trị viên</option>
+          </select>
+        </div>
+      </div>
+      <div>
+        <label class="clay-label">Email *</label>
+        <input type="email" name="email" class="clay-input" placeholder="user@tin11.edu.vn" required>
+      </div>
+      <div>
+        <label class="clay-label">Mật khẩu (tối thiểu 6 ký tự) *</label>
+        <input type="password" name="password" class="clay-input" minlength="6" required>
+      </div>
+      <div class="flex justify-end gap-2 pt-2">
+        <button type="button" onclick="closeDsDialog('admin-create-user-modal')" class="clay-btn clay-btn-secondary clay-btn-sm">Hủy</button>
+        <button type="submit" class="clay-btn clay-btn-primary clay-btn-sm">Tạo Tài Khoản</button>
+      </div>
+    </form>
+  </div>
+</dialog>
+
+<!-- Modal 2: Edit User -->
+<dialog id="admin-edit-user-modal" class="ds-dialog ds-dialog-sm" closedby="any">
+  <div class="p-6">
+    <div class="flex items-center justify-between pb-3 mb-4 border-b border-slate-200">
+      <h2 class="font-display text-lg font-extrabold text-slate-900">Sửa Thông Tin Tài Khoản</h2>
+      <button type="button" onclick="closeDsDialog('admin-edit-user-modal')" class="w-8 h-8 rounded-lg hover:bg-slate-100 cursor-pointer">✕</button>
+    </div>
+    <form id="admin-edit-user-form" method="POST" action="" class="space-y-3">
+      <div>
+        <label class="clay-label">Họ và tên *</label>
+        <input type="text" id="eu-fullname" name="full_name" class="clay-input" required>
+      </div>
+      <div class="grid grid-cols-2 gap-3">
+        <div>
+          <label class="clay-label">Tên đăng nhập *</label>
+          <input type="text" id="eu-username" name="username" class="clay-input font-mono" required>
+        </div>
+        <div>
+          <label class="clay-label">Vai trò</label>
+          <select id="eu-role" name="role" class="clay-select">
+            <option value="student">Học sinh</option>
+            <option value="teacher">Giáo viên</option>
+            <option value="admin">Quản trị viên</option>
+          </select>
+        </div>
+      </div>
+      <div>
+        <label class="clay-label">Email *</label>
+        <input type="email" id="eu-email" name="email" class="clay-input" required>
+      </div>
+      <div class="flex justify-end gap-2 pt-2">
+        <button type="button" onclick="closeDsDialog('admin-edit-user-modal')" class="clay-btn clay-btn-secondary clay-btn-sm">Hủy</button>
+        <button type="submit" class="clay-btn clay-btn-primary clay-btn-sm">Lưu Thay Đổi</button>
+      </div>
+    </form>
+  </div>
+</dialog>
+
+<!-- Modal 3: Change Password -->
+<dialog id="admin-password-modal" class="ds-dialog ds-dialog-sm" closedby="any">
+  <div class="p-6">
+    <div class="flex items-center justify-between pb-3 mb-4 border-b border-slate-200">
+      <div>
+        <h2 class="font-display text-lg font-extrabold text-slate-900">Đổi Mật Khẩu Tài Khoản</h2>
+        <p id="pw-user-label" class="text-xs font-semibold text-[#0B4FD8]"></p>
+      </div>
+      <button type="button" onclick="closeDsDialog('admin-password-modal')" class="w-8 h-8 rounded-lg hover:bg-slate-100 cursor-pointer">✕</button>
+    </div>
+    <form id="admin-password-form" method="POST" action="" class="space-y-3">
+      <div>
+        <label class="clay-label">Mật khẩu mới (tối thiểu 6 ký tự) *</label>
+        <input type="password" name="new_password" class="clay-input" minlength="6" placeholder="Nhập mật khẩu mới..." required>
+      </div>
+      <div class="flex justify-end gap-2 pt-2">
+        <button type="button" onclick="closeDsDialog('admin-password-modal')" class="clay-btn clay-btn-secondary clay-btn-sm">Hủy</button>
+        <button type="submit" class="clay-btn clay-btn-primary clay-btn-sm">Cập Nhật Mật Khẩu</button>
+      </div>
+    </form>
+  </div>
+</dialog>
+{% endif %}
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function openEditUserModal(id, fullName, username, email, role, isSelf) {
+  document.getElementById('admin-edit-user-form').action = `/admin/users/${id}/edit`;
+  document.getElementById('eu-fullname').value = fullName;
+  document.getElementById('eu-username').value = username;
+  document.getElementById('eu-email').value = email;
+  const roleSel = document.getElementById('eu-role');
+  roleSel.value = role;
+  roleSel.disabled = !!isSelf;
+  openDsDialog('admin-edit-user-modal');
+}
+
+function openPasswordModal(id, fullName, username) {
+  document.getElementById('admin-password-form').action = `/admin/users/${id}/password`;
+  document.getElementById('pw-user-label').textContent = `${fullName} (@${username})`;
+  openDsDialog('admin-password-modal');
+}
+</script>
 {% endblock %}

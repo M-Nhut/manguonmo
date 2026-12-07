@@ -172,144 +172,159 @@
   </div>
   {% endif %}
 
-  <!-- Sticky Proctoring HUD -->
-  <section id="proctoringHud" class="bg-white/95 backdrop-blur-md rounded-2xl border-2 border-[#0B4FD8] p-4 mb-5 sticky top-16 z-30 shadow-md" aria-label="Bảng giám sát thời gian và độ tin cậy">
-    <div class="flex flex-wrap justify-between items-center gap-4">
+  <!-- 2-Column Split Exam Workspace: Questions Left, Proctoring HUD & Navigator Right -->
+  <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+    <!-- LEFT COLUMN: Violation Banner + Questions & Answers -->
+    <div class="lg:col-span-8 xl:col-span-9 order-2 lg:order-1 min-w-0">
+      <!-- Real-time Violation Alert Banner -->
+      <div id="violationAlertBox" class="hidden p-4 rounded-xl bg-rose-50 border border-rose-300 text-[#BE123C] mb-5 shadow-sm flex flex-wrap items-center justify-between gap-2" role="alert">
+        <strong id="violationAlertText" class="text-sm">Cảnh báo vi phạm quy chế phòng thi!</strong>
+        <span class="px-2.5 py-0.5 rounded bg-[#BE123C] text-white text-xs font-bold">Đã ghi nhật ký</span>
+      </div>
+
+      <!-- Exam Paper Content -->
+      <div id="examPaperContent" class="{% if exam.enable_fullscreen %}exam-paper-blurred{% endif %}">
+        <form id="examSubmitForm" action="{{ url_for('main.submit_exam', submission_id=submission.id) }}" method="POST" class="space-y-4">
+          {% for q in questions %}
+          {% set q_num = loop.index %}
+          {% set qtype = (q.question_type or 'mcq') %}
+          {% set saved_val = saved_answers.get(q.id|string, '') %}
+          <fieldset id="q-card-{{ q.id }}" class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-xs question-card-item scroll-mt-20" data-qid="{{ q.id }}" data-qtype="{{ qtype }}">
+            <legend class="sr-only">Câu {{ loop.index }}: {{ q.content }}</legend>
+            <div class="flex flex-wrap justify-between items-start gap-2 mb-3">
+              <div>
+                <span class="inline-block px-2.5 py-0.5 rounded-md text-xs font-bold mb-1.5 {% if qtype == 'true_false' %}bg-amber-50 text-amber-800 border border-amber-200{% else %}bg-blue-50 text-[#0B4FD8] border border-blue-200{% endif %}">
+                  {% if qtype == 'true_false' %}Phần II • Đúng / Sai 4 ý (a, b, c, d){% else %}Phần I • Trắc nghiệm 4 lựa chọn{% endif %}
+                </span>
+                <h2 class="text-base font-bold text-slate-900 leading-relaxed">Câu {{ loop.index }}. {{ q.content }}</h2>
+              </div>
+              <span class="px-2.5 py-0.5 rounded-md bg-slate-100 text-slate-700 font-mono text-xs font-bold shrink-0">{{ q.points }} điểm</span>
+            </div>
+
+            {% if qtype == 'true_false' %}
+            {% set saved_tf = (saved_val.split(',') if saved_val else ['', '', '', '']) %}
+            <div class="overflow-x-auto rounded-xl border border-slate-200">
+              <table class="clay-doc-table">
+                <thead>
+                  <tr>
+                    <th scope="col">Mệnh đề / Phát biểu</th>
+                    <th scope="col" class="text-center w-[96px]">Đúng</th>
+                    <th scope="col" class="text-center w-[96px]">Sai</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {% for code, text, idx in [('a', q.option_a, 0), ('b', q.option_b, 1), ('c', q.option_c, 2), ('d', q.option_d, 3)] %}
+                  {% set cur_choice = saved_tf[idx] if idx < saved_tf|length else '' %}
+                  <tr>
+                    <td class="text-slate-800"><strong>{{ code }})</strong> {{ text }}</td>
+                    <td class="p-0 text-center">
+                      <label class="flex items-center justify-center min-h-[44px] w-full cursor-pointer">
+                        <input class="exam-answer-input w-5 h-5 accent-[#0B4FD8] cursor-pointer" type="radio" name="question_{{ q.id }}_{{ code }}" value="D" data-qid="{{ q.id }}" {% if cur_choice == 'D' %}checked{% endif %}>
+                        <span class="sr-only">Câu {{ q_num }} ý {{ code }}: Đúng</span>
+                      </label>
+                    </td>
+                    <td class="p-0 text-center">
+                      <label class="flex items-center justify-center min-h-[44px] w-full cursor-pointer">
+                        <input class="exam-answer-input w-5 h-5 accent-[#0B4FD8] cursor-pointer" type="radio" name="question_{{ q.id }}_{{ code }}" value="S" data-qid="{{ q.id }}" {% if cur_choice == 'S' %}checked{% endif %}>
+                        <span class="sr-only">Câu {{ q_num }} ý {{ code }}: Sai</span>
+                      </label>
+                    </td>
+                  </tr>
+                  {% endfor %}
+                </tbody>
+              </table>
+            </div>
+            {% else %}
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5">
+              {% for opt_key, opt_val in [('A', q.option_a), ('B', q.option_b), ('C', q.option_c), ('D', q.option_d)] %}
+              <label class="exam-choice-card min-h-[48px] p-3.5 rounded-xl border border-slate-300 bg-slate-50 hover:border-[#0B4FD8] hover:bg-blue-50/40 flex items-center gap-3 cursor-pointer text-sm text-slate-800 transition">
+                <input class="exam-answer-input w-5 h-5 accent-[#0B4FD8] cursor-pointer shrink-0" type="radio" name="question_{{ q.id }}" value="{{ opt_key }}" data-qid="{{ q.id }}" {% if saved_val == opt_key %}checked{% endif %}>
+                <span><strong>{{ opt_key }}.</strong> {{ opt_val }}</span>
+              </label>
+              {% endfor %}
+            </div>
+            {% endif %}
+          </fieldset>
+          {% else %}
+          <div class="bg-white rounded-2xl border border-slate-200 p-6 text-center">
+            <p class="text-sm text-slate-600">Đề kiểm tra này hiện chưa có câu hỏi nào.</p>
+          </div>
+          {% endfor %}
+
+          <div class="bg-white rounded-2xl border border-slate-200 p-5 flex flex-wrap justify-between items-center gap-4 shadow-sm">
+            <p class="text-sm text-slate-600">
+              Hệ thống tự động lưu đáp án mỗi khi bạn chọn. Hãy kiểm tra kỹ trước khi nộp bài.
+            </p>
+            <button type="submit" class="clay-btn clay-btn-primary" id="manualSubmitBtn">
+              Nộp Bài Kiểm Tra →
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- RIGHT COLUMN: Sticky Compact Proctoring HUD + Question Navigator -->
+    <aside id="proctoringHud" class="lg:col-span-4 xl:col-span-3 order-1 lg:order-2 lg:sticky lg:top-20 bg-white/95 backdrop-blur-md rounded-2xl border-2 border-[#0B4FD8] p-4 shadow-md space-y-4" aria-label="Bảng giám sát thời gian và điều hướng câu hỏi">
       <div>
-        <div class="flex flex-wrap items-center gap-2">
-          <span class="px-2.5 py-0.5 rounded-md bg-rose-600 text-white font-mono text-xs font-bold">PROCTORING v2.0</span>
-          <h1 class="font-display text-xl font-extrabold text-slate-900">{{ exam.title }}</h1>
+        <div class="flex items-center gap-2 mb-1.5">
+          <span class="px-2 py-0.5 rounded-md bg-rose-600 text-white font-mono text-[11px] font-bold shrink-0">PROCTORING v2.0</span>
+          <span id="autosaveStatus" aria-live="polite" class="text-[11px] text-[#047857] font-semibold truncate">Tự động lưu đáp án</span>
         </div>
-        <div class="flex flex-wrap items-center gap-4 text-xs text-slate-600 mt-1">
-          <span>{{ current_user.full_name }} (<code class="font-mono">{{ current_user.username }}</code>)</span>
-          <span id="autosaveStatus" aria-live="polite" class="text-[#047857] font-semibold">Tự động lưu đáp án</span>
+        <h1 class="font-display text-base font-extrabold text-slate-900 leading-snug">{{ exam.title }}</h1>
+        <div class="text-xs text-slate-600 mt-1 truncate">
+          {{ current_user.full_name }} (<code class="font-mono">{{ current_user.username }}</code>)
         </div>
       </div>
 
-      <div class="flex flex-wrap items-center gap-2.5">
-        <div class="px-3.5 py-2 rounded-xl bg-slate-50 border border-slate-200 text-center">
-          <div class="text-xs font-bold text-slate-600">ĐỘ TIN CẬY</div>
+      <div class="grid grid-cols-3 gap-2">
+        <div class="px-2 py-2 rounded-xl bg-slate-50 border border-slate-200 text-center">
+          <div class="text-[10px] font-bold text-slate-600 uppercase">Độ tin cậy</div>
           {% set init_trust = [0, (100 - (submission.violations_count * 100 // exam.max_violations))]|max %}
-          <div class="text-lg font-extrabold font-mono tabular-nums {% if init_trust >= 70 %}text-emerald-600{% elif init_trust >= 40 %}text-amber-600{% else %}text-rose-600{% endif %}" id="integrityScoreBadge">
+          <div class="text-base font-extrabold font-mono tabular-nums mt-0.5 {% if init_trust >= 70 %}text-emerald-600{% elif init_trust >= 40 %}text-amber-600{% else %}text-rose-600{% endif %}" id="integrityScoreBadge">
             {{ init_trust }}%
           </div>
         </div>
 
-        <div class="px-3.5 py-2 rounded-xl bg-rose-50 border border-rose-200 text-center">
-          <div class="text-xs font-bold text-[#BE123C]">VI PHẠM</div>
-          <div class="text-lg font-extrabold text-[#BE123C] font-mono tabular-nums" id="violationCounter">
-            {{ submission.violations_count }} / {{ exam.max_violations }}
+        <div class="px-2 py-2 rounded-xl bg-rose-50 border border-rose-200 text-center">
+          <div class="text-[10px] font-bold text-[#BE123C] uppercase">Vi phạm</div>
+          <div class="text-base font-extrabold text-[#BE123C] font-mono tabular-nums mt-0.5" id="violationCounter">
+            {{ submission.violations_count }}/{{ exam.max_violations }}
           </div>
         </div>
 
-        <div class="px-3.5 py-2 rounded-xl bg-blue-50 border border-blue-200 text-center">
-          <div class="text-xs font-bold text-[#004FB2]">CÒN LẠI</div>
-          <div class="text-lg font-extrabold text-[#004FB2] font-mono tabular-nums" id="examTimer">--:--</div>
+        <div class="px-2 py-2 rounded-xl bg-blue-50 border border-blue-200 text-center">
+          <div class="text-[10px] font-bold text-[#004FB2] uppercase">Còn lại</div>
+          <div class="text-base font-extrabold text-[#004FB2] font-mono tabular-nums mt-0.5" id="examTimer">--:--</div>
         </div>
       </div>
-    </div>
 
-    {% if questions %}
-    <div class="flex flex-wrap items-center justify-between gap-2 mt-3 pt-3 border-t border-slate-200">
-      <nav aria-label="Điều hướng nhanh câu hỏi" class="flex flex-wrap gap-1.5" id="questionNavPills">
-        {% for q in questions %}
-        {% set q_ans = saved_answers.get(q.id|string, '') %}
-        <a href="#q-card-{{ q.id }}" id="q-pill-{{ q.id }}" class="q-nav-pill {% if q_ans and q_ans != ',,,' %}answered{% endif %}" aria-label="Câu {{ loop.index }}">
-          {{ loop.index }}
-        </a>
-        {% endfor %}
-      </nav>
-      <div class="text-xs font-semibold text-slate-600">
-        Đã trả lời: <span id="answeredCountText" class="text-[#0B4FD8] font-bold font-mono">0</span> / {{ questions|length }} câu
-      </div>
-    </div>
-    {% endif %}
-  </section>
-
-  <!-- Real-time Violation Alert Banner -->
-  <div id="violationAlertBox" class="hidden p-4 rounded-xl bg-rose-50 border border-rose-300 text-[#BE123C] mb-5 shadow-sm flex flex-wrap items-center justify-between gap-2" role="alert">
-    <strong id="violationAlertText" class="text-sm">Cảnh báo vi phạm quy chế phòng thi!</strong>
-    <span class="px-2.5 py-0.5 rounded bg-[#BE123C] text-white text-xs font-bold">Đã ghi nhật ký</span>
-  </div>
-
-  <!-- Exam Paper Content -->
-  <div id="examPaperContent" class="{% if exam.enable_fullscreen %}exam-paper-blurred{% endif %}">
-    <form id="examSubmitForm" action="{{ url_for('main.submit_exam', submission_id=submission.id) }}" method="POST" class="space-y-4">
-      {% for q in questions %}
-      {% set q_num = loop.index %}
-      {% set qtype = (q.question_type or 'mcq') %}
-      {% set saved_val = saved_answers.get(q.id|string, '') %}
-      <fieldset id="q-card-{{ q.id }}" class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-xs question-card-item" data-qid="{{ q.id }}" data-qtype="{{ qtype }}">
-        <legend class="sr-only">Câu {{ loop.index }}: {{ q.content }}</legend>
-        <div class="flex flex-wrap justify-between items-start gap-2 mb-3">
-          <div>
-            <span class="inline-block px-2.5 py-0.5 rounded-md text-xs font-bold mb-1.5 {% if qtype == 'true_false' %}bg-amber-50 text-amber-800 border border-amber-200{% else %}bg-blue-50 text-[#0B4FD8] border border-blue-200{% endif %}">
-              {% if qtype == 'true_false' %}Phần II • Đúng / Sai 4 ý (a, b, c, d){% else %}Phần I • Trắc nghiệm 4 lựa chọn{% endif %}
-            </span>
-            <h2 class="text-base font-bold text-slate-900 leading-relaxed">Câu {{ loop.index }}. {{ q.content }}</h2>
-          </div>
-          <span class="px-2.5 py-0.5 rounded-md bg-slate-100 text-slate-700 font-mono text-xs font-bold shrink-0">{{ q.points }} điểm</span>
+      {% if questions %}
+      <div class="pt-3 border-t border-slate-200">
+        <div class="flex items-center justify-between gap-2 mb-2.5">
+          <span class="text-xs font-extrabold text-slate-800 uppercase tracking-wide">Danh sách câu hỏi</span>
+          <span class="text-xs font-semibold text-slate-600">
+            <span id="answeredCountText" class="text-[#0B4FD8] font-bold font-mono">0</span>/{{ questions|length }} câu
+          </span>
         </div>
-
-        {% if qtype == 'true_false' %}
-        {% set saved_tf = (saved_val.split(',') if saved_val else ['', '', '', '']) %}
-        <div class="overflow-x-auto rounded-xl border border-slate-200">
-          <table class="clay-doc-table">
-            <thead>
-              <tr>
-                <th scope="col">Mệnh đề / Phát biểu</th>
-                <th scope="col" class="text-center w-[96px]">Đúng</th>
-                <th scope="col" class="text-center w-[96px]">Sai</th>
-              </tr>
-            </thead>
-            <tbody>
-              {% for code, text, idx in [('a', q.option_a, 0), ('b', q.option_b, 1), ('c', q.option_c, 2), ('d', q.option_d, 3)] %}
-              {% set cur_choice = saved_tf[idx] if idx < saved_tf|length else '' %}
-              <tr>
-                <td class="text-slate-800"><strong>{{ code }})</strong> {{ text }}</td>
-                <td class="p-0 text-center">
-                  <label class="flex items-center justify-center min-h-[44px] w-full cursor-pointer">
-                    <input class="exam-answer-input w-5 h-5 accent-[#0B4FD8] cursor-pointer" type="radio" name="question_{{ q.id }}_{{ code }}" value="D" data-qid="{{ q.id }}" {% if cur_choice == 'D' %}checked{% endif %}>
-                    <span class="sr-only">Câu {{ q_num }} ý {{ code }}: Đúng</span>
-                  </label>
-                </td>
-                <td class="p-0 text-center">
-                  <label class="flex items-center justify-center min-h-[44px] w-full cursor-pointer">
-                    <input class="exam-answer-input w-5 h-5 accent-[#0B4FD8] cursor-pointer" type="radio" name="question_{{ q.id }}_{{ code }}" value="S" data-qid="{{ q.id }}" {% if cur_choice == 'S' %}checked{% endif %}>
-                    <span class="sr-only">Câu {{ q_num }} ý {{ code }}: Sai</span>
-                  </label>
-                </td>
-              </tr>
-              {% endfor %}
-            </tbody>
-          </table>
-        </div>
-        {% else %}
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5">
-          {% for opt_key, opt_val in [('A', q.option_a), ('B', q.option_b), ('C', q.option_c), ('D', q.option_d)] %}
-          <label class="exam-choice-card min-h-[48px] p-3.5 rounded-xl border border-slate-300 bg-slate-50 hover:border-[#0B4FD8] hover:bg-blue-50/40 flex items-center gap-3 cursor-pointer text-sm text-slate-800 transition">
-            <input class="exam-answer-input w-5 h-5 accent-[#0B4FD8] cursor-pointer shrink-0" type="radio" name="question_{{ q.id }}" value="{{ opt_key }}" data-qid="{{ q.id }}" {% if saved_val == opt_key %}checked{% endif %}>
-            <span><strong>{{ opt_key }}.</strong> {{ opt_val }}</span>
-          </label>
+        <nav aria-label="Điều hướng nhanh câu hỏi" class="grid grid-cols-5 sm:grid-cols-6 lg:grid-cols-5 gap-1.5 max-h-[300px] overflow-y-auto pr-0.5" id="questionNavPills">
+          {% for q in questions %}
+          {% set q_ans = saved_answers.get(q.id|string, '') %}
+          <a href="#q-card-{{ q.id }}" id="q-pill-{{ q.id }}" class="q-nav-pill w-full {% if q_ans and q_ans != ',,,' %}answered{% endif %}" aria-label="Câu {{ loop.index }}">
+            {{ loop.index }}
+          </a>
           {% endfor %}
-        </div>
-        {% endif %}
-      </fieldset>
-      {% else %}
-      <div class="bg-white rounded-2xl border border-slate-200 p-6 text-center">
-        <p class="text-sm text-slate-600">Đề kiểm tra này hiện chưa có câu hỏi nào.</p>
+        </nav>
       </div>
-      {% endfor %}
+      {% endif %}
 
-      <div class="bg-white rounded-2xl border border-slate-200 p-5 flex flex-wrap justify-between items-center gap-4 shadow-sm">
-        <p class="text-sm text-slate-600">
-          Hệ thống tự động lưu đáp án mỗi khi bạn chọn. Hãy kiểm tra kỹ trước khi nộp bài.
-        </p>
-        <button type="submit" class="clay-btn clay-btn-primary" id="manualSubmitBtn">
+      <div class="pt-3 border-t border-slate-200">
+        <button type="submit" form="examSubmitForm" class="clay-btn clay-btn-primary w-full clay-btn-sm">
           Nộp Bài Kiểm Tra →
         </button>
       </div>
-    </form>
+    </aside>
+
   </div>
 </div>
 {% endif %}

@@ -7,16 +7,19 @@ import random
 from datetime import datetime
 from flask import (
     Blueprint, render_template, redirect, url_for, flash, 
-    request, jsonify, current_app, send_from_directory, abort, Response
+    request, jsonify, current_app, send_from_directory, send_file, abort, Response
 )
 from flask_login import login_required, current_user
+from sqlalchemy import func
 from sqlalchemy.exc import IntegrityError
+from sqlalchemy.orm import joinedload, selectinload
 from werkzeug.utils import secure_filename
 
 from app.models import (
     db, User, Classroom, Course, Lesson, Material, 
     Exam, Question, ExamSubmission, ProctoringLog, GameScore,
-    ForumPost, ForumPostLike, ForumReply, ForumReplyRating, ArenaProfile
+    ForumPost, ForumPostLike, ForumReply, ForumReplyRating, ArenaProfile,
+    ClassroomJoinRequest
 )
 from app.auth import admin_required, teacher_required
 from app.utils import (
@@ -30,6 +33,25 @@ from app.utils import (
 main_bp = Blueprint('main', __name__)
 
 PUBLIC_CLASS_CODE = 'PUBLIC-TIN11'
+
+# Lightweight in-process bootstrap caches (bypassed in TESTING mode) to avoid
+# running repeated check/seed round-trips to remote Supabase on every request.
+_BOOT_CACHE = {
+    'public_hub_id': None,
+    'arena_weeks': set(),
+    'sample_materials_ok': False,
+    'sample_forum_ok': False,
+}
+
+
+def _count_map(model_col, filter_col=None, filter_ids=None):
+    """Return {id: count} in a single SQL GROUP BY query to eliminate N+1 template counts."""
+    q = db.session.query(model_col, func.count()).group_by(model_col)
+    if filter_col is not None:
+        if not filter_ids:
+            return {}
+        q = q.filter(filter_col.in_(filter_ids))
+    return {row[0]: int(row[1]) for row in q.all()}
 
 
 def _save_uploaded_poster(file_storage):
@@ -82,25 +104,37 @@ def ensure_public_hub():
     so Free Students and Class Students both get the full 7 Chủ đề & 31 Bài học
     of SGK Tin học 11 plus system chapter exams without a duplicate set of tables.
     """
-    owner = User.query.filter(User.role.in_(['teacher', 'admin'])).first()
+    is_testing = bool(current_app.config.get('TESTING'))
+    if not is_testing and _BOOT_CACHE['public_hub_id']:
+        cached_pub = db.session.get(Classroom, _BOOT_CACHE['public_hub_id'])
+        if cached_pub and cached_pub.code == PUBLIC_CLASS_CODE:
+            return cached_pub
+        _BOOT_CACHE['public_hub_id'] = None
+
     pub = Classroom.query.filter_by(code=PUBLIC_CLASS_CODE).first()
     if pub:
         # Auto-upgrade legacy 4-topic hub to the full 7 Chủ đề & 31 Bài học if needed
-        existing_courses = pub.courses.all()
-        if len(existing_courses) < 7 and owner:
-            has_user_materials = any(
-                l.materials.count() > 0
-                for c in existing_courses
-                for l in c.lessons.all()
-            )
-            if not has_user_materials:
-                for old_c in existing_courses:
-                    db.session.delete(old_c)
-                db.session.flush()
-                _populate_public_curriculum(pub, owner)
-                db.session.commit()
+        existing_count = db.session.query(func.count(Course.id)).filter(Course.classroom_id == pub.id).scalar() or 0
+        if existing_count < 7:
+            owner = User.query.filter(User.role.in_(['teacher', 'admin'])).first()
+            if owner:
+                existing_courses = pub.courses.all()
+                lesson_ids = [l.id for c in existing_courses for l in c.lessons.all()]
+                has_user_materials = (
+                    bool(lesson_ids)
+                    and (db.session.query(func.count(Material.id)).filter(Material.lesson_id.in_(lesson_ids)).scalar() or 0) > 0
+                )
+                if not has_user_materials:
+                    for old_c in existing_courses:
+                        db.session.delete(old_c)
+                    db.session.flush()
+                    _populate_public_curriculum(pub, owner)
+                    db.session.commit()
+        if not is_testing:
+            _BOOT_CACHE['public_hub_id'] = pub.id
         return pub
 
+    owner = User.query.filter(User.role.in_(['teacher', 'admin'])).first()
     if not owner:
         return None
 
@@ -148,13 +182,15 @@ def ensure_public_hub():
         db.session.commit()
     except IntegrityError:
         db.session.rollback()
-        return Classroom.query.filter_by(code=PUBLIC_CLASS_CODE).first()
+        pub = Classroom.query.filter_by(code=PUBLIC_CLASS_CODE).first()
+    if pub and not is_testing:
+        _BOOT_CACHE['public_hub_id'] = pub.id
     return pub
 
 
-def get_student_accessible_classes(user):
+def get_student_accessible_classes(user, pub_hub=None):
     """Return enrolled classrooms + the public system hub"""
-    pub = ensure_public_hub()
+    pub = pub_hub if pub_hub is not None else ensure_public_hub()
     enrolled = list(user.enrolled_classes)
     if pub and pub not in enrolled:
         return enrolled + [pub]
@@ -194,10 +230,20 @@ def index():
 def admin_dashboard():
     ensure_public_hub()
     users = User.query.order_by(User.created_at.desc()).all()
-    classrooms = Classroom.query.all()
+    classrooms = Classroom.query.options(joinedload(Classroom.teacher)).all()
     exams = Exam.query.order_by(Exam.created_at.desc()).all()
-    recent_violations = ProctoringLog.query.order_by(ProctoringLog.timestamp.desc()).limit(8).all()
-    
+    recent_violations = (
+        ProctoringLog.query
+        .options(
+            joinedload(ProctoringLog.submission).joinedload(ExamSubmission.student),
+            joinedload(ProctoringLog.submission).joinedload(ExamSubmission.exam),
+        )
+        .order_by(ProctoringLog.timestamp.desc())
+        .limit(8)
+        .all()
+    )
+    pending_requests_count = ClassroomJoinRequest.query.filter_by(status='pending').count()
+
     stats = {
         'total_users': len(users),
         'total_teachers': sum(1 for u in users if u.role == 'teacher'),
@@ -205,10 +251,11 @@ def admin_dashboard():
         'total_classes': len(classrooms),
         'total_exams': len(exams),
         'open_exams': sum(1 for e in exams if e.is_published),
-        'total_courses': Course.query.count(),
-        'total_lessons': Lesson.query.count(),
-        'total_violations': ProctoringLog.query.count(),
-        'auto_locked_count': ExamSubmission.query.filter_by(status='auto_submitted_violation').count()
+        'total_courses': db.session.query(func.count(Course.id)).scalar() or 0,
+        'total_lessons': db.session.query(func.count(Lesson.id)).scalar() or 0,
+        'total_violations': db.session.query(func.count(ProctoringLog.id)).scalar() or 0,
+        'auto_locked_count': db.session.query(func.count(ExamSubmission.id)).filter(ExamSubmission.status == 'auto_submitted_violation').scalar() or 0,
+        'pending_requests': pending_requests_count,
     }
     return render_template('dashboard/admin.html', stats=stats, users=users[:8], exams=exams[:6], recent_violations=recent_violations)
 
@@ -222,33 +269,79 @@ def teacher_dashboard():
         Classroom.teacher_id == current_user.id,
         Classroom.code != PUBLIC_CLASS_CODE
     ).order_by(Classroom.created_at.desc()).all()
-    my_exams = Exam.query.join(Classroom).filter(
-        Exam.teacher_id == current_user.id,
-        Classroom.code != PUBLIC_CLASS_CODE
-    ).order_by(Exam.created_at.desc()).all()
-    
+    my_class_ids = [c.id for c in my_classrooms]
+
+    my_exams = (
+        Exam.query
+        .options(joinedload(Exam.classroom))
+        .join(Classroom)
+        .filter(Exam.teacher_id == current_user.id, Classroom.code != PUBLIC_CLASS_CODE)
+        .order_by(Exam.created_at.desc())
+        .all()
+    )
+    my_exam_ids = [e.id for e in my_exams]
+
     recent_submissions = (
         ExamSubmission.query
+        .options(joinedload(ExamSubmission.student), joinedload(ExamSubmission.exam))
         .join(Exam)
         .filter(Exam.teacher_id == current_user.id)
         .order_by(ExamSubmission.started_at.desc())
         .limit(8)
         .all()
     )
+
+    pending_requests = (
+        ClassroomJoinRequest.query
+        .options(joinedload(ClassroomJoinRequest.student), joinedload(ClassroomJoinRequest.classroom))
+        .filter(ClassroomJoinRequest.classroom_id.in_(my_class_ids), ClassroomJoinRequest.status == 'pending')
+        .order_by(ClassroomJoinRequest.requested_at.asc())
+        .all()
+    ) if my_class_ids else []
+
+    my_courses = (
+        Course.query
+        .options(joinedload(Course.classroom))
+        .filter(Course.classroom_id.in_(my_class_ids))
+        .order_by(Course.id.desc())
+        .all()
+    ) if my_class_ids else []
+    my_course_ids = [c.id for c in my_courses]
+
+    # Batch count maps (eliminates N+1 template queries)
+    from app.models import classroom_students
+    class_student_counts = _count_map(classroom_students.c.classroom_id, classroom_students.c.classroom_id, my_class_ids)
+    class_exam_counts = _count_map(Exam.classroom_id, Exam.classroom_id, my_class_ids)
+    class_course_counts = _count_map(Course.classroom_id, Course.classroom_id, my_class_ids)
+    course_lesson_counts = _count_map(Lesson.course_id, Lesson.course_id, my_course_ids)
+    exam_q_counts = _count_map(Question.exam_id, Question.exam_id, my_exam_ids)
+    exam_sub_counts = _count_map(ExamSubmission.exam_id, ExamSubmission.exam_id, my_exam_ids)
+
     teacher_stats = {
         'total_classes': len(my_classrooms),
+        'total_courses': len(my_courses),
+        'total_lessons': sum(course_lesson_counts.values()),
         'total_exams': len(my_exams),
         'open_exams': sum(1 for e in my_exams if e.is_published),
         'total_submissions': len(recent_submissions),
-        'violation_cases': sum(1 for s in recent_submissions if (s.violations_count or 0) > 0)
+        'violation_cases': sum(1 for s in recent_submissions if (s.violations_count or 0) > 0),
+        'pending_requests': len(pending_requests),
     }
-    
+
     return render_template(
         'dashboard/teacher.html',
         classrooms=my_classrooms,
+        courses=my_courses[:6],
         exams=my_exams,
         submissions=recent_submissions,
-        teacher_stats=teacher_stats
+        pending_requests=pending_requests,
+        teacher_stats=teacher_stats,
+        class_student_counts=class_student_counts,
+        class_exam_counts=class_exam_counts,
+        class_course_counts=class_course_counts,
+        course_lesson_counts=course_lesson_counts,
+        exam_q_counts=exam_q_counts,
+        exam_sub_counts=exam_sub_counts,
     )
 
 
@@ -257,14 +350,26 @@ def teacher_dashboard():
 def student_dashboard():
     pub_hub = ensure_public_hub()
     enrolled_classes = list(current_user.enrolled_classes)
-    my_submissions = ExamSubmission.query.filter_by(student_id=current_user.id).order_by(ExamSubmission.started_at.desc()).all()
+    enrolled_ids = {c.id for c in enrolled_classes}
+    my_submissions = (
+        ExamSubmission.query
+        .options(joinedload(ExamSubmission.exam))
+        .filter_by(student_id=current_user.id)
+        .order_by(ExamSubmission.started_at.desc())
+        .all()
+    )
     user_submissions = {s.exam_id: s for s in my_submissions}
-    
-    accessible_classes = get_student_accessible_classes(current_user)
+
+    accessible_classes = get_student_accessible_classes(current_user, pub_hub=pub_hub)
     class_ids = [c.id for c in accessible_classes]
     available_exams = []
     if class_ids:
-        available_exams = Exam.query.filter(Exam.classroom_id.in_(class_ids), Exam.is_published == True).order_by(Exam.created_at.desc()).all()
+        available_exams = (
+            Exam.query
+            .filter(Exam.classroom_id.in_(class_ids), Exam.is_published == True)
+            .order_by(Exam.created_at.desc())
+            .all()
+        )
 
     completed_subs = [s for s in my_submissions if s.status in ('submitted', 'auto_submitted_violation')]
     avg_score_10 = 0.0
@@ -278,6 +383,32 @@ def student_dashboard():
     lb_data = _build_weekly_leaderboard(class_id=None, mode_filter='ALL', viewer_user=current_user)
     public_courses = Course.query.filter_by(classroom_id=pub_hub.id).order_by(Course.id.asc()).all() if pub_hub else []
 
+    # Enrollment approval status & discoverable teacher classrooms
+    my_join_requests = (
+        ClassroomJoinRequest.query
+        .options(joinedload(ClassroomJoinRequest.classroom).joinedload(Classroom.teacher))
+        .filter(ClassroomJoinRequest.student_id == current_user.id, ClassroomJoinRequest.status.in_(['pending', 'rejected']))
+        .order_by(ClassroomJoinRequest.requested_at.desc())
+        .all()
+    )
+    req_by_class = {r.classroom_id: r for r in my_join_requests}
+    discoverable_classes = (
+        Classroom.query
+        .options(joinedload(Classroom.teacher))
+        .filter(Classroom.code != PUBLIC_CLASS_CODE)
+        .order_by(Classroom.created_at.desc())
+        .limit(12)
+        .all()
+    )
+    discoverable_classes = [c for c in discoverable_classes if c.id not in enrolled_ids]
+
+    # Batch counts to prevent N+1 queries in template
+    course_lesson_counts = _count_map(Lesson.course_id, Lesson.course_id, [c.id for c in public_courses[:4]])
+    exam_q_counts = _count_map(Question.exam_id, Question.exam_id, [e.id for e in available_exams])
+    enrolled_class_ids = [c.id for c in enrolled_classes]
+    class_course_counts = _count_map(Course.classroom_id, Course.classroom_id, enrolled_class_ids)
+    class_exam_counts = _count_map(Exam.classroom_id, Exam.classroom_id, enrolled_class_ids)
+
     return render_template(
         'dashboard/student.html',
         classrooms=enrolled_classes,
@@ -290,11 +421,18 @@ def student_dashboard():
         pending_exams_count=pending_exams_count,
         arena_top5=lb_data['entries'][:5],
         my_arena_stats=lb_data['my_stats'],
-        week_label=lb_data['week_label']
+        week_label=lb_data['week_label'],
+        my_join_requests=my_join_requests,
+        discoverable_classes=discoverable_classes,
+        req_by_class=req_by_class,
+        course_lesson_counts=course_lesson_counts,
+        exam_q_counts=exam_q_counts,
+        class_course_counts=class_course_counts,
+        class_exam_counts=class_exam_counts,
     )
 
 
-# ----------------- CLASSROOMS -----------------
+# ----------------- CLASSROOMS & ENROLLMENT APPROVAL -----------------
 
 @main_bp.route('/classrooms/create', methods=['POST'])
 @login_required
@@ -302,11 +440,11 @@ def student_dashboard():
 def create_classroom():
     name = request.form.get('name', '').strip()
     description = request.form.get('description', '').strip()
-    
+
     if not name:
         flash('Vui lòng nhập tên lớp học.', 'warning')
         return redirect(url_for('main.teacher_dashboard'))
-        
+
     code = f"TIN11-{uuid.uuid4().hex[:4].upper()}"
     new_class = Classroom(
         name=name,
@@ -323,21 +461,86 @@ def create_classroom():
 @main_bp.route('/classrooms/<int:class_id>')
 @login_required
 def classroom_detail(class_id):
-    classroom = Classroom.query.get_or_404(class_id)
+    classroom = Classroom.query.options(joinedload(Classroom.teacher)).get_or_404(class_id)
     if (
         classroom.code != PUBLIC_CLASS_CODE
         and not current_user.is_admin
         and current_user.id != classroom.teacher_id
         and classroom not in current_user.enrolled_classes
     ):
-        flash('Bạn chưa tham gia lớp học này!', 'warning')
+        flash('Bạn chưa được duyệt tham gia lớp học này!', 'warning')
         return redirect(url_for('main.student_dashboard'))
-        
+
     courses = classroom.courses.order_by(Course.id.asc()).all()
     exams = classroom.exams.order_by(Exam.created_at.desc()).all()
     students = classroom.students.all()
-    
-    return render_template('classrooms/detail.html', classroom=classroom, courses=courses, exams=exams, students=students)
+    pending_requests = []
+    if current_user.is_admin or current_user.id == classroom.teacher_id:
+        pending_requests = (
+            ClassroomJoinRequest.query
+            .options(joinedload(ClassroomJoinRequest.student))
+            .filter_by(classroom_id=classroom.id, status='pending')
+            .order_by(ClassroomJoinRequest.requested_at.asc())
+            .all()
+        )
+    course_lesson_counts = _count_map(Lesson.course_id, Lesson.course_id, [c.id for c in courses])
+    exam_q_counts = _count_map(Question.exam_id, Question.exam_id, [e.id for e in exams])
+    can_manage_class = current_user.is_admin or (current_user.id == classroom.teacher_id and classroom.code != PUBLIC_CLASS_CODE)
+
+    return render_template(
+        'classrooms/detail.html',
+        classroom=classroom,
+        courses=courses,
+        exams=exams,
+        students=students,
+        pending_requests=pending_requests,
+        course_lesson_counts=course_lesson_counts,
+        exam_q_counts=exam_q_counts,
+        can_manage_class=can_manage_class,
+    )
+
+
+def _submit_join_request_for_classroom(classroom):
+    """Create or re-open a pending enrollment request for current_user into classroom."""
+    if classroom.code == PUBLIC_CLASS_CODE:
+        flash('Kho học liệu chung mở tự do cho mọi học sinh, không cần duyệt.', 'info')
+        return redirect(url_for('main.lessons_list'))
+
+    if classroom in current_user.enrolled_classes:
+        flash('Bạn đã là thành viên của lớp học này rồi.', 'info')
+        return redirect(url_for('main.classroom_detail', class_id=classroom.id))
+
+    if current_user.id == classroom.teacher_id:
+        flash('Bạn là giáo viên phụ trách lớp học này.', 'info')
+        return redirect(url_for('main.classroom_detail', class_id=classroom.id))
+
+    note = (request.form.get('note') or '').strip()[:240]
+    existing_req = ClassroomJoinRequest.query.filter_by(
+        classroom_id=classroom.id,
+        student_id=current_user.id
+    ).first()
+    if existing_req:
+        if existing_req.status == 'pending':
+            flash(f'Yêu cầu tham gia lớp "{classroom.name}" của bạn đang chờ giáo viên duyệt.', 'info')
+            return redirect(url_for('main.student_dashboard'))
+        existing_req.status = 'pending'
+        existing_req.note = note
+        existing_req.requested_at = datetime.utcnow()
+        existing_req.reviewed_at = None
+        existing_req.reviewed_by_id = None
+    else:
+        db.session.add(ClassroomJoinRequest(
+            classroom_id=classroom.id,
+            student_id=current_user.id,
+            status='pending',
+            note=note,
+        ))
+    db.session.commit()
+    flash(
+        f'Đã gửi yêu cầu tham gia lớp "{classroom.name}"! Vui lòng chờ giáo viên phụ trách duyệt.',
+        'success'
+    )
+    return redirect(url_for('main.student_dashboard'))
 
 
 @main_bp.route('/classrooms/join', methods=['POST'])
@@ -347,30 +550,112 @@ def join_classroom():
     if not code:
         flash('Vui lòng nhập mã lớp học.', 'warning')
         return redirect(url_for('main.student_dashboard'))
-        
+
     classroom = Classroom.query.filter_by(code=code).first()
     if not classroom:
         flash('Mã lớp học không hợp lệ. Vui lòng kiểm tra lại.', 'danger')
         return redirect(url_for('main.student_dashboard'))
-        
-    if classroom in current_user.enrolled_classes:
-        flash('Bạn đã là thành viên của lớp học này rồi.', 'info')
-        return redirect(url_for('main.classroom_detail', class_id=classroom.id))
-        
-    classroom.students.append(current_user)
+
+    return _submit_join_request_for_classroom(classroom)
+
+
+@main_bp.route('/classrooms/<int:class_id>/request-join', methods=['POST'])
+@login_required
+def request_join_classroom(class_id):
+    classroom = Classroom.query.get_or_404(class_id)
+    return _submit_join_request_for_classroom(classroom)
+
+
+@main_bp.route('/classrooms/requests/<int:req_id>/approve', methods=['POST'])
+@login_required
+@teacher_required
+def approve_join_request(req_id):
+    join_req = ClassroomJoinRequest.query.options(
+        joinedload(ClassroomJoinRequest.classroom),
+        joinedload(ClassroomJoinRequest.student),
+    ).get_or_404(req_id)
+    classroom = join_req.classroom
+    if not current_user.is_admin and classroom.teacher_id != current_user.id:
+        abort(403)
+
+    join_req.status = 'approved'
+    join_req.reviewed_at = datetime.utcnow()
+    join_req.reviewed_by_id = current_user.id
+    if classroom not in join_req.student.enrolled_classes:
+        classroom.students.append(join_req.student)
     db.session.commit()
-    flash(f'Chúc mừng bạn đã tham gia thành công lớp "{classroom.name}"!', 'success')
+    flash(f'Đã duyệt học sinh {join_req.student.full_name} vào lớp "{classroom.name}"!', 'success')
+    next_url = request.form.get('next') or url_for('main.classroom_detail', class_id=classroom.id)
+    return redirect(next_url)
+
+
+@main_bp.route('/classrooms/requests/<int:req_id>/reject', methods=['POST'])
+@login_required
+@teacher_required
+def reject_join_request(req_id):
+    join_req = ClassroomJoinRequest.query.options(
+        joinedload(ClassroomJoinRequest.classroom),
+        joinedload(ClassroomJoinRequest.student),
+    ).get_or_404(req_id)
+    classroom = join_req.classroom
+    if not current_user.is_admin and classroom.teacher_id != current_user.id:
+        abort(403)
+
+    join_req.status = 'rejected'
+    join_req.reviewed_at = datetime.utcnow()
+    join_req.reviewed_by_id = current_user.id
+    db.session.commit()
+    flash(f'Đã từ chối yêu cầu của {join_req.student.full_name}.', 'info')
+    next_url = request.form.get('next') or url_for('main.classroom_detail', class_id=classroom.id)
+    return redirect(next_url)
+
+
+@main_bp.route('/classrooms/requests/<int:req_id>/cancel', methods=['POST'])
+@login_required
+def cancel_join_request(req_id):
+    join_req = ClassroomJoinRequest.query.get_or_404(req_id)
+    if join_req.student_id != current_user.id and not current_user.is_admin:
+        abort(403)
+    db.session.delete(join_req)
+    db.session.commit()
+    flash('Đã hủy yêu cầu tham gia lớp học.', 'info')
+    return redirect(url_for('main.student_dashboard'))
+
+
+@main_bp.route('/classrooms/<int:class_id>/students/<int:student_id>/remove', methods=['POST'])
+@login_required
+@teacher_required
+def remove_student_from_classroom(class_id, student_id):
+    classroom = Classroom.query.get_or_404(class_id)
+    if not current_user.is_admin and classroom.teacher_id != current_user.id:
+        abort(403)
+    student = User.query.get_or_404(student_id)
+    if classroom in student.enrolled_classes:
+        classroom.students.remove(student)
+    ClassroomJoinRequest.query.filter_by(classroom_id=classroom.id, student_id=student.id).delete()
+    db.session.commit()
+    flash(f'Đã mời học sinh {student.full_name} ra khỏi lớp "{classroom.name}".', 'info')
     return redirect(url_for('main.classroom_detail', class_id=classroom.id))
 
 
 # ----------------- COURSES & LESSONS -----------------
+
+def _can_edit_course(user, course):
+    if user.is_admin:
+        return True
+    if not user.is_teacher:
+        return False
+    return course.classroom.code != PUBLIC_CLASS_CODE and (
+        course.teacher_id == user.id or course.classroom.teacher_id == user.id
+    )
+
 
 @main_bp.route('/classrooms/<int:class_id>/courses/create', methods=['POST'])
 @login_required
 @teacher_required
 def create_course(class_id):
     classroom = Classroom.query.get_or_404(class_id)
-    if not current_user.is_admin and classroom.teacher_id != current_user.id and classroom.code != PUBLIC_CLASS_CODE:
+    if not current_user.is_admin and (classroom.teacher_id != current_user.id or classroom.code == PUBLIC_CLASS_CODE):
         abort(403)
         
     title = request.form.get('title', '').strip()
@@ -382,7 +667,7 @@ def create_course(class_id):
 
     if not title:
         flash('Tiêu đề khoá học không được để trống.', 'warning')
-        return redirect(url_for('main.classroom_detail', class_id=class_id))
+        return redirect(request.form.get('next') or url_for('main.classroom_detail', class_id=class_id))
         
     course = Course(
         title=title,
@@ -394,15 +679,15 @@ def create_course(class_id):
     db.session.add(course)
     db.session.commit()
     flash(f'Khoá học "{title}" đã được tạo thành công!', 'success')
-    return redirect(url_for('main.course_detail', course_id=course.id))
+    return redirect(request.form.get('next') or url_for('main.course_detail', course_id=course.id))
 
 
 @main_bp.route('/courses/<int:course_id>/edit', methods=['POST'])
 @login_required
 @teacher_required
 def edit_course(course_id):
-    course = Course.query.get_or_404(course_id)
-    if not current_user.is_admin and course.teacher_id != current_user.id and course.classroom.code != PUBLIC_CLASS_CODE:
+    course = Course.query.options(joinedload(Course.classroom)).get_or_404(course_id)
+    if not _can_edit_course(current_user, course):
         abort(403)
 
     title = request.form.get('title', '').strip()
@@ -420,23 +705,49 @@ def edit_course(course_id):
 
     db.session.commit()
     flash(f'Đã cập nhật chủ đề "{course.title}" thành công!', 'success')
-    return redirect(url_for('main.course_detail', course_id=course.id))
+    return redirect(request.form.get('next') or url_for('main.course_detail', course_id=course.id))
+
+
+@main_bp.route('/courses/<int:course_id>/delete', methods=['POST'])
+@login_required
+@teacher_required
+def delete_course(course_id):
+    course = Course.query.options(joinedload(Course.classroom)).get_or_404(course_id)
+    if not _can_edit_course(current_user, course):
+        abort(403)
+    class_id = course.classroom_id
+    title = course.title
+    db.session.delete(course)
+    db.session.commit()
+    flash(f'Đã xóa chuyên đề "{title}" cùng các bài học liên quan.', 'info')
+    return redirect(request.form.get('next') or url_for('main.classroom_detail', class_id=class_id))
 
 
 @main_bp.route('/courses/<int:course_id>')
 @login_required
 def course_detail(course_id):
-    course = Course.query.get_or_404(course_id)
+    course = Course.query.options(joinedload(Course.classroom).joinedload(Classroom.teacher)).get_or_404(course_id)
+    if (
+        course.classroom.code != PUBLIC_CLASS_CODE
+        and not current_user.is_admin
+        and current_user.id != course.classroom.teacher_id
+        and course.classroom not in current_user.enrolled_classes
+    ):
+        flash('Bạn cần được giáo viên duyệt vào lớp mới xem được khóa học này!', 'warning')
+        return redirect(url_for('main.student_dashboard'))
     lessons = course.lessons.order_by(Lesson.order_index.asc()).all()
-    return render_template('courses/detail.html', course=course, lessons=lessons)
+    lesson_ids = [l.id for l in lessons]
+    material_counts = _count_map(Material.lesson_id, Material.lesson_id, lesson_ids)
+    can_edit = _can_edit_course(current_user, course)
+    return render_template('courses/detail.html', course=course, lessons=lessons, material_counts=material_counts, can_edit=can_edit)
 
 
 @main_bp.route('/courses/<int:course_id>/lessons/create', methods=['POST'])
 @login_required
 @teacher_required
 def create_lesson(course_id):
-    course = Course.query.get_or_404(course_id)
-    if not current_user.is_admin and course.teacher_id != current_user.id and course.classroom.code != PUBLIC_CLASS_CODE:
+    course = Course.query.options(joinedload(Course.classroom)).get_or_404(course_id)
+    if not _can_edit_course(current_user, course):
         abort(403)
         
     title = request.form.get('title', '').strip()
@@ -453,7 +764,7 @@ def create_lesson(course_id):
     
     if not title:
         flash('Vui lòng nhập tên bài học.', 'warning')
-        return redirect(url_for('main.course_detail', course_id=course_id))
+        return redirect(request.form.get('next') or url_for('main.course_detail', course_id=course_id))
         
     lesson = Lesson(
         course_id=course.id,
@@ -466,16 +777,16 @@ def create_lesson(course_id):
     db.session.add(lesson)
     db.session.commit()
     flash(f'Bài học "{title}" đã được thêm!', 'success')
-    return redirect(url_for('main.lesson_detail', lesson_id=lesson.id))
+    return redirect(request.form.get('next') or url_for('main.lesson_detail', lesson_id=lesson.id))
 
 
 @main_bp.route('/lessons/<int:lesson_id>/edit', methods=['POST'])
 @login_required
 @teacher_required
 def edit_lesson(lesson_id):
-    lesson = Lesson.query.get_or_404(lesson_id)
+    lesson = Lesson.query.options(joinedload(Lesson.course).joinedload(Course.classroom)).get_or_404(lesson_id)
     course = lesson.course
-    if not current_user.is_admin and course.teacher_id != current_user.id and course.classroom.code != PUBLIC_CLASS_CODE:
+    if not _can_edit_course(current_user, course):
         abort(403)
 
     title = request.form.get('title', '').strip()
@@ -503,28 +814,80 @@ def edit_lesson(lesson_id):
 
     db.session.commit()
     flash(f'Đã lưu chỉnh sửa bài học "{lesson.title}"!', 'success')
-    return redirect(url_for('main.lesson_detail', lesson_id=lesson.id))
+    return redirect(request.form.get('next') or url_for('main.lesson_detail', lesson_id=lesson.id))
 
 
 @main_bp.route('/lessons/<int:lesson_id>/delete', methods=['POST'])
 @login_required
 @teacher_required
 def delete_lesson(lesson_id):
-    lesson = Lesson.query.get_or_404(lesson_id)
+    lesson = Lesson.query.options(joinedload(Lesson.course).joinedload(Course.classroom)).get_or_404(lesson_id)
     course_id = lesson.course_id
-    if not current_user.is_admin and lesson.course.teacher_id != current_user.id and lesson.course.classroom.code != PUBLIC_CLASS_CODE:
+    if not _can_edit_course(current_user, lesson.course):
         abort(403)
     title = lesson.title
     db.session.delete(lesson)
     db.session.commit()
     flash(f'Đã xóa bài học "{title}".', 'info')
-    return redirect(url_for('main.course_detail', course_id=course_id))
+    return redirect(request.form.get('next') or url_for('main.course_detail', course_id=course_id))
+
+
+@main_bp.route('/teacher/lessons')
+@login_required
+@teacher_required
+def teacher_lessons():
+    """Trang riêng của Giáo viên để thêm / sửa / xóa chuyên đề và bài học trong các lớp mình phụ trách."""
+    if current_user.is_admin:
+        my_classrooms = Classroom.query.order_by(Classroom.created_at.desc()).all()
+    else:
+        my_classrooms = Classroom.query.filter(
+            Classroom.teacher_id == current_user.id,
+            Classroom.code != PUBLIC_CLASS_CODE
+        ).order_by(Classroom.created_at.desc()).all()
+
+    class_ids = [c.id for c in my_classrooms]
+    selected_class_id = request.args.get('class_id', type=int)
+    if selected_class_id and selected_class_id not in class_ids:
+        selected_class_id = None
+
+    filtered_class_ids = [selected_class_id] if selected_class_id else class_ids
+    courses = (
+        Course.query
+        .options(joinedload(Course.classroom))
+        .filter(Course.classroom_id.in_(filtered_class_ids))
+        .order_by(Course.classroom_id.asc(), Course.id.asc())
+        .all()
+    ) if filtered_class_ids else []
+    course_ids = [c.id for c in courses]
+    lessons = (
+        Lesson.query
+        .options(joinedload(Lesson.course))
+        .filter(Lesson.course_id.in_(course_ids))
+        .order_by(Lesson.course_id.asc(), Lesson.order_index.asc(), Lesson.id.asc())
+        .all()
+    ) if course_ids else []
+
+    lessons_by_course = {}
+    for l in lessons:
+        lessons_by_course.setdefault(l.course_id, []).append(l)
+
+    material_counts = _count_map(Material.lesson_id, Material.lesson_id, [l.id for l in lessons])
+    return render_template(
+        'dashboard/teacher_lessons.html',
+        classrooms=my_classrooms,
+        courses=courses,
+        lessons_by_course=lessons_by_course,
+        material_counts=material_counts,
+        selected_class_id=selected_class_id,
+    )
 
 
 @main_bp.route('/lessons/<int:lesson_id>')
 @login_required
 def lesson_detail(lesson_id):
-    lesson = Lesson.query.get_or_404(lesson_id)
+    lesson = Lesson.query.options(
+        joinedload(Lesson.course).joinedload(Course.classroom)
+    ).get_or_404(lesson_id)
     materials = lesson.materials.order_by(Material.uploaded_at.desc()).all()
     course_lessons = lesson.course.lessons.order_by(Lesson.order_index.asc(), Lesson.id.asc()).all()
     prev_lesson = None
@@ -536,13 +899,15 @@ def lesson_detail(lesson_id):
             if idx < len(course_lessons) - 1:
                 next_lesson = course_lessons[idx + 1]
             break
+    can_edit = _can_edit_course(current_user, lesson.course)
     return render_template(
         'courses/lesson_detail.html',
         lesson=lesson,
         materials=materials,
         course_lessons=course_lessons,
         prev_lesson=prev_lesson,
-        next_lesson=next_lesson
+        next_lesson=next_lesson,
+        can_edit=can_edit,
     )
 
 
@@ -1300,22 +1665,49 @@ def lessons_list():
     pub_hub = ensure_public_hub()
     if current_user.is_admin:
         classrooms = Classroom.query.all()
-        all_courses = Course.query.order_by(Course.id.asc()).all()
-        lessons = Lesson.query.order_by(Lesson.course_id.asc(), Lesson.order_index.asc()).all()
+        all_courses = Course.query.options(joinedload(Course.classroom)).order_by(Course.id.asc()).all()
+        lessons = (
+            Lesson.query
+            .options(joinedload(Lesson.course).joinedload(Course.classroom))
+            .order_by(Lesson.course_id.asc(), Lesson.order_index.asc())
+            .all()
+        )
     elif current_user.is_teacher:
         classrooms = Classroom.query.filter(
             (Classroom.teacher_id == current_user.id) | (Classroom.code == PUBLIC_CLASS_CODE)
         ).all()
         class_ids = [c.id for c in classrooms]
-        all_courses = Course.query.filter(Course.classroom_id.in_(class_ids)).order_by(Course.id.asc()).all() if class_ids else []
+        all_courses = (
+            Course.query.options(joinedload(Course.classroom))
+            .filter(Course.classroom_id.in_(class_ids))
+            .order_by(Course.id.asc())
+            .all()
+        ) if class_ids else []
         course_ids = [co.id for co in all_courses]
-        lessons = Lesson.query.filter(Lesson.course_id.in_(course_ids)).order_by(Lesson.course_id.asc(), Lesson.order_index.asc()).all() if course_ids else []
+        lessons = (
+            Lesson.query
+            .options(joinedload(Lesson.course).joinedload(Course.classroom))
+            .filter(Lesson.course_id.in_(course_ids))
+            .order_by(Lesson.course_id.asc(), Lesson.order_index.asc())
+            .all()
+        ) if course_ids else []
     else:
-        classrooms = get_student_accessible_classes(current_user)
+        classrooms = get_student_accessible_classes(current_user, pub_hub=pub_hub)
         class_ids = [c.id for c in classrooms]
-        all_courses = Course.query.filter(Course.classroom_id.in_(class_ids)).order_by(Course.id.asc()).all() if class_ids else []
+        all_courses = (
+            Course.query.options(joinedload(Course.classroom))
+            .filter(Course.classroom_id.in_(class_ids))
+            .order_by(Course.id.asc())
+            .all()
+        ) if class_ids else []
         course_ids = [co.id for co in all_courses]
-        lessons = Lesson.query.filter(Lesson.course_id.in_(course_ids)).order_by(Lesson.course_id.asc(), Lesson.order_index.asc()).all() if course_ids else []
+        lessons = (
+            Lesson.query
+            .options(joinedload(Lesson.course).joinedload(Course.classroom))
+            .filter(Lesson.course_id.in_(course_ids))
+            .order_by(Lesson.course_id.asc(), Lesson.order_index.asc())
+            .all()
+        ) if course_ids else []
 
     selected_class_id = request.args.get('class_id', type=int)
     selected_course_id = request.args.get('course_id', type=int)
@@ -1335,11 +1727,14 @@ def lessons_list():
             or q_low in (l.content or '').lower()
         ]
 
+    material_counts = _count_map(Material.lesson_id, Material.lesson_id, [l.id for l in lessons])
+
     return render_template(
         'courses/lessons_list.html',
         lessons=lessons,
         all_courses=all_courses,
         classrooms=classrooms,
+        material_counts=material_counts,
         selected_class_id=selected_class_id,
         selected_course_id=selected_course_id,
         search_query=search_query,
@@ -1571,9 +1966,15 @@ def get_weekly_topic_campaign():
 
 
 def ensure_arena_demo_leaderboard(pub_hub=None):
-    """Khởi tạo các đối thủ mẫu trong BXH Tuần hiện tại để bảng xếp hạng luôn sôi động."""
+    """Khởi tạo các đối thủ mẫu trong BXH Tuần hiện tại (an toàn đa tiến trình trên PostgreSQL)."""
     wk = current_iso_week_key()
+    is_testing = bool(current_app.config.get('TESTING'))
+    if not is_testing and wk in _BOOT_CACHE['arena_weeks']:
+        return
+
     if GameScore.query.filter_by(week_key=wk).count() > 0:
+        if not is_testing:
+            _BOOT_CACHE['arena_weeks'].add(wk)
         return
 
     target_class = Classroom.query.filter(Classroom.code != PUBLIC_CLASS_CODE).first() or pub_hub
@@ -1610,74 +2011,78 @@ def ensure_arena_demo_leaderboard(pub_hub=None):
         ]),
     ]
 
-    for uname, fname, email, games in demo_rivals:
-        u = User.query.filter_by(username=uname).first()
-        if not u:
-            u = User(username=uname, email=email, full_name=fname, role='student')
-            u.set_password('student123')
-            db.session.add(u)
-            db.session.flush()
-            if target_class and target_class not in u.enrolled_classes:
-                target_class.students.append(u)
-        for g_mode, t_code, sc, xp, corr, tot, combo, dur in games:
+    try:
+        for uname, fname, email, games in demo_rivals:
+            u = User.query.filter_by(username=uname).first()
+            if not u:
+                u = User(username=uname, email=email, full_name=fname, role='student')
+                u.set_password('student123')
+                db.session.add(u)
+                db.session.flush()
+                if target_class and target_class not in u.enrolled_classes:
+                    target_class.students.append(u)
+            for g_mode, t_code, sc, xp, corr, tot, combo, dur in games:
+                db.session.add(GameScore(
+                    user_id=u.id,
+                    classroom_id=class_id,
+                    game_mode=g_mode,
+                    topic_code=t_code,
+                    score=sc,
+                    xp_earned=xp,
+                    correct_count=corr,
+                    total_count=tot,
+                    max_combo=combo,
+                    duration_sec=dur,
+                    week_key=wk
+                ))
+
+        nam = User.query.filter_by(username='hs.nam').first()
+        if nam and GameScore.query.filter_by(user_id=nam.id, week_key=wk).count() == 0:
+            nam_class_id = nam.enrolled_classes[0].id if nam.enrolled_classes else class_id
             db.session.add(GameScore(
-                user_id=u.id,
-                classroom_id=class_id,
-                game_mode=g_mode,
-                topic_code=t_code,
-                score=sc,
-                xp_earned=xp,
-                correct_count=corr,
-                total_count=tot,
-                max_combo=combo,
-                duration_sec=dur,
+                user_id=nam.id,
+                classroom_id=nam_class_id,
+                game_mode='blitz',
+                topic_code='F',
+                score=980,
+                xp_earned=980,
+                correct_count=11,
+                total_count=12,
+                max_combo=4,
+                duration_sec=43,
+                week_key=wk
+            ))
+            db.session.add(GameScore(
+                user_id=nam.id,
+                classroom_id=nam_class_id,
+                game_mode='sql_puzzle',
+                topic_code='F',
+                score=720,
+                xp_earned=720,
+                correct_count=4,
+                total_count=5,
+                max_combo=4,
+                duration_sec=52,
                 week_key=wk
             ))
 
-    # Give demo student hs.nam a starting score right at Rank #4 (just behind #3)
-    nam = User.query.filter_by(username='hs.nam').first()
-    if nam and GameScore.query.filter_by(user_id=nam.id, week_key=wk).count() == 0:
-        nam_class_id = nam.enrolled_classes[0].id if nam.enrolled_classes else class_id
-        db.session.add(GameScore(
-            user_id=nam.id,
-            classroom_id=nam_class_id,
-            game_mode='blitz',
-            topic_code='F',
-            score=980,
-            xp_earned=980,
-            correct_count=11,
-            total_count=12,
-            max_combo=4,
-            duration_sec=43,
-            week_key=wk
-        ))
-        db.session.add(GameScore(
-            user_id=nam.id,
-            classroom_id=nam_class_id,
-            game_mode='sql_puzzle',
-            topic_code='F',
-            score=720,
-            xp_earned=720,
-            correct_count=4,
-            total_count=5,
-            max_combo=4,
-            duration_sec=52,
-            week_key=wk
-        ))
+        db.session.commit()
+    except IntegrityError:
+        db.session.rollback()
 
-    db.session.commit()
+    if not is_testing:
+        _BOOT_CACHE['arena_weeks'].add(wk)
 
 
 def _build_weekly_leaderboard(class_id=None, mode_filter='ALL', viewer_user=None):
     """
-    Xếp hạng BXH Tuần theo đúng tiêu chí thi đấu:
-      1. Điểm kỷ lục cao nhất (best_score giảm dần)
-      2. Thời gian hoàn thành ngắn nhất (best_duration_sec tăng dần)
-      3. Chuỗi Combo cao nhất (max_combo giảm dần)
-      4. Tổng XP tích lũy trong tuần (total_xp giảm dần)
+    Xếp hạng BXH Tuần (eager-loaded để loại bỏ N+1 queries trên Supabase).
     """
     wk = current_iso_week_key()
-    q = GameScore.query.filter_by(week_key=wk)
+    q = GameScore.query.options(
+        joinedload(GameScore.player).selectinload(User.enrolled_classes),
+        joinedload(GameScore.classroom),
+    ).filter_by(week_key=wk)
     if class_id:
         q = q.filter_by(classroom_id=class_id)
     if mode_filter in ('boss_rpg', 'space_shooter', 'blitz', 'sql_puzzle', 'memory'):
@@ -1975,15 +2380,24 @@ def exams_list():
     """Mục Đề kiểm tra: hiển thị cả Đề ôn luyện chung của hệ thống và Đề giáo viên giao về lớp"""
     pub_hub = ensure_public_hub()
     if current_user.is_admin:
-        exams = Exam.query.order_by(Exam.created_at.desc()).all()
+        exams = Exam.query.options(joinedload(Exam.classroom)).order_by(Exam.created_at.desc()).all()
         classrooms = Classroom.query.all()
     elif current_user.is_teacher:
         classrooms = Classroom.query.filter_by(teacher_id=current_user.id).all()
-        exams = Exam.query.filter_by(teacher_id=current_user.id).order_by(Exam.created_at.desc()).all()
+        exams = Exam.query.options(joinedload(Exam.classroom)).filter_by(teacher_id=current_user.id).order_by(Exam.created_at.desc()).all()
     else:
-        classrooms = get_student_accessible_classes(current_user)
+        classrooms = get_student_accessible_classes(current_user, pub_hub=pub_hub)
         class_ids = [c.id for c in classrooms]
-        exams = Exam.query.filter(Exam.classroom_id.in_(class_ids), Exam.is_published == True).order_by(Exam.created_at.desc()).all() if class_ids else []
+        exams = (
+            Exam.query.options(joinedload(Exam.classroom))
+            .filter(Exam.classroom_id.in_(class_ids), Exam.is_published == True)
+            .order_by(Exam.created_at.desc())
+            .all()
+        ) if class_ids else []
+
+    exam_ids = [e.id for e in exams]
+    exam_q_counts = _count_map(Question.exam_id, Question.exam_id, exam_ids)
+    exam_sub_counts = _count_map(ExamSubmission.exam_id, ExamSubmission.exam_id, exam_ids)
 
     user_submissions = {}
     if current_user.is_student:
@@ -1991,12 +2405,25 @@ def exams_list():
         for s in subs:
             user_submissions[s.exam_id] = s
 
-    return render_template('exams/exams_list.html', exams=exams, classrooms=classrooms, user_submissions=user_submissions, public_hub=pub_hub)
+    return render_template(
+        'exams/exams_list.html',
+        exams=exams,
+        classrooms=classrooms,
+        user_submissions=user_submissions,
+        public_hub=pub_hub,
+        exam_q_counts=exam_q_counts,
+        exam_sub_counts=exam_sub_counts,
+    )
 
 
 def _ensure_sample_materials():
     """Seed 2 genuine viewable DOCX study guides in Public Hub if Material table is empty."""
+    is_testing = bool(current_app.config.get('TESTING'))
+    if not is_testing and _BOOT_CACHE['sample_materials_ok']:
+        return
     if Material.query.count() > 0:
+        if not is_testing:
+            _BOOT_CACHE['sample_materials_ok'] = True
         return
     pub_cls = Classroom.query.filter_by(code=PUBLIC_CLASS_CODE).first()
     if not pub_cls:
@@ -2043,24 +2470,29 @@ def _ensure_sample_materials():
         },
     ]
 
-    for item in samples:
-        fname = f'sample_{uuid.uuid4().hex}.docx'
-        fpath = os.path.join(upload_dir, fname)
-        doc = DocxDocument()
-        doc.add_heading(item['heading'], level=1)
-        for b in item['bullets']:
-            doc.add_paragraph(b, style='List Bullet')
-        doc.save(fpath)
-        fsize = os.path.getsize(fpath)
-        db.session.add(Material(
-            lesson_id=item['lesson'].id,
-            title=item['title'],
-            file_type='docx',
-            file_name=fname,
-            original_name=item['orig'],
-            file_size=fsize,
-        ))
-    db.session.commit()
+    try:
+        for item in samples:
+            fname = f'sample_{uuid.uuid4().hex}.docx'
+            fpath = os.path.join(upload_dir, fname)
+            doc = DocxDocument()
+            doc.add_heading(item['heading'], level=1)
+            for b in item['bullets']:
+                doc.add_paragraph(b, style='List Bullet')
+            doc.save(fpath)
+            fsize = os.path.getsize(fpath)
+            db.session.add(Material(
+                lesson_id=item['lesson'].id,
+                title=item['title'],
+                file_type='docx',
+                file_name=fname,
+                original_name=item['orig'],
+                file_size=fsize,
+            ))
+        db.session.commit()
+    except IntegrityError:
+        db.session.rollback()
+    if not is_testing:
+        _BOOT_CACHE['sample_materials_ok'] = True
 
 
 @main_bp.route('/materials')
@@ -2263,32 +2695,231 @@ def api_ai_learning_path():
 @main_bp.route('/admin/manage')
 @login_required
 def admin_manage():
-    """Mục Quản trị hệ thống: quản lý tài khoản & toàn bộ audit log chống gian lận"""
+    """Mục Quản trị hệ thống: quản lý tài khoản (CRUD + đổi mật khẩu), lớp học, đề thi & audit log."""
     if not current_user.is_admin and not current_user.is_teacher:
         flash('Bạn không có quyền truy cập mục Quản trị!', 'warning')
         return redirect(url_for('main.index'))
-        
-    users = User.query.order_by(User.created_at.desc()).all()
-    classrooms = Classroom.query.all()
-    
+
+    role_filter = (request.args.get('role') or '').strip().lower()
+    user_q_str = (request.args.get('uq') or '').strip()
+
+    all_users = User.query.order_by(User.created_at.desc()).all()
+    users = all_users
+    if role_filter in ('student', 'teacher', 'admin'):
+        users = [u for u in users if u.role == role_filter]
+    if user_q_str:
+        ql = user_q_str.lower()
+        users = [
+            u for u in users
+            if ql in (u.full_name or '').lower()
+            or ql in (u.username or '').lower()
+            or ql in (u.email or '').lower()
+        ]
+
+    classrooms = Classroom.query.options(joinedload(Classroom.teacher)).order_by(Classroom.created_at.desc()).all()
+    all_exams = Exam.query.options(joinedload(Exam.classroom)).order_by(Exam.created_at.desc()).all()
+    pending_requests = (
+        ClassroomJoinRequest.query
+        .options(joinedload(ClassroomJoinRequest.student), joinedload(ClassroomJoinRequest.classroom))
+        .filter_by(status='pending')
+        .order_by(ClassroomJoinRequest.requested_at.asc())
+        .all()
+    ) if current_user.is_admin else []
+
+    from app.models import classroom_students
+    class_ids = [c.id for c in classrooms]
+    class_student_counts = _count_map(classroom_students.c.classroom_id, classroom_students.c.classroom_id, class_ids)
+    class_course_counts = _count_map(Course.classroom_id, Course.classroom_id, class_ids)
+    exam_q_counts = _count_map(Question.exam_id, Question.exam_id, [e.id for e in all_exams])
+
     # Filter logs by event type if requested
     event_filter = request.args.get('event', '')
-    log_query = ProctoringLog.query.order_by(ProctoringLog.timestamp.desc())
+    log_query = (
+        ProctoringLog.query
+        .options(
+            joinedload(ProctoringLog.submission).joinedload(ExamSubmission.student),
+            joinedload(ProctoringLog.submission).joinedload(ExamSubmission.exam),
+        )
+        .order_by(ProctoringLog.timestamp.desc())
+    )
     if event_filter:
         log_query = log_query.filter_by(event_type=event_filter)
     violations = log_query.limit(50).all()
-    
+
     stats = {
-        'total_users': len(users),
-        'total_teachers': sum(1 for u in users if u.role == 'teacher'),
-        'total_students': sum(1 for u in users if u.role == 'student'),
-        'total_admins': sum(1 for u in users if u.role == 'admin'),
+        'total_users': len(all_users),
+        'total_teachers': sum(1 for u in all_users if u.role == 'teacher'),
+        'total_students': sum(1 for u in all_users if u.role == 'student'),
+        'total_admins': sum(1 for u in all_users if u.role == 'admin'),
         'total_classes': len(classrooms),
-        'total_exams': Exam.query.count(),
-        'total_violations': ProctoringLog.query.count()
+        'total_exams': len(all_exams),
+        'total_violations': db.session.query(func.count(ProctoringLog.id)).scalar() or 0,
+        'pending_requests': len(pending_requests),
     }
-    
-    return render_template('dashboard/admin_manage.html', users=users, violations=violations, stats=stats, current_event=event_filter)
+
+    return render_template(
+        'dashboard/admin_manage.html',
+        users=users,
+        classrooms=classrooms,
+        all_exams=all_exams,
+        pending_requests=pending_requests,
+        class_student_counts=class_student_counts,
+        class_course_counts=class_course_counts,
+        exam_q_counts=exam_q_counts,
+        violations=violations,
+        stats=stats,
+        current_event=event_filter,
+        role_filter=role_filter,
+        user_q=user_q_str,
+    )
+
+
+@main_bp.route('/admin/users/create', methods=['POST'])
+@login_required
+@admin_required
+def admin_create_user():
+    username = (request.form.get('username') or '').strip()
+    email = (request.form.get('email') or '').strip()
+    full_name = (request.form.get('full_name') or '').strip()
+    role = (request.form.get('role') or 'student').strip().lower()
+    password = request.form.get('password') or ''
+
+    if not username or not email or not full_name or not password:
+        flash('Vui lòng điền đầy đủ Họ tên, Tên đăng nhập, Email và Mật khẩu.', 'warning')
+        return redirect(url_for('main.admin_manage'))
+    if len(password) < 6:
+        flash('Mật khẩu phải có tối thiểu 6 ký tự.', 'warning')
+        return redirect(url_for('main.admin_manage'))
+    if role not in ('student', 'teacher', 'admin'):
+        role = 'student'
+    if User.query.filter_by(username=username).first():
+        flash(f'Tên đăng nhập "{username}" đã tồn tại.', 'danger')
+        return redirect(url_for('main.admin_manage'))
+    if User.query.filter_by(email=email).first():
+        flash(f'Email "{email}" đã được sử dụng.', 'danger')
+        return redirect(url_for('main.admin_manage'))
+
+    user = User(username=username, email=email, full_name=full_name, role=role)
+    user.set_password(password)
+    db.session.add(user)
+    db.session.commit()
+    flash(f'Đã tạo tài khoản "{full_name}" (@{username}) thành công!', 'success')
+    return redirect(url_for('main.admin_manage'))
+
+
+@main_bp.route('/admin/users/<int:user_id>/edit', methods=['POST'])
+@login_required
+@admin_required
+def admin_edit_user(user_id):
+    user = User.query.get_or_404(user_id)
+    full_name = (request.form.get('full_name') or '').strip()
+    username = (request.form.get('username') or '').strip()
+    email = (request.form.get('email') or '').strip()
+    role = (request.form.get('role') or user.role).strip().lower()
+
+    if not full_name or not username or not email:
+        flash('Họ tên, Tên đăng nhập và Email không được để trống.', 'warning')
+        return redirect(url_for('main.admin_manage'))
+
+    dup_u = User.query.filter(User.username == username, User.id != user.id).first()
+    if dup_u:
+        flash(f'Tên đăng nhập "{username}" đã tồn tại.', 'danger')
+        return redirect(url_for('main.admin_manage'))
+    dup_e = User.query.filter(User.email == email, User.id != user.id).first()
+    if dup_e:
+        flash(f'Email "{email}" đã thuộc tài khoản khác.', 'danger')
+        return redirect(url_for('main.admin_manage'))
+
+    user.full_name = full_name
+    user.username = username
+    user.email = email
+    if user.id != current_user.id and role in ('student', 'teacher', 'admin'):
+        user.role = role
+
+    db.session.commit()
+    flash(f'Đã cập nhật thông tin tài khoản "{user.full_name}"!', 'success')
+    return redirect(url_for('main.admin_manage'))
+
+
+@main_bp.route('/admin/users/<int:user_id>/password', methods=['POST'])
+@login_required
+@admin_required
+def admin_change_user_password(user_id):
+    user = User.query.get_or_404(user_id)
+    new_password = request.form.get('new_password') or ''
+    if len(new_password) < 6:
+        flash('Mật khẩu mới phải có ít nhất 6 ký tự.', 'warning')
+        return redirect(url_for('main.admin_manage'))
+
+    user.set_password(new_password)
+    db.session.commit()
+    flash(f'Đã đổi mật khẩu cho tài khoản "{user.full_name}" (@{user.username}) thành công!', 'success')
+    return redirect(url_for('main.admin_manage'))
+
+
+@main_bp.route('/admin/users/<int:user_id>/delete', methods=['POST'])
+@login_required
+@admin_required
+def admin_delete_user(user_id):
+    user = User.query.get_or_404(user_id)
+    if user.id == current_user.id:
+        flash('Không thể tự xóa tài khoản quản trị đang đăng nhập!', 'warning')
+        return redirect(url_for('main.admin_manage'))
+
+    # Clean up FK dependents cleanly for PostgreSQL referential integrity
+    ClassroomJoinRequest.query.filter(
+        (ClassroomJoinRequest.student_id == user.id) | (ClassroomJoinRequest.reviewed_by_id == user.id)
+    ).delete(synchronize_session=False)
+    ForumReplyRating.query.filter_by(user_id=user.id).delete(synchronize_session=False)
+    ForumPostLike.query.filter_by(user_id=user.id).delete(synchronize_session=False)
+    for rep in ForumReply.query.filter_by(author_id=user.id).all():
+        db.session.delete(rep)
+    for post in ForumPost.query.filter_by(author_id=user.id).all():
+        db.session.delete(post)
+    GameScore.query.filter_by(user_id=user.id).delete(synchronize_session=False)
+    ArenaProfile.query.filter_by(user_id=user.id).delete(synchronize_session=False)
+    for sub in ExamSubmission.query.filter_by(student_id=user.id).all():
+        db.session.delete(sub)
+    user.enrolled_classes = []
+
+    # Reassign any classrooms/courses/exams owned by deleted teacher to current admin so data isn't lost
+    Classroom.query.filter_by(teacher_id=user.id).update({'teacher_id': current_user.id})
+    Course.query.filter_by(teacher_id=user.id).update({'teacher_id': current_user.id})
+    Exam.query.filter_by(teacher_id=user.id).update({'teacher_id': current_user.id})
+
+    name = user.full_name
+    db.session.delete(user)
+    db.session.commit()
+    flash(f'Đã xóa tài khoản "{name}" khỏi hệ thống.', 'info')
+    return redirect(url_for('main.admin_manage'))
+
+
+@main_bp.route('/admin/classrooms/<int:class_id>/delete', methods=['POST'])
+@login_required
+@admin_required
+def admin_delete_classroom(class_id):
+    classroom = Classroom.query.get_or_404(class_id)
+    if classroom.code == PUBLIC_CLASS_CODE:
+        flash('Không thể xóa Kho Học Liệu Chung hệ thống.', 'warning')
+        return redirect(url_for('main.admin_manage'))
+    GameScore.query.filter_by(classroom_id=classroom.id).update({'classroom_id': None})
+    name = classroom.name
+    db.session.delete(classroom)
+    db.session.commit()
+    flash(f'Đã xóa lớp học "{name}".', 'info')
+    return redirect(url_for('main.admin_manage'))
+
+
+@main_bp.route('/admin/exams/<int:exam_id>/delete', methods=['POST'])
+@login_required
+@admin_required
+def admin_delete_exam(exam_id):
+    exam = Exam.query.get_or_404(exam_id)
+    title = exam.title
+    db.session.delete(exam)
+    db.session.commit()
+    flash(f'Đã xóa đề kiểm tra "{title}".', 'info')
+    return redirect(url_for('main.admin_manage'))
 
 
 @main_bp.route('/admin/users/<int:user_id>/role', methods=['POST'])
@@ -2299,14 +2930,149 @@ def update_user_role(user_id):
     if user.id == current_user.id:
         flash('Bạn không thể tự thay đổi vai trò của chính mình!', 'warning')
         return redirect(url_for('main.admin_manage'))
-        
+
     new_role = request.form.get('role', 'student')
     if new_role in ['student', 'teacher', 'admin']:
         user.role = new_role
         db.session.commit()
         flash(f'Đã cập nhật vai trò của {user.full_name} thành {new_role.upper()}!', 'success')
-        
+
     return redirect(url_for('main.admin_manage'))
+
+
+# =========================================================================
+# TRÌNH SOẠN ĐỀ THI CHUẨN BGD&ĐT TRÊN GIẤY A4 (WORD .DOCX — TNR 13pt, LỀ 2.5cm)
+# =========================================================================
+
+@main_bp.route('/teacher/exam-builder')
+@login_required
+@teacher_required
+def exam_builder():
+    from app.exam_builder import EXAM_TYPES
+    if current_user.is_admin:
+        my_classrooms = Classroom.query.filter(Classroom.code != PUBLIC_CLASS_CODE).order_by(Classroom.created_at.desc()).all()
+    else:
+        my_classrooms = Classroom.query.filter(
+            Classroom.teacher_id == current_user.id,
+            Classroom.code != PUBLIC_CLASS_CODE
+        ).order_by(Classroom.created_at.desc()).all()
+    return render_template(
+        'exams/exam_builder.html',
+        exam_types=EXAM_TYPES,
+        curriculum=CURRICULUM_TIN11,
+        classrooms=my_classrooms,
+    )
+
+
+@main_bp.route('/api/teacher/exam-builder/generate', methods=['POST'])
+@login_required
+@teacher_required
+def api_exam_builder_generate():
+    from app.exam_builder import generate_bgd_exam
+    payload = request.get_json(silent=True) or {}
+    db_questions = None
+    if payload.get('include_my_db_questions'):
+        db_questions = (
+            Question.query.join(Exam)
+            .filter(Exam.teacher_id == current_user.id)
+            .limit(80)
+            .all()
+        )
+    spec = generate_bgd_exam(payload, db_questions=db_questions)
+    return jsonify({'success': True, 'spec': spec})
+
+
+@main_bp.route('/api/teacher/exam-builder/export-docx', methods=['POST'])
+@login_required
+@teacher_required
+def api_exam_builder_export_docx():
+    from app.exam_builder import build_bgd_docx, generate_bgd_exam
+    payload = request.get_json(silent=True) or {}
+    # If caller sends a pre-generated/edited spec with questions, export it directly; otherwise generate fresh
+    if payload.get('part1') is not None or payload.get('part2') is not None or payload.get('part3') is not None:
+        spec = payload
+    else:
+        spec = generate_bgd_exam(payload)
+
+    buf = build_bgd_docx(spec)
+    code = secure_filename(str(spec.get('exam_code') or '101')) or '101'
+    exam_type = secure_filename(str(spec.get('exam_type') or 'de_tin11')) or 'de_tin11'
+    filename = f'De_Tin11_{exam_type}_Ma{code}_A4_BGD.docx'
+    return send_file(
+        buf,
+        as_attachment=True,
+        download_name=filename,
+        mimetype='application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+    )
+
+
+@main_bp.route('/api/teacher/exam-builder/save-online', methods=['POST'])
+@login_required
+@teacher_required
+def api_exam_builder_save_online():
+    payload = request.get_json(silent=True) or {}
+    class_id = payload.get('classroom_id')
+    if not class_id:
+        return jsonify({'success': False, 'error': 'Vui lòng chọn lớp học để lưu đề thi trực tuyến.'}), 400
+
+    classroom = Classroom.query.get(int(class_id))
+    if not classroom or (not current_user.is_admin and classroom.teacher_id != current_user.id):
+        return jsonify({'success': False, 'error': 'Bạn không có quyền tạo đề cho lớp học này.'}), 403
+
+    title = (payload.get('online_title') or payload.get('exam_header_title') or 'Đề kiểm tra Tin học 11').strip()[:145]
+    duration = max(5, min(180, int(payload.get('duration_minutes') or 45)))
+    part1 = payload.get('part1') or []
+    part2 = payload.get('part2') or []
+
+    if not part1 and not part2:
+        return jsonify({'success': False, 'error': 'Đề thi trực tuyến cần có ít nhất 1 câu trắc nghiệm (Phần I hoặc Phần II).'}), 400
+
+    exam = Exam(
+        classroom_id=classroom.id,
+        teacher_id=current_user.id,
+        title=title,
+        description=f"Đề sinh tự động chuẩn cấu trúc BGD ({len(part1)} câu TN + {len(part2)} câu Đúng/Sai).",
+        duration_minutes=duration,
+        max_violations=3,
+        enable_fullscreen=True,
+        enable_tab_lock=True,
+        shuffle_questions=True,
+        is_published=True,
+    )
+    db.session.add(exam)
+    db.session.flush()
+
+    for q in part1:
+        db.session.add(Question(
+            exam_id=exam.id,
+            question_type='mcq',
+            content=q.get('content', ''),
+            option_a=q.get('option_a', ''),
+            option_b=q.get('option_b', ''),
+            option_c=q.get('option_c', ''),
+            option_d=q.get('option_d', ''),
+            correct_option=str(q.get('correct_option') or 'A').upper()[:1],
+            points=float(q.get('points') or payload.get('part1_pts') or 0.25),
+        ))
+    for q in part2:
+        db.session.add(Question(
+            exam_id=exam.id,
+            question_type='true_false',
+            content=q.get('content', ''),
+            option_a=q.get('option_a', ''),
+            option_b=q.get('option_b', ''),
+            option_c=q.get('option_c', ''),
+            option_d=q.get('option_d', ''),
+            correct_option=str(q.get('correct_option') or 'D,S,D,S'),
+            points=float(q.get('points') or payload.get('part2_pts') or 1.0),
+        ))
+
+    db.session.commit()
+    return jsonify({
+        'success': True,
+        'exam_id': exam.id,
+        'exam_url': url_for('main.exam_detail', exam_id=exam.id),
+    })
 
 
 # =========================================================================
@@ -2456,54 +3222,64 @@ def _build_reply_rating_summary(reply, user_id):
 
 def _ensure_sample_forum_posts():
     """Seed 2 realistic Tin học 11 Q&A posts if the forum is empty so first visit feels alive."""
+    is_testing = bool(current_app.config.get('TESTING'))
+    if not is_testing and _BOOT_CACHE['sample_forum_ok']:
+        return
     if ForumPost.query.count() > 0:
+        if not is_testing:
+            _BOOT_CACHE['sample_forum_ok'] = True
         return
     student = User.query.filter_by(role='student').first() or User.query.first()
     teacher = User.query.filter_by(role='teacher').first() or User.query.filter_by(role='admin').first() or student
     if not student:
         return
 
-    p1 = ForumPost(
-        author_id=student.id,
-        topic_code='F',
-        title='Phân biệt WHERE và HAVING khi viết truy vấn SQL?',
-        content=(
-            'Em đang làm bài tập Chủ đề 6 về câu lệnh SQL. Khi nào mình dùng mệnh đề WHERE, '
-            'khi nào phải dùng HAVING ạ? Thầy cô và các bạn cho em xin 1 ví dụ ngắn dễ nhớ với!'
-        ),
-        is_solved=True,
-        is_pinned=True,
-    )
-    p2 = ForumPost(
-        author_id=student.id,
-        topic_code='E',
-        title='Xuất ảnh nền trong suốt trong GIMP nên chọn PNG hay JPG?',
-        content=(
-            'Em đã thêm kênh Alpha và xóa nền trong GIMP, nhưng khi Export ra file JPG thì nền lại bị trắng. '
-            'Cho em hỏi cần chỉnh gì để giữ nền trong suốt ạ?'
-        ),
-        is_solved=False,
-    )
-    db.session.add_all([p1, p2])
-    db.session.flush()
-
-    if teacher:
-        r1 = ForumReply(
-            post_id=p1.id,
-            author_id=teacher.id,
+    try:
+        p1 = ForumPost(
+            author_id=student.id,
+            topic_code='F',
+            title='Phân biệt WHERE và HAVING khi viết truy vấn SQL?',
             content=(
-                'Mẹo nhớ nhanh:\n'
-                '• WHERE lọc từng bản ghi TRƯỚC khi gom nhóm (GROUP BY).\n'
-                '• HAVING lọc trên kết quả SAU khi gom nhóm (thường đi với COUNT, AVG, SUM).\n'
-                'Ví dụ: SELECT ma_lop, COUNT(*) FROM hoc_sinh GROUP BY ma_lop HAVING COUNT(*) >= 30;'
+                'Em đang làm bài tập Chủ đề 6 về câu lệnh SQL. Khi nào mình dùng mệnh đề WHERE, '
+                'khi nào phải dùng HAVING ạ? Thầy cô và các bạn cho em xin 1 ví dụ ngắn dễ nhớ với!'
             ),
-            is_accepted=True,
+            is_solved=True,
+            is_pinned=True,
         )
-        db.session.add(r1)
+        p2 = ForumPost(
+            author_id=student.id,
+            topic_code='E',
+            title='Xuất ảnh nền trong suốt trong GIMP nên chọn PNG hay JPG?',
+            content=(
+                'Em đã thêm kênh Alpha và xóa nền trong GIMP, nhưng khi Export ra file JPG thì nền lại bị trắng. '
+                'Cho em hỏi cần chỉnh gì để giữ nền trong suốt ạ?'
+            ),
+            is_solved=False,
+        )
+        db.session.add_all([p1, p2])
         db.session.flush()
-        if student.id != teacher.id:
-            db.session.add(ForumReplyRating(reply_id=r1.id, user_id=student.id, stars=5))
-    db.session.commit()
+
+        if teacher:
+            r1 = ForumReply(
+                post_id=p1.id,
+                author_id=teacher.id,
+                content=(
+                    'Mẹo nhớ nhanh:\n'
+                    '• WHERE lọc từng bản ghi TRƯỚC khi gom nhóm (GROUP BY).\n'
+                    '• HAVING lọc trên kết quả SAU khi gom nhóm (thường đi với COUNT, AVG, SUM).\n'
+                    'Ví dụ: SELECT ma_lop, COUNT(*) FROM hoc_sinh GROUP BY ma_lop HAVING COUNT(*) >= 30;'
+                ),
+                is_accepted=True,
+            )
+            db.session.add(r1)
+            db.session.flush()
+            if student.id != teacher.id:
+                db.session.add(ForumReplyRating(reply_id=r1.id, user_id=student.id, stars=5))
+        db.session.commit()
+    except IntegrityError:
+        db.session.rollback()
+    if not is_testing:
+        _BOOT_CACHE['sample_forum_ok'] = True
 
 
 @main_bp.route('/uploads/forum/<path:filename>')
@@ -2546,14 +3322,65 @@ def forum_feed():
     total_pages = max(1, (total_filtered + per_page - 1) // per_page)
     if page > total_pages:
         page = total_pages
-    posts_raw = ordered_q.offset((page - 1) * per_page).limit(per_page).all()
+    posts_raw = (
+        ordered_q.options(joinedload(ForumPost.author))
+        .offset((page - 1) * per_page)
+        .limit(per_page)
+        .all()
+    )
+    post_ids = [p.id for p in posts_raw]
+
+    # Batch-fetch likes, replies, and ratings for the visible page (eliminates N+1 queries on Supabase)
+    likes_by_post = {}
+    liked_post_ids = set()
+    if post_ids:
+        for lk in ForumPostLike.query.filter(ForumPostLike.post_id.in_(post_ids)).all():
+            likes_by_post[lk.post_id] = likes_by_post.get(lk.post_id, 0) + 1
+            if lk.user_id == current_user.id:
+                liked_post_ids.add(lk.post_id)
+
+    replies_by_post = {}
+    all_reply_ids = []
+    if post_ids:
+        all_replies = (
+            ForumReply.query.options(joinedload(ForumReply.author))
+            .filter(ForumReply.post_id.in_(post_ids))
+            .order_by(ForumReply.is_accepted.desc(), ForumReply.created_at.asc())
+            .all()
+        )
+        for rep in all_replies:
+            replies_by_post.setdefault(rep.post_id, []).append(rep)
+            all_reply_ids.append(rep.id)
+
+    ratings_by_reply = {}
+    if all_reply_ids:
+        for rt in ForumReplyRating.query.filter(ForumReplyRating.reply_id.in_(all_reply_ids)).all():
+            ratings_by_reply.setdefault(rt.reply_id, []).append(rt)
 
     posts_vm = []
     for p in posts_raw:
-        replies_raw = p.replies.order_by(ForumReply.is_accepted.desc(), ForumReply.created_at.asc()).all()
+        replies_raw = replies_by_post.get(p.id, [])
         replies_vm = []
         for rep in replies_raw:
-            rating_info = _build_reply_rating_summary(rep, current_user.id)
+            rts = ratings_by_reply.get(rep.id, [])
+            counts = {1: 0, 2: 0, 3: 0, 4: 0, 5: 0}
+            my_stars = 0
+            for rt in rts:
+                s = max(1, min(5, int(rt.stars or 0)))
+                counts[s] += 1
+                if rt.user_id == current_user.id:
+                    my_stars = s
+            total_rt = len(rts)
+            avg_rt = round(sum(k * v for k, v in counts.items()) / total_rt, 1) if total_rt else 0.0
+            rating_info = {
+                'avg': avg_rt,
+                'count': total_rt,
+                'my_stars': my_stars,
+                'bars': [
+                    {'star': star, 'count': counts[star], 'pct': int(round((counts[star] / total_rt) * 100)) if total_rt else 0}
+                    for star in (5, 4, 3, 2, 1)
+                ],
+            }
             replies_vm.append({
                 'reply': rep,
                 'time_ago': _format_relative_vi(rep.created_at),
@@ -2561,13 +3388,12 @@ def forum_feed():
                 'can_rate': rep.author_id != current_user.id,
             })
 
-        liked_by_me = p.likes.filter_by(user_id=current_user.id).first() is not None
         posts_vm.append({
             'post': p,
             'topic_meta': FORUM_TOPIC_MAP.get(p.topic_code, FORUM_TOPIC_MAP['ALL']),
             'time_ago': _format_relative_vi(p.created_at),
-            'like_count': p.likes.count(),
-            'liked_by_me': liked_by_me,
+            'like_count': likes_by_post.get(p.id, 0),
+            'liked_by_me': p.id in liked_post_ids,
             'replies': replies_vm,
             'can_manage': (p.author_id == current_user.id or current_user.is_teacher or current_user.is_admin),
             'can_pin': (current_user.is_teacher or current_user.is_admin),

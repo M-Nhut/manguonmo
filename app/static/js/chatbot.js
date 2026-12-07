@@ -79,8 +79,10 @@
     const input = document.getElementById('tin11-chatbot-input');
     const sendBtn = document.getElementById('tin11-chatbot-send');
     const tierBadge = document.getElementById('tin11-chatbot-tier');
-    const modelBadge = document.getElementById('tin11-chatbot-model');
     const mascots = root.querySelectorAll('.bit11-mascot-svg');
+    const pageUserId = root.getAttribute('data-user-id') || 'guest';
+    const BOOT_CACHE_KEY = `tin11_bit11_boot_v3_${pageUserId}`;
+    const BOOT_TTL_MS = 90000;
 
     // Proactive Exam Reminder Elements
     const pendingBadge = document.getElementById('tin11-pending-badge');
@@ -217,59 +219,71 @@
       }
     };
 
+    const applyBootstrapData = (data) => {
+      bootstrapData = data;
+
+      if (data.blocked) {
+        root.style.display = 'none';
+        return;
+      }
+
+      // Scope sessionStorage to current user role + display name
+      const userSig = `${data.role || 'guest'}_${data.display_name || 'anon'}`;
+      storageKey = `${BASE_STORAGE_KEY}_${userSig}`;
+
+      if (tierBadge && data.tier) tierBadge.textContent = `Hồ sơ: ${data.tier}`;
+
+      // Proactive Floating Reminder for Pending Exams!
+      const pendingCount = Number(data.pending_exams_count || 0);
+      const pendingList = Array.isArray(data.pending_exams) ? data.pending_exams : [];
+      if (pendingCount > 0 && pendingBadge) {
+        pendingBadge.textContent = pendingCount > 9 ? '9+' : String(pendingCount);
+        pendingBadge.classList.remove('hidden');
+
+        let dismissed = false;
+        try {
+          dismissed = sessionStorage.getItem(TOAST_DISMISS_KEY) === '1';
+        } catch (_e) {}
+
+        if (!dismissed && !isOpen && examToast && toastMsg) {
+          toastMsg.innerHTML = `Bạn còn <strong>${pendingCount} bài kiểm tra</strong> chưa làm!`;
+          if (toastSub && pendingList[0]) {
+            toastSub.textContent = `Đề gần nhất: ${pendingList[0].title}`;
+          }
+          if (toastLink) {
+            toastLink.href = pendingList[0] ? pendingList[0].url : '/exams';
+          }
+          setTimeout(() => {
+            if (!isOpen && examToast) {
+              examToast.classList.remove('hidden');
+              setMascotMood('alert', 2200);
+            }
+          }, 900);
+        }
+      }
+    };
+
     const fetchBootstrapOnLoad = async () => {
+      try {
+        // Use short-lived sessionStorage cache to avoid hammering DB on every page navigation
+        const cachedRaw = sessionStorage.getItem(BOOT_CACHE_KEY);
+        if (cachedRaw) {
+          const cached = JSON.parse(cachedRaw);
+          if (cached && cached.data && (Date.now() - cached.ts) < BOOT_TTL_MS) {
+            applyBootstrapData(cached.data);
+            return;
+          }
+        }
+      } catch (_e) {}
+
       try {
         const res = await fetch(`/api/chatbot/bootstrap?path=${encodeURIComponent(window.location.pathname)}`);
         if (!res.ok) return;
         const data = await res.json();
-        bootstrapData = data;
-
-        if (data.blocked) {
-          root.style.display = 'none';
-          return;
-        }
-
-        // Scope sessionStorage to current user role + display name
-        const userSig = `${data.role || 'guest'}_${data.display_name || 'anon'}`;
-        storageKey = `${BASE_STORAGE_KEY}_${userSig}`;
-
-        if (tierBadge && data.tier) tierBadge.textContent = `Hồ sơ: ${data.tier}`;
-        if (modelBadge) {
-          if (data.gemini_configured && data.model) {
-            modelBadge.textContent = data.model.replace('gemini-', 'Gemini ');
-          } else {
-            modelBadge.textContent = 'SGK + Live DB';
-          }
-        }
-
-        // Proactive Floating Reminder for Pending Exams!
-        const pendingCount = Number(data.pending_exams_count || 0);
-        const pendingList = Array.isArray(data.pending_exams) ? data.pending_exams : [];
-        if (pendingCount > 0 && pendingBadge) {
-          pendingBadge.textContent = pendingCount > 9 ? '9+' : String(pendingCount);
-          pendingBadge.classList.remove('hidden');
-
-          let dismissed = false;
-          try {
-            dismissed = sessionStorage.getItem(TOAST_DISMISS_KEY) === '1';
-          } catch (_e) {}
-
-          if (!dismissed && !isOpen && examToast && toastMsg) {
-            toastMsg.innerHTML = `Bạn còn <strong>${pendingCount} bài kiểm tra</strong> chưa làm!`;
-            if (toastSub && pendingList[0]) {
-              toastSub.textContent = `Đề gần nhất: ${pendingList[0].title}`;
-            }
-            if (toastLink) {
-              toastLink.href = pendingList[0] ? pendingList[0].url : '/exams';
-            }
-            setTimeout(() => {
-              if (!isOpen && examToast) {
-                examToast.classList.remove('hidden');
-                setMascotMood('alert', 2200);
-              }
-            }, 900);
-          }
-        }
+        applyBootstrapData(data);
+        try {
+          sessionStorage.setItem(BOOT_CACHE_KEY, JSON.stringify({ ts: Date.now(), data }));
+        } catch (_e) {}
       } catch (_err) {
         // Silent fail if offline
       }
@@ -325,11 +339,6 @@
         saveSession();
 
         if (tierBadge && data.tier) tierBadge.textContent = `Hồ sơ: ${data.tier}`;
-        if (modelBadge) {
-          modelBadge.textContent = data.source === 'gemini'
-            ? (data.model || 'Gemini 3.5').replace('gemini-', 'Gemini ')
-            : 'SGK + Live DB';
-        }
         setMascotMood('happy', 1500);
       } catch (_err) {
         hideTyping();

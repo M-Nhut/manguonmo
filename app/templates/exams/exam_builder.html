@@ -1,0 +1,571 @@
+{% extends 'base.html' %}
+{% block title %}Soạn Đề Thi Chuẩn BGD (Giấy A4 Word) - Tin học 11{% endblock %}
+
+{% block extra_css %}
+<style>
+  .a4-paper-sheet {
+    font-family: "Times New Roman", Times, Georgia, serif;
+    font-size: 13pt;
+    line-height: 1.45;
+    color: #0F172A;
+    background: #FFFFFF;
+    border: 1px solid #CBD5E1;
+    box-shadow: 0 12px 32px rgba(15, 23, 42, 0.08);
+    padding: 2.2rem 2.4rem;
+    min-height: 720px;
+  }
+  .a4-paper-sheet h2, .a4-paper-sheet h3 {
+    font-family: "Times New Roman", Times, Georgia, serif;
+  }
+  .a4-code-box {
+    display: inline-block;
+    border: 1.5px solid #0F172A;
+    padding: 2px 12px;
+    font-weight: 700;
+    font-size: 12pt;
+    margin-top: 4px;
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<header class="studio-page-header" data-hero-stagger>
+  <div>
+    <div class="flex items-center gap-2 text-xs font-bold mb-1">
+      <a href="{{ url_for('main.admin_dashboard') if current_user.is_admin else url_for('main.teacher_dashboard') }}" class="text-[#0B4FD8] hover:underline">← Bảng điều khiển</a>
+      <span class="text-slate-300" aria-hidden="true">/</span>
+      <span class="text-slate-600">Soạn Đề Thi Chuẩn BGD&amp;ĐT</span>
+    </div>
+    <h1>Trình Soạn Đề Thi Chuẩn Bộ GD&amp;ĐT <span class="text-gradient-brand">(Giấy A4 • Word)</span></h1>
+  </div>
+  <div class="flex flex-wrap items-center gap-2">
+    <button type="button" id="btn-generate-exam" class="clay-btn clay-btn-primary clay-btn-sm">
+      Sinh Đề Tự Động
+    </button>
+    <button type="button" id="btn-export-docx" class="clay-btn clay-btn-secondary clay-btn-sm border-emerald-300 bg-emerald-50 text-[#047857] hover:bg-emerald-600 hover:text-white">
+      Tải File Word (.docx)
+    </button>
+  </div>
+</header>
+
+<!-- Format Standard Badge Strip -->
+<div class="mb-5 p-3.5 rounded-2xl bg-blue-50/70 border border-blue-200 flex flex-wrap items-center justify-between gap-3 text-xs text-slate-800">
+  <div class="flex flex-wrap items-center gap-2 font-semibold">
+    <span class="px-2.5 py-1 rounded-lg bg-[#0B4FD8] text-white font-bold">CHUẨN A4 (21 × 29,7 cm)</span>
+    <span class="px-2.5 py-1 rounded-lg bg-white border border-blue-200 font-mono font-bold text-[#0B4FD8]">Lề: 2,5 cm</span>
+    <span class="px-2.5 py-1 rounded-lg bg-white border border-blue-200 font-bold text-slate-900">Font: Times New Roman • Cỡ 13pt</span>
+    <span class="px-2.5 py-1 rounded-lg bg-white border border-blue-200 font-semibold text-emerald-700">Đủ Phần I (TN) • Phần II (Đúng/Sai 4 ý) • Phần III (Tự luận) + Đáp án</span>
+  </div>
+  <span id="builder-status-pill" class="font-mono font-bold text-[#0B4FD8]">Sẵn sàng sinh đề</span>
+</div>
+
+<div class="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
+  <!-- LEFT 5 COLS: CONFIGURATION PANEL -->
+  <section class="xl:col-span-5 space-y-5">
+    <!-- 1. Exam Type & Header Metadata -->
+    <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs space-y-4">
+      <h2 class="font-display text-base font-extrabold text-slate-900">1. Chọn Kỳ Thi &amp; Thông Tin Đề</h2>
+
+      <div>
+        <label for="eb-exam-type" class="clay-label">Kỳ thi / Mẫu chuẩn BGD</label>
+        <select id="eb-exam-type" class="clay-select text-sm">
+          {% for et in exam_types %}
+          <option value="{{ et.id }}"
+                  data-header="{{ et.header_title }}"
+                  data-duration="{{ et.duration }}"
+                  data-p1="{{ et.part1_count }}"
+                  data-p1pts="{{ et.part1_pts }}"
+                  data-p2="{{ et.part2_count }}"
+                  data-p2pts="{{ et.part2_pts }}"
+                  data-p3="{{ et.part3_count }}"
+                  data-p3pts="{{ et.part3_pts }}"
+                  data-topics="{{ et.topics|join(',') }}"
+                  {% if et.id == 'gk1' %}selected{% endif %}>
+            {{ et.label }}
+          </option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div>
+          <label for="eb-dept" class="clay-label">Sở GD&amp;ĐT</label>
+          <input type="text" id="eb-dept" class="clay-input text-sm" value="SỞ GIÁO DỤC VÀ ĐÀO TẠO">
+        </div>
+        <div>
+          <label for="eb-school" class="clay-label">Tên Trường THPT</label>
+          <input type="text" id="eb-school" class="clay-input text-sm" value="TRƯỜNG THPT NGUYỄN DU">
+        </div>
+      </div>
+
+      <div>
+        <label for="eb-header-title" class="clay-label">Tiêu đề đề thi</label>
+        <input type="text" id="eb-header-title" class="clay-input text-sm font-bold" value="ĐỀ KIỂM TRA GIỮA HỌC KỲ I">
+      </div>
+
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+        <div>
+          <label for="eb-year" class="clay-label">Năm học</label>
+          <input type="text" id="eb-year" class="clay-input text-sm" value="2025 - 2026">
+        </div>
+        <div>
+          <label for="eb-duration" class="clay-label">Thời gian (p)</label>
+          <input type="number" id="eb-duration" class="clay-input text-sm font-mono" value="45" min="5" max="180">
+        </div>
+        <div>
+          <label for="eb-code" class="clay-label">Mã đề gốc</label>
+          <input type="text" id="eb-code" class="clay-input text-sm font-mono" value="101" maxlength="8">
+        </div>
+        <div>
+          <label for="eb-variants" class="clay-label">Số mã đề</label>
+          <select id="eb-variants" class="clay-select text-sm font-mono">
+            <option value="1" selected>1 mã</option>
+            <option value="2">2 mã</option>
+            <option value="4">4 mã</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-2 gap-3 pt-1">
+        <div>
+          <label for="eb-margin" class="clay-label">Canh lề A4 (cm)</label>
+          <input type="number" id="eb-margin" class="clay-input text-sm font-mono" value="2.5" step="0.1" min="1.5" max="3.5">
+        </div>
+        <div>
+          <label for="eb-fontsize" class="clay-label">Cỡ chữ (TNR)</label>
+          <input type="number" id="eb-fontsize" class="clay-input text-sm font-mono" value="13" min="11" max="14">
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-4 pt-1 text-xs font-semibold text-slate-700">
+        <label class="inline-flex items-center gap-2 cursor-pointer">
+          <input type="checkbox" id="eb-answer-key" class="w-4 h-4 accent-[#0B4FD8]" checked>
+          <span>Kèm trang Đáp án &amp; Hướng dẫn chấm</span>
+        </label>
+        <label class="inline-flex items-center gap-2 cursor-pointer">
+          <input type="checkbox" id="eb-use-db" class="w-4 h-4 accent-[#0B4FD8]">
+          <span>Gộp thêm câu hỏi trong ngân hàng của tôi</span>
+        </label>
+      </div>
+    </div>
+
+    <!-- 2. Structure & Question Count per Part -->
+    <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs space-y-3.5">
+      <div class="flex items-center justify-between gap-2">
+        <h2 class="font-display text-base font-extrabold text-slate-900">2. Cơ Cấu Số Câu Từng Phần</h2>
+        <span id="eb-total-pts-badge" class="px-2.5 py-1 rounded-lg font-mono text-xs font-extrabold bg-emerald-50 text-[#047857] border border-emerald-200">
+          Tổng: 10.0 điểm
+        </span>
+      </div>
+
+      <div class="grid grid-cols-12 gap-2 items-center text-xs font-bold text-slate-600">
+        <div class="col-span-6">Phần thi (chuẩn BGD)</div>
+        <div class="col-span-3 text-center">Số câu</div>
+        <div class="col-span-3 text-center">Điểm/câu</div>
+      </div>
+
+      <div class="grid grid-cols-12 gap-2 items-center">
+        <div class="col-span-6 text-sm font-semibold text-slate-800">Phần I • Trắc nghiệm (A-D)</div>
+        <div class="col-span-3"><input type="number" id="eb-p1-cnt" class="clay-input py-1.5 text-center font-mono text-sm" value="12" min="0" max="40"></div>
+        <div class="col-span-3"><input type="number" id="eb-p1-pts" class="clay-input py-1.5 text-center font-mono text-sm" value="0.25" step="0.05" min="0" max="5"></div>
+      </div>
+
+      <div class="grid grid-cols-12 gap-2 items-center">
+        <div class="col-span-6 text-sm font-semibold text-slate-800">Phần II • Đúng/Sai (4 ý a-d)</div>
+        <div class="col-span-3"><input type="number" id="eb-p2-cnt" class="clay-input py-1.5 text-center font-mono text-sm" value="4" min="0" max="10"></div>
+        <div class="col-span-3"><input type="number" id="eb-p2-pts" class="clay-input py-1.5 text-center font-mono text-sm" value="1.0" step="0.25" min="0" max="5"></div>
+      </div>
+
+      <div class="grid grid-cols-12 gap-2 items-center">
+        <div class="col-span-6 text-sm font-semibold text-slate-800">Phần III • Tự luận</div>
+        <div class="col-span-3"><input type="number" id="eb-p3-cnt" class="clay-input py-1.5 text-center font-mono text-sm" value="2" min="0" max="6"></div>
+        <div class="col-span-3"><input type="number" id="eb-p3-pts" class="clay-input py-1.5 text-center font-mono text-sm" value="1.5" step="0.25" min="0" max="5"></div>
+      </div>
+    </div>
+
+    <!-- 3. Topic & Lesson Multi-Selector -->
+    <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs space-y-3">
+      <div class="flex items-center justify-between gap-2">
+        <h2 class="font-display text-base font-extrabold text-slate-900">3. Chọn Chủ Đề &amp; Bài Học</h2>
+        <div class="flex items-center gap-2 text-xs">
+          <button type="button" onclick="toggleAllTopics(true)" class="font-bold text-[#0B4FD8] hover:underline cursor-pointer">Chọn hết</button>
+          <span class="text-slate-300">|</span>
+          <button type="button" onclick="toggleAllTopics(false)" class="font-bold text-slate-500 hover:underline cursor-pointer">Bỏ chọn</button>
+        </div>
+      </div>
+
+      <div class="space-y-2 max-h-[380px] overflow-y-auto pr-1">
+        {% for topic in curriculum %}
+        <details class="rounded-xl border border-slate-200 bg-slate-50/70 p-3" {% if topic.topic_num <= 3 %}open{% endif %}>
+          <summary class="flex items-center gap-2 cursor-pointer font-bold text-sm text-slate-900 select-none">
+            <input type="checkbox"
+                   class="eb-topic-cb w-4 h-4 accent-[#0B4FD8]"
+                   value="{{ topic.topic_num }}"
+                   {% if topic.topic_num in [1, 2, 3] %}checked{% endif %}
+                   onclick="event.stopPropagation(); syncTopicLessons({{ topic.topic_num }}, this.checked)">
+            <span class="truncate">{{ topic.title }}</span>
+          </summary>
+          <div class="mt-2.5 pl-6 space-y-1.5 border-t border-slate-200/80 pt-2">
+            {% for l_num, l_title, _pg, _c in topic.lessons %}
+            <label class="flex items-start gap-2 text-xs text-slate-700 cursor-pointer hover:text-slate-950">
+              <input type="checkbox"
+                     class="eb-lesson-cb mt-0.5 w-3.5 h-3.5 accent-[#0B4FD8]"
+                     data-topic="{{ topic.topic_num }}"
+                     value="{{ l_num }}"
+                     {% if topic.topic_num in [1, 2, 3] %}checked{% endif %}>
+              <span>{{ l_title }}</span>
+            </label>
+            {% endfor %}
+          </div>
+        </details>
+        {% endfor %}
+      </div>
+    </div>
+
+    <!-- 4. Optional: Save Directly as Online Exam -->
+    {% if classrooms %}
+    <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs space-y-3">
+      <h2 class="font-display text-base font-extrabold text-slate-900">4. Lưu Thành Đề Thi Trực Tuyến (Tùy chọn)</h2>
+      <div class="flex flex-wrap items-center gap-2">
+        <select id="eb-online-class" class="clay-select text-sm flex-1 min-w-[180px]">
+          {% for cl in classrooms %}
+          <option value="{{ cl.id }}">{{ cl.name }} ({{ cl.code }})</option>
+          {% endfor %}
+        </select>
+        <button type="button" id="btn-save-online" class="clay-btn clay-btn-secondary clay-btn-sm">
+          Lưu Vào Lớp →
+        </button>
+      </div>
+      <div id="eb-online-result" class="text-xs font-semibold hidden"></div>
+    </div>
+    {% endif %}
+  </section>
+
+  <!-- RIGHT 7 COLS: LIVE A4 PAPER PREVIEW -->
+  <section class="xl:col-span-7 space-y-4">
+    <div class="flex flex-wrap items-center justify-between gap-2 bg-white rounded-2xl border border-slate-200 px-4 py-3 shadow-xs">
+      <div class="flex items-center gap-2 text-xs font-bold text-slate-700">
+        <span>Xem trước trang giấy A4</span>
+        <span class="px-2 py-0.5 rounded bg-slate-100 font-mono text-slate-600" id="eb-preview-meta">Chưa sinh đề</span>
+      </div>
+      <div class="flex items-center gap-2">
+        <button type="button" id="btn-regen-preview" class="clay-btn clay-btn-secondary clay-btn-sm">Trộn câu khác</button>
+        <button type="button" id="btn-export-docx-top" class="clay-btn clay-btn-primary clay-btn-sm">Xuất Word (.docx)</button>
+      </div>
+    </div>
+
+    <!-- Topic Matrix Summary -->
+    <div id="eb-matrix-box" class="hidden bg-white rounded-2xl border border-slate-200 p-4 shadow-xs">
+      <h3 class="font-display text-sm font-extrabold text-slate-900 mb-2">Phân bố câu hỏi theo Chủ đề SGK</h3>
+      <div id="eb-matrix-body" class="flex flex-wrap gap-2 text-xs"></div>
+    </div>
+
+    <!-- A4 Paper Preview -->
+    <div id="eb-a4-preview" class="a4-paper-sheet rounded-xl">
+      <div class="text-center py-20 text-slate-500 font-sans text-sm">
+        Đang khởi tạo bản xem trước đề thi chuẩn BGD...
+      </div>
+    </div>
+  </section>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+let currentSpec = null;
+
+function updateTotalPoints() {
+  const p1 = (parseInt(document.getElementById('eb-p1-cnt').value) || 0) * (parseFloat(document.getElementById('eb-p1-pts').value) || 0);
+  const p2 = (parseInt(document.getElementById('eb-p2-cnt').value) || 0) * (parseFloat(document.getElementById('eb-p2-pts').value) || 0);
+  const p3 = (parseInt(document.getElementById('eb-p3-cnt').value) || 0) * (parseFloat(document.getElementById('eb-p3-pts').value) || 0);
+  const total = Math.round((p1 + p2 + p3) * 100) / 100;
+  const badge = document.getElementById('eb-total-pts-badge');
+  if (!badge) return;
+  badge.textContent = `Tổng: ${total.toFixed(2).replace(/\.00$/, '.0')} điểm`;
+  if (Math.abs(total - 10.0) < 0.01) {
+    badge.className = 'px-2.5 py-1 rounded-lg font-mono text-xs font-extrabold bg-emerald-50 text-[#047857] border border-emerald-200';
+  } else {
+    badge.className = 'px-2.5 py-1 rounded-lg font-mono text-xs font-extrabold bg-amber-50 text-amber-800 border border-amber-300';
+  }
+}
+
+function syncTopicLessons(topicNum, checked) {
+  document.querySelectorAll(`.eb-lesson-cb[data-topic="${topicNum}"]`).forEach(cb => {
+    cb.checked = checked;
+  });
+}
+
+function toggleAllTopics(checked) {
+  document.querySelectorAll('.eb-topic-cb, .eb-lesson-cb').forEach(cb => cb.checked = checked);
+}
+
+function collectPayload() {
+  const selectedTopics = Array.from(document.querySelectorAll('.eb-topic-cb:checked')).map(cb => parseInt(cb.value));
+  const selectedLessons = Array.from(document.querySelectorAll('.eb-lesson-cb:checked')).map(cb => parseInt(cb.value));
+  return {
+    exam_type: document.getElementById('eb-exam-type').value,
+    school_department: document.getElementById('eb-dept').value,
+    school_name: document.getElementById('eb-school').value,
+    exam_header_title: document.getElementById('eb-header-title').value,
+    school_year: document.getElementById('eb-year').value,
+    duration_minutes: parseInt(document.getElementById('eb-duration').value) || 45,
+    exam_code: document.getElementById('eb-code').value || '101',
+    num_variants: parseInt(document.getElementById('eb-variants').value) || 1,
+    margin_cm: parseFloat(document.getElementById('eb-margin').value) || 2.5,
+    font_size: parseInt(document.getElementById('eb-fontsize').value) || 13,
+    include_answer_key: document.getElementById('eb-answer-key').checked,
+    include_my_db_questions: document.getElementById('eb-use-db').checked,
+    part1_count: parseInt(document.getElementById('eb-p1-cnt').value) || 0,
+    part1_pts: parseFloat(document.getElementById('eb-p1-pts').value) || 0.25,
+    part2_count: parseInt(document.getElementById('eb-p2-cnt').value) || 0,
+    part2_pts: parseFloat(document.getElementById('eb-p2-pts').value) || 1.0,
+    part3_count: parseInt(document.getElementById('eb-p3-cnt').value) || 0,
+    part3_pts: parseFloat(document.getElementById('eb-p3-pts').value) || 1.5,
+    selected_topics: selectedTopics,
+    selected_lessons: selectedLessons,
+  };
+}
+
+function escapeHtml(s) {
+  return String(s || '')
+    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+}
+
+function renderA4Preview(spec) {
+  const el = document.getElementById('eb-a4-preview');
+  const meta = document.getElementById('eb-preview-meta');
+  const mBox = document.getElementById('eb-matrix-box');
+  const mBody = document.getElementById('eb-matrix-body');
+
+  if (meta) {
+    meta.textContent = `P1: ${spec.part1.length} • P2: ${spec.part2.length} • P3: ${spec.part3.length} • ${spec.total_points}đ • Lề ${spec.margin_cm}cm • TNR ${spec.font_size}pt`;
+  }
+  if (mBox && mBody && Array.isArray(spec.matrix) && spec.matrix.length > 0) {
+    mBox.classList.remove('hidden');
+    mBody.innerHTML = spec.matrix.map(r =>
+      `<span class="px-2.5 py-1 rounded-lg bg-slate-100 border border-slate-200 font-semibold text-slate-800">${escapeHtml(r.title)}: <strong>${r.p1} TN</strong> • <strong>${r.p2} Đ/S</strong> • <strong>${r.p3} TL</strong></span>`
+    ).join('');
+  }
+
+  let html = `
+    <div style="display:grid;grid-template-columns:44% 56%;gap:12px;margin-bottom:14px;text-align:center;">
+      <div>
+        <div style="font-size:12pt;">${escapeHtml(spec.school_department.toUpperCase())}</div>
+        <div style="font-size:12pt;font-weight:700;">${escapeHtml(spec.school_name.toUpperCase())}</div>
+        <div style="font-size:10pt;">——————————</div>
+        <div style="font-size:12pt;font-weight:700;margin-top:2px;">ĐỀ CHÍNH THỨC</div>
+      </div>
+      <div>
+        <div style="font-size:13pt;font-weight:700;">${escapeHtml(spec.exam_header_title.toUpperCase())}</div>
+        <div style="font-size:12pt;font-weight:700;">NĂM HỌC ${escapeHtml(spec.school_year)}</div>
+        <div style="font-size:12pt;font-weight:700;">Môn: ${escapeHtml(spec.subject_name)}</div>
+        <div style="font-size:11.5pt;font-style:italic;">Thời gian làm bài: ${spec.duration_minutes} phút, không kể thời gian phát đề</div>
+        <div class="a4-code-box">Mã đề thi: ${escapeHtml(spec.exam_code)}</div>
+      </div>
+    </div>
+    <div style="margin-bottom:12px;font-size:12.5pt;">
+      <strong>Họ và tên thí sinh:</strong> ..................................................... <strong>Số báo danh:</strong> ....................
+    </div>
+  `;
+
+  if (spec.part1.length > 0) {
+    const p1Pts = Math.round(spec.part1.length * spec.part1_pts * 100) / 100;
+    html += `<div style="margin:10px 0 6px;"><strong>PHẦN I. Câu trắc nghiệm nhiều phương án lựa chọn (${p1Pts} điểm).</strong> <em>Thí sinh trả lời từ câu 1 đến câu ${spec.part1.length}. Mỗi câu hỏi thí sinh chỉ chọn một phương án.</em></div>`;
+    spec.part1.forEach((q, idx) => {
+      html += `
+        <div style="margin-bottom:8px;">
+          <div><strong>Câu ${idx + 1}:</strong> ${escapeHtml(q.content)}</div>
+          <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px 14px;padding-left:14px;margin-top:2px;">
+            <div><strong>A.</strong> ${escapeHtml(q.option_a)}</div>
+            <div><strong>B.</strong> ${escapeHtml(q.option_b)}</div>
+            <div><strong>C.</strong> ${escapeHtml(q.option_c)}</div>
+            <div><strong>D.</strong> ${escapeHtml(q.option_d)}</div>
+          </div>
+        </div>
+      `;
+    });
+  }
+
+  if (spec.part2.length > 0) {
+    const p2Pts = Math.round(spec.part2.length * spec.part2_pts * 100) / 100;
+    html += `<div style="margin:14px 0 6px;"><strong>PHẦN II. Câu trắc nghiệm đúng sai (${p2Pts} điểm).</strong> <em>Thí sinh trả lời từ câu 1 đến câu ${spec.part2.length}. Trong mỗi ý a), b), c), d) ở mỗi câu, thí sinh chọn đúng hoặc sai.</em></div>`;
+    spec.part2.forEach((q, idx) => {
+      html += `
+        <div style="margin-bottom:10px;">
+          <div><strong>Câu ${idx + 1}:</strong> ${escapeHtml(q.content)}</div>
+          <div style="padding-left:16px;margin-top:2px;">
+            <div><strong>a)</strong> ${escapeHtml(q.option_a)}</div>
+            <div><strong>b)</strong> ${escapeHtml(q.option_b)}</div>
+            <div><strong>c)</strong> ${escapeHtml(q.option_c)}</div>
+            <div><strong>d)</strong> ${escapeHtml(q.option_d)}</div>
+          </div>
+        </div>
+      `;
+    });
+  }
+
+  if (spec.part3.length > 0) {
+    const p3Pts = Math.round(spec.part3.length * spec.part3_pts * 100) / 100;
+    html += `<div style="margin:14px 0 6px;"><strong>PHẦN III. Tự luận (${p3Pts} điểm).</strong> <em>Thí sinh trình bày lời giải chi tiết vào giấy làm bài.</em></div>`;
+    spec.part3.forEach((q, idx) => {
+      html += `
+        <div style="margin-bottom:8px;">
+          <strong>Câu ${idx + 1} (${q.points || spec.part3_pts} điểm):</strong> ${escapeHtml(q.content).replace(/\n/g, '<br>')}
+        </div>
+      `;
+    });
+  }
+
+  html += `
+    <div style="text-align:center;font-weight:700;margin-top:16px;">------------------ HẾT ------------------</div>
+    <div style="text-align:center;font-style:italic;font-size:11.5pt;margin-bottom:14px;">Thí sinh không được sử dụng tài liệu. Cán bộ coi thi không giải thích gì thêm.</div>
+  `;
+
+  if (spec.include_answer_key) {
+    html += `<hr style="border-top:2px dashed #94A3B8;margin:18px 0;">`;
+    html += `<div style="text-align:center;font-weight:700;margin-bottom:8px;">ĐÁP ÁN NHANH — MÃ ĐỀ ${escapeHtml(spec.exam_code)}</div>`;
+    if (spec.part1.length > 0) {
+      html += `<div style="font-size:11.5pt;margin-bottom:6px;"><strong>Phần I:</strong> ` +
+        spec.part1.map((q, i) => `<span>${i + 1}.${escapeHtml(q.correct_option)}</span>`).join(' &nbsp;|&nbsp; ') +
+        `</div>`;
+    }
+    if (spec.part2.length > 0) {
+      html += `<div style="font-size:11.5pt;margin-bottom:6px;"><strong>Phần II:</strong> ` +
+        spec.part2.map((q, i) => `<span>Câu ${i + 1} (${escapeHtml(q.correct_option)})</span>`).join(' &nbsp;|&nbsp; ') +
+        `</div>`;
+    }
+  }
+
+  el.innerHTML = html;
+}
+
+async function generateExam() {
+  const pill = document.getElementById('builder-status-pill');
+  if (pill) pill.textContent = 'Đang sinh đề...';
+  const payload = collectPayload();
+  try {
+    const res = await fetch('/api/teacher/exam-builder/generate', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+    });
+    const data = await res.json();
+    if (data.success && data.spec) {
+      currentSpec = data.spec;
+      renderA4Preview(currentSpec);
+      if (pill) pill.textContent = `Đã sinh xong (${currentSpec.part1.length + currentSpec.part2.length + currentSpec.part3.length} câu)`;
+    }
+  } catch (err) {
+    if (pill) pill.textContent = 'Lỗi kết nối máy chủ';
+  }
+}
+
+async function exportDocx() {
+  const pill = document.getElementById('builder-status-pill');
+  if (!currentSpec) await generateExam();
+  // Sync latest header/format metadata into currentSpec before export
+  const latest = collectPayload();
+  const exportPayload = Object.assign({}, currentSpec, {
+    school_department: latest.school_department,
+    school_name: latest.school_name,
+    exam_header_title: latest.exam_header_title,
+    school_year: latest.school_year,
+    duration_minutes: latest.duration_minutes,
+    exam_code: latest.exam_code,
+    num_variants: latest.num_variants,
+    margin_cm: latest.margin_cm,
+    font_size: latest.font_size,
+    include_answer_key: latest.include_answer_key,
+  });
+
+  if (pill) pill.textContent = 'Đang tạo file Word A4...';
+  try {
+    const res = await fetch('/api/teacher/exam-builder/export-docx', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(exportPayload),
+    });
+    if (!res.ok) throw new Error('Export failed');
+    const blob = await res.blob();
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `De_Tin11_${exportPayload.exam_type}_Ma${exportPayload.exam_code}_A4_BGD.docx`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
+    if (pill) pill.textContent = 'Đã tải xuống file Word (.docx) chuẩn A4!';
+  } catch (err) {
+    if (pill) pill.textContent = 'Lỗi khi xuất file Word';
+  }
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+  const typeSel = document.getElementById('eb-exam-type');
+  if (typeSel) {
+    typeSel.addEventListener('change', () => {
+      const opt = typeSel.options[typeSel.selectedIndex];
+      document.getElementById('eb-header-title').value = opt.dataset.header || 'ĐỀ KIỂM TRA';
+      document.getElementById('eb-duration').value = opt.dataset.duration || 45;
+      document.getElementById('eb-p1-cnt').value = opt.dataset.p1 || 12;
+      document.getElementById('eb-p1-pts').value = opt.dataset.p1pts || 0.25;
+      document.getElementById('eb-p2-cnt').value = opt.dataset.p2 || 4;
+      document.getElementById('eb-p2-pts').value = opt.dataset.p2pts || 1.0;
+      document.getElementById('eb-p3-cnt').value = opt.dataset.p3 || 0;
+      document.getElementById('eb-p3-pts').value = opt.dataset.p3pts || 0;
+      const presetTopics = (opt.dataset.topics || '').split(',').map(x => parseInt(x)).filter(Boolean);
+      document.querySelectorAll('.eb-topic-cb').forEach(cb => {
+        const checked = presetTopics.includes(parseInt(cb.value));
+        cb.checked = checked;
+        syncTopicLessons(cb.value, checked);
+      });
+      updateTotalPoints();
+      generateExam();
+    });
+  }
+
+  ['eb-p1-cnt', 'eb-p1-pts', 'eb-p2-cnt', 'eb-p2-pts', 'eb-p3-cnt', 'eb-p3-pts'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.addEventListener('input', updateTotalPoints);
+  });
+
+  document.getElementById('btn-generate-exam').addEventListener('click', generateExam);
+  document.getElementById('btn-regen-preview').addEventListener('click', generateExam);
+  document.getElementById('btn-export-docx').addEventListener('click', exportDocx);
+  document.getElementById('btn-export-docx-top').addEventListener('click', exportDocx);
+
+  const saveOnlineBtn = document.getElementById('btn-save-online');
+  if (saveOnlineBtn) {
+    saveOnlineBtn.addEventListener('click', async () => {
+      if (!currentSpec) await generateExam();
+      const clsSel = document.getElementById('eb-online-class');
+      const out = document.getElementById('eb-online-result');
+      const payload = Object.assign({}, currentSpec, {
+        classroom_id: parseInt(clsSel.value),
+        online_title: `${document.getElementById('eb-header-title').value} (Mã ${document.getElementById('eb-code').value})`,
+      });
+      const res = await fetch('/api/teacher/exam-builder/save-online', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+      });
+      const data = await res.json();
+      if (out) {
+        out.classList.remove('hidden');
+        if (data.success) {
+          out.className = 'text-xs font-semibold text-[#047857]';
+          out.innerHTML = `Đã lưu thành đề thi trực tuyến! <a href="${data.exam_url}" class="underline font-bold">Mở quản lý đề →</a>`;
+        } else {
+          out.className = 'text-xs font-semibold text-[#BE123C]';
+          out.textContent = data.error || 'Không thể lưu đề.';
+        }
+      }
+    });
+  }
+
+  updateTotalPoints();
+  generateExam();
+});
+</script>
+{% endblock %}

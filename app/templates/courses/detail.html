@@ -13,7 +13,7 @@
       {{ course.classroom.name }}
     </a>
   </div>
-  {% if current_user.is_teacher or current_user.is_admin %}
+  {% if can_edit %}
     <div class="flex items-center gap-2 flex-wrap">
       <button type="button" onclick="openDsDialog('edit-course-modal')" class="clay-btn clay-btn-secondary clay-btn-sm">
         Chỉnh sửa Chủ đề &amp; Poster
@@ -159,7 +159,7 @@
           </div>
 
           <footer class="px-5 py-3.5 bg-slate-50/90 border-t border-slate-100 flex items-center justify-between text-xs font-bold relative z-10">
-            <span class="text-slate-600">{{ l.materials.count() }} tệp học liệu</span>
+            <span class="text-slate-600">{{ material_counts.get(l.id, 0) if material_counts is defined else 0 }} tệp học liệu</span>
             <a href="{{ url_for('main.lesson_detail', lesson_id=l.id) }}"
                class="card-link font-extrabold text-[#0D9488] group-hover:underline after:absolute after:inset-0">
               Mở bài học →
@@ -183,7 +183,7 @@
                 </a>
               </h3>
               <div class="syllabus-meta">
-                {{ l.materials.count() }} tệp đính kèm {% if l.video_embed %}• Có Video YouTube/HTML{% endif %}
+                {{ material_counts.get(l.id, 0) if material_counts is defined else 0 }} tệp đính kèm {% if l.video_embed %}• Có Video YouTube/HTML{% endif %}
               </div>
             </div>
           </div>
