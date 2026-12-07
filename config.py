@@ -27,22 +27,28 @@ _load_local_dotenv(os.path.join(BASE_DIR, '.env'))
 
 
 def _normalize_database_url(raw_url):
-    """Normalize DATABASE_URL for SQLAlchemy 2.0 + Supabase PostgreSQL."""
+    """Normalize DATABASE_URL for SQLAlchemy 2.0 + psycopg2 + Supabase PostgreSQL."""
     url = (raw_url or '').strip()
     if not url:
         return f"sqlite:///{os.path.join(BASE_DIR, 'elearning_tin11.sqlite3')}"
 
-    if url.startswith('postgres://'):
-        url = 'postgresql://' + url[len('postgres://'):]
+    # Normalize any PostgreSQL scheme (postgres://, postgresql://, postgresql+psycopg://, etc.)
+    # to postgresql+psycopg2:// so psycopg2-binary handles both Session & Transaction Pooler cleanly.
+    if url.startswith(('postgres://', 'postgresql://', 'postgres+', 'postgresql+')):
+        scheme_end = url.find('://')
+        if scheme_end != -1:
+            url = 'postgresql+psycopg2://' + url[scheme_end + 3:]
 
-    if url.startswith('postgresql://') or url.startswith('postgresql+'):
         parsed = urlparse(url)
         host = (parsed.hostname or '').lower()
         query_params = dict(parse_qsl(parsed.query, keep_blank_values=True))
+        # Strip Prisma/ORM-specific query params unsupported by libpq/psycopg2
+        for unsupported_key in ('pgbouncer', 'connection_limit', 'schema'):
+            query_params.pop(unsupported_key, None)
         # Supabase and hosted PostgreSQL instances require SSL connections
         if host not in ('localhost', '127.0.0.1', '::1') and 'sslmode' not in query_params:
             query_params['sslmode'] = 'require'
-            url = urlunparse(parsed._replace(query=urlencode(query_params)))
+        url = urlunparse(parsed._replace(query=urlencode(query_params)))
 
     return url
 
