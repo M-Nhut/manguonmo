@@ -42,8 +42,39 @@
     align-items: center;
     position: relative;
     overflow: hidden;
-    background: linear-gradient(180deg, #EFF6FF 0%, #F8FAFC 100%);
+    background: linear-gradient(135deg, #254E85 0%, #1B3B6B 55%, #132A4E 100%);
+    isolation: isolate;
+    color: #FFFFFF;
+    width: 100vw;
+    margin-left: calc(50% - 50vw);
+    border-radius: 0 0 2.5rem 2.5rem;
+    box-shadow: 0 25px 50px -12px rgba(15, 23, 42, 0.25);
   }
+  .hero-code-row {
+    filter: blur(0.4px);
+  }
+  .hero-code-row:nth-child(odd) {
+    animation: slow-code-scroll 90s linear infinite;
+  }
+  .hero-code-row:nth-child(even) {
+    animation: slow-code-scroll 110s linear infinite reverse;
+  }
+  @keyframes slow-code-scroll {
+    0% { transform: translateX(0); }
+    100% { transform: translateX(-50%); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .hero-code-row { animation: none; }
+  }
+  .landing-hero .clay-btn-primary,
+  .landing-hero a.clay-btn-primary:hover,
+  .landing-hero button.clay-btn-primary:hover,
+  .landing-hero .hero-primary-btn {
+    background: #fbbf24 !important;
+    color: #111827 !important;
+  }
+  .landing-hero .clay-btn-primary:hover,
+  .landing-hero .hero-primary-btn:hover { background: #fcd34d !important; }
   .landing-hero-title {
     font-size: clamp(2.8rem, 3.2vw, 3.2rem);
     font-weight: 800;
@@ -51,97 +82,117 @@
     line-height: 1.08;
     text-wrap: balance;
   }
-  .hero-code-bg {
-    position: absolute;
-    inset: 0;
-    z-index: 0;
-    pointer-events: none;
-    overflow: hidden;
-    mask-image:
-      linear-gradient(to bottom, transparent 0%, #000 14%, #000 86%, transparent 100%),
-      radial-gradient(ellipse 70% 78% at 27% 46%, transparent 0%, #000 100%);
-    mask-composite: intersect;
-    -webkit-mask-image:
-      linear-gradient(to bottom, transparent 0%, #000 14%, #000 86%, transparent 100%),
-      radial-gradient(ellipse 70% 78% at 27% 46%, transparent 0%, #000 100%);
-    -webkit-mask-composite: source-in;
+  .hero-primary-btn {
+    background: #FFFFFF !important;
+    color: #1D4ED8 !important;
+    border: 1px solid #FFFFFF !important;
+    box-shadow: 0 4px 12px rgba(15, 23, 42, 0.16) !important;
+    font-weight: 700;
   }
-  .hero-code-columns {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: clamp(1rem, 3vw, 3rem);
-    height: 100%;
-    padding: 1.5rem;
+  .hero-primary-btn:hover {
+    background: #EFF6FF !important;
+    color: #1D4ED8 !important;
   }
-  .hero-code-column {
-    min-width: 0;
-    overflow: hidden;
+  .hero-secondary-btn {
+    background: rgba(255, 255, 255, 0.15) !important;
+    color: #FFFFFF !important;
+    border: 1px solid rgba(255, 255, 255, 0.3) !important;
+    backdrop-filter: blur(4px);
   }
-  .hero-code-track {
-    margin: 0;
-    color: rgba(15, 23, 42, 0.07);
-    white-space: normal;
-    will-change: transform;
-  }
-  .hero-code-track code {
-    display: block;
-    font-family: 'JetBrains Mono', monospace;
-    font-size: 0;
-    line-height: 0;
-  }
-  .hero-code-copy {
-    display: block;
-  }
-  .hero-code-line {
-    display: block;
-    color: rgba(15, 23, 42, 0.07);
-    font-size: 13px;
-    line-height: 1.9;
-    white-space: pre;
-  }
-  .hero-code-keyword {
-    color: rgba(11, 79, 216, 0.11);
-  }
-  .hero-code-column:nth-child(1) .hero-code-track {
-    animation: hero-code-scroll 70s linear infinite;
-  }
-  .hero-code-column:nth-child(2) .hero-code-track {
-    animation: hero-code-scroll 95s linear infinite reverse;
-  }
-  .hero-code-column:nth-child(3) .hero-code-track {
-    animation: hero-code-scroll 82s linear infinite;
-  }
-  @keyframes hero-code-scroll {
-    from { transform: translateY(0); }
-    to { transform: translateY(-50%); }
-  }
-  @media (max-width: 1023px) {
-    .hero-code-columns { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    .hero-code-column:nth-child(3) { display: none; }
+  .hero-secondary-btn:hover {
+    background: rgba(255, 255, 255, 0.25) !important;
+    color: #FFFFFF !important;
   }
   @media (max-width: 639px) {
-    .hero-code-bg { display: none; }
     .landing-hero-title { font-size: clamp(2rem, 8vw, 2.6rem); }
   }
-  @media (prefers-reduced-motion: reduce) {
-    .hero-code-track {
-      animation: none !important;
-      transform: none !important;
-      will-change: auto;
-    }
+  .feature-strip {
+    position: relative;
+    z-index: 5;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 16px;
+    margin-top: -48px;
+    padding: 0;
+    background: none;
+    border: 0;
+    box-shadow: none;
+    border-radius: 0;
+  }
+  .feature-card {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 18px 16px;
+    background: #fff;
+    border: 1px solid #e2e8f0;
+    border-radius: 16px;
+    box-shadow: 0 10px 28px rgba(15, 23, 42, .10);
+    transition: transform .18s ease, box-shadow .18s ease;
+  }
+  .feature-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 16px 34px rgba(15, 23, 42, .14);
+  }
+  .feature-icon {
+    flex: none;
+    width: 44px;
+    height: 44px;
+    border-radius: 12px;
+    display: grid;
+    place-items: center;
+    font-size: 15px;
+    font-weight: 800;
+    background: #eff6ff;
+    color: #1d4ed8;
+  }
+  .feature-card:nth-child(4) .feature-icon { background: #fffbeb; color: #b45309; }
+  .feature-text { min-width: 0; }
+  .feature-text strong {
+    display: block;
+    font-size: 16px;
+    font-weight: 700;
+    line-height: 1.3;
+    color: #0f172a;
+  }
+  .feature-text span {
+    display: block;
+    margin-top: 2px;
+    font-size: 13px;
+    line-height: 1.3;
+    color: #64748b;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  @media (max-width: 1023px) {
+    .feature-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); margin-top: -32px; }
+  }
+  @media (max-width: 560px) {
+    .feature-strip { grid-template-columns: 1fr; }
   }
   .landing-card,
   .spatial-bento-card {
     border-radius: 16px;
+    background: rgba(255, 255, 255, 0.95);
+    -webkit-backdrop-filter: blur(6px);
+    backdrop-filter: blur(6px);
+    border: 1px solid rgba(226, 232, 240, 0.8);
+    box-shadow: 0 6px 24px rgba(15, 23, 42, 0.06);
+    transition: all 200ms ease;
   }
   .landing-card:hover,
   .spatial-bento-card:hover {
     border-color: #93B4F1;
+    transform: translateY(-0.25rem);
   }
   .hero-3d-stage {
     border-radius: 16px;
   }
-  .hero-3d-stage canvas { background: #EFF6FF; }
+  #hero-3d-canvas-wrap {
+    background: linear-gradient(to bottom right, #0f172a, #0f172a, #1e3a8a);
+  }
+  #hero-3d-canvas { background: transparent !important; }
   .stage-mode-pill {
     min-height: 44px;
     color: #334155;
@@ -200,218 +251,158 @@
 {% endblock %}
 
 {% block content %}
-<section class="landing-hero py-10 lg:py-14" aria-labelledby="landing-title">
-  <div class="hero-code-bg" aria-hidden="true">
-    <div class="hero-code-columns">
-      <div class="hero-code-column">
-        <pre class="hero-code-track"><code><span class="hero-code-copy">
-<span class="hero-code-line">-- Hồ sơ và điểm số học sinh</span>
-<span class="hero-code-line"><span class="hero-code-keyword">CREATE TABLE</span> HocSinh (</span>
-<span class="hero-code-line">  MaHS INT <span class="hero-code-keyword">PRIMARY KEY</span>,</span>
-<span class="hero-code-line">  HoTen VARCHAR(100) <span class="hero-code-keyword">NOT NULL</span>,</span>
-<span class="hero-code-line">  MaLop VARCHAR(10),</span>
-<span class="hero-code-line">  Diem DECIMAL(4,2)</span>
-<span class="hero-code-line">);</span>
-<span class="hero-code-line"><span class="hero-code-keyword">INSERT INTO</span> HocSinh (MaHS, HoTen, MaLop, Diem)</span>
-<span class="hero-code-line"><span class="hero-code-keyword">VALUES</span> (101, 'An', '11A1', 9.2);</span>
-<span class="hero-code-line"><span class="hero-code-keyword">SELECT</span> HoTen, Diem</span>
-<span class="hero-code-line"><span class="hero-code-keyword">FROM</span> HocSinh</span>
-<span class="hero-code-line"><span class="hero-code-keyword">WHERE</span> Diem &gt;= 8</span>
-<span class="hero-code-line"><span class="hero-code-keyword">ORDER BY</span> Diem <span class="hero-code-keyword">DESC</span>;</span>
-<span class="hero-code-line"><span class="hero-code-keyword">UPDATE</span> HocSinh</span>
-<span class="hero-code-line"><span class="hero-code-keyword">SET</span> Diem = 9.5</span>
-<span class="hero-code-line"><span class="hero-code-keyword">WHERE</span> MaHS = 101;</span>
-<span class="hero-code-line"><span class="hero-code-keyword">DELETE FROM</span> HocSinh</span>
-<span class="hero-code-line"><span class="hero-code-keyword">WHERE</span> MaHS = 105;</span>
-<span class="hero-code-line"><span class="hero-code-keyword">SELECT</span> MaLop, AVG(Diem) <span class="hero-code-keyword">AS</span> DiemTB</span>
-<span class="hero-code-line"><span class="hero-code-keyword">FROM</span> HocSinh</span>
-<span class="hero-code-line"><span class="hero-code-keyword">GROUP BY</span> MaLop;</span>
-<span class="hero-code-line"><span class="hero-code-keyword">SELECT</span> H.HoTen, L.TenLop</span>
-<span class="hero-code-line"><span class="hero-code-keyword">FROM</span> HocSinh <span class="hero-code-keyword">AS</span> H</span>
-<span class="hero-code-line"><span class="hero-code-keyword">JOIN</span> Lop <span class="hero-code-keyword">AS</span> L <span class="hero-code-keyword">ON</span> H.MaLop = L.MaLop;</span>
-<span class="hero-code-line"><span class="hero-code-keyword">SELECT</span> COUNT(*) <span class="hero-code-keyword">AS</span> SoLuong <span class="hero-code-keyword">FROM</span> HocSinh;</span>
-<span class="hero-code-line">-- Truy vấn dữ liệu có cấu trúc</span>
-</span><span class="hero-code-copy">
-<span class="hero-code-line">-- Hồ sơ và điểm số học sinh</span>
-<span class="hero-code-line"><span class="hero-code-keyword">CREATE TABLE</span> HocSinh (</span>
-<span class="hero-code-line">  MaHS INT <span class="hero-code-keyword">PRIMARY KEY</span>,</span>
-<span class="hero-code-line">  HoTen VARCHAR(100) <span class="hero-code-keyword">NOT NULL</span>,</span>
-<span class="hero-code-line">  MaLop VARCHAR(10),</span>
-<span class="hero-code-line">  Diem DECIMAL(4,2)</span>
-<span class="hero-code-line">);</span>
-<span class="hero-code-line"><span class="hero-code-keyword">INSERT INTO</span> HocSinh (MaHS, HoTen, MaLop, Diem)</span>
-<span class="hero-code-line"><span class="hero-code-keyword">VALUES</span> (101, 'An', '11A1', 9.2);</span>
-<span class="hero-code-line"><span class="hero-code-keyword">SELECT</span> HoTen, Diem</span>
-<span class="hero-code-line"><span class="hero-code-keyword">FROM</span> HocSinh</span>
-<span class="hero-code-line"><span class="hero-code-keyword">WHERE</span> Diem &gt;= 8</span>
-<span class="hero-code-line"><span class="hero-code-keyword">ORDER BY</span> Diem <span class="hero-code-keyword">DESC</span>;</span>
-<span class="hero-code-line"><span class="hero-code-keyword">UPDATE</span> HocSinh</span>
-<span class="hero-code-line"><span class="hero-code-keyword">SET</span> Diem = 9.5</span>
-<span class="hero-code-line"><span class="hero-code-keyword">WHERE</span> MaHS = 101;</span>
-<span class="hero-code-line"><span class="hero-code-keyword">DELETE FROM</span> HocSinh</span>
-<span class="hero-code-line"><span class="hero-code-keyword">WHERE</span> MaHS = 105;</span>
-<span class="hero-code-line"><span class="hero-code-keyword">SELECT</span> MaLop, AVG(Diem) <span class="hero-code-keyword">AS</span> DiemTB</span>
-<span class="hero-code-line"><span class="hero-code-keyword">FROM</span> HocSinh</span>
-<span class="hero-code-line"><span class="hero-code-keyword">GROUP BY</span> MaLop;</span>
-<span class="hero-code-line"><span class="hero-code-keyword">SELECT</span> H.HoTen, L.TenLop</span>
-<span class="hero-code-line"><span class="hero-code-keyword">FROM</span> HocSinh <span class="hero-code-keyword">AS</span> H</span>
-<span class="hero-code-line"><span class="hero-code-keyword">JOIN</span> Lop <span class="hero-code-keyword">AS</span> L <span class="hero-code-keyword">ON</span> H.MaLop = L.MaLop;</span>
-<span class="hero-code-line"><span class="hero-code-keyword">SELECT</span> COUNT(*) <span class="hero-code-keyword">AS</span> SoLuong <span class="hero-code-keyword">FROM</span> HocSinh;</span>
-<span class="hero-code-line">-- Truy vấn dữ liệu có cấu trúc</span>
-</span></code></pre>
-      </div>
-      <div class="hero-code-column">
-        <pre class="hero-code-track"><code><span class="hero-code-copy">
-<span class="hero-code-line">-- Danh mục lớp học</span>
-<span class="hero-code-line"><span class="hero-code-keyword">CREATE TABLE</span> Lop (</span>
-<span class="hero-code-line">  MaLop VARCHAR(10) <span class="hero-code-keyword">PRIMARY KEY</span>,</span>
-<span class="hero-code-line">  TenLop VARCHAR(40) <span class="hero-code-keyword">NOT NULL</span>,</span>
-<span class="hero-code-line">  NamHoc INT</span>
-<span class="hero-code-line">);</span>
-<span class="hero-code-line"><span class="hero-code-keyword">INSERT INTO</span> Lop (MaLop, TenLop, NamHoc)</span>
-<span class="hero-code-line"><span class="hero-code-keyword">VALUES</span> ('11A1', 'Lớp 11A1', 2025);</span>
-<span class="hero-code-line"><span class="hero-code-keyword">SELECT</span> MaLop, TenLop</span>
-<span class="hero-code-line"><span class="hero-code-keyword">FROM</span> Lop</span>
-<span class="hero-code-line"><span class="hero-code-keyword">WHERE</span> NamHoc = 2025;</span>
-<span class="hero-code-line"><span class="hero-code-keyword">UPDATE</span> Lop</span>
-<span class="hero-code-line"><span class="hero-code-keyword">SET</span> TenLop = 'Lớp 11A1 mới'</span>
-<span class="hero-code-line"><span class="hero-code-keyword">WHERE</span> MaLop = '11A1';</span>
-<span class="hero-code-line"><span class="hero-code-keyword">SELECT</span> TenLop, COUNT(H.MaHS) <span class="hero-code-keyword">AS</span> SiSo</span>
-<span class="hero-code-line"><span class="hero-code-keyword">FROM</span> Lop <span class="hero-code-keyword">AS</span> L</span>
-<span class="hero-code-line"><span class="hero-code-keyword">LEFT JOIN</span> HocSinh <span class="hero-code-keyword">AS</span> H <span class="hero-code-keyword">ON</span> H.MaLop = L.MaLop</span>
-<span class="hero-code-line"><span class="hero-code-keyword">GROUP BY</span> TenLop;</span>
-<span class="hero-code-line"><span class="hero-code-keyword">SELECT</span> H.HoTen, L.TenLop</span>
-<span class="hero-code-line"><span class="hero-code-keyword">FROM</span> HocSinh H</span>
-<span class="hero-code-line"><span class="hero-code-keyword">JOIN</span> Lop L <span class="hero-code-keyword">ON</span> H.MaLop = L.MaLop;</span>
-<span class="hero-code-line"><span class="hero-code-keyword">DELETE FROM</span> Lop</span>
-<span class="hero-code-line"><span class="hero-code-keyword">WHERE</span> MaLop = '11A3';</span>
-<span class="hero-code-line"><span class="hero-code-keyword">SELECT</span> COUNT(*) <span class="hero-code-keyword">FROM</span> Lop;</span>
-<span class="hero-code-line"><span class="hero-code-keyword">SELECT</span> MaLop, TenLop <span class="hero-code-keyword">FROM</span> Lop</span>
-<span class="hero-code-line"><span class="hero-code-keyword">ORDER BY</span> TenLop <span class="hero-code-keyword">ASC</span>;</span>
-</span><span class="hero-code-copy">
-<span class="hero-code-line">-- Danh mục lớp học</span>
-<span class="hero-code-line"><span class="hero-code-keyword">CREATE TABLE</span> Lop (</span>
-<span class="hero-code-line">  MaLop VARCHAR(10) <span class="hero-code-keyword">PRIMARY KEY</span>,</span>
-<span class="hero-code-line">  TenLop VARCHAR(40) <span class="hero-code-keyword">NOT NULL</span>,</span>
-<span class="hero-code-line">  NamHoc INT</span>
-<span class="hero-code-line">);</span>
-<span class="hero-code-line"><span class="hero-code-keyword">INSERT INTO</span> Lop (MaLop, TenLop, NamHoc)</span>
-<span class="hero-code-line"><span class="hero-code-keyword">VALUES</span> ('11A1', 'Lớp 11A1', 2025);</span>
-<span class="hero-code-line"><span class="hero-code-keyword">SELECT</span> MaLop, TenLop</span>
-<span class="hero-code-line"><span class="hero-code-keyword">FROM</span> Lop</span>
-<span class="hero-code-line"><span class="hero-code-keyword">WHERE</span> NamHoc = 2025;</span>
-<span class="hero-code-line"><span class="hero-code-keyword">UPDATE</span> Lop</span>
-<span class="hero-code-line"><span class="hero-code-keyword">SET</span> TenLop = 'Lớp 11A1 mới'</span>
-<span class="hero-code-line"><span class="hero-code-keyword">WHERE</span> MaLop = '11A1';</span>
-<span class="hero-code-line"><span class="hero-code-keyword">SELECT</span> TenLop, COUNT(H.MaHS) <span class="hero-code-keyword">AS</span> SiSo</span>
-<span class="hero-code-line"><span class="hero-code-keyword">FROM</span> Lop <span class="hero-code-keyword">AS</span> L</span>
-<span class="hero-code-line"><span class="hero-code-keyword">LEFT JOIN</span> HocSinh <span class="hero-code-keyword">AS</span> H <span class="hero-code-keyword">ON</span> H.MaLop = L.MaLop</span>
-<span class="hero-code-line"><span class="hero-code-keyword">GROUP BY</span> TenLop;</span>
-<span class="hero-code-line"><span class="hero-code-keyword">SELECT</span> H.HoTen, L.TenLop</span>
-<span class="hero-code-line"><span class="hero-code-keyword">FROM</span> HocSinh H</span>
-<span class="hero-code-line"><span class="hero-code-keyword">JOIN</span> Lop L <span class="hero-code-keyword">ON</span> H.MaLop = L.MaLop;</span>
-<span class="hero-code-line"><span class="hero-code-keyword">DELETE FROM</span> Lop</span>
-<span class="hero-code-line"><span class="hero-code-keyword">WHERE</span> MaLop = '11A3';</span>
-<span class="hero-code-line"><span class="hero-code-keyword">SELECT</span> COUNT(*) <span class="hero-code-keyword">FROM</span> Lop;</span>
-<span class="hero-code-line"><span class="hero-code-keyword">SELECT</span> MaLop, TenLop <span class="hero-code-keyword">FROM</span> Lop</span>
-<span class="hero-code-line"><span class="hero-code-keyword">ORDER BY</span> TenLop <span class="hero-code-keyword">ASC</span>;</span>
-</span></code></pre>
-      </div>
-      <div class="hero-code-column">
-        <pre class="hero-code-track"><code><span class="hero-code-copy">
-<span class="hero-code-line">-- Thống kê kết quả học tập</span>
-<span class="hero-code-line"><span class="hero-code-keyword">SELECT</span> MaLop, AVG(Diem) <span class="hero-code-keyword">AS</span> DiemTrungBinh</span>
-<span class="hero-code-line"><span class="hero-code-keyword">FROM</span> HocSinh</span>
-<span class="hero-code-line"><span class="hero-code-keyword">GROUP BY</span> MaLop</span>
-<span class="hero-code-line"><span class="hero-code-keyword">HAVING</span> AVG(Diem) &gt;= 8;</span>
-<span class="hero-code-line"><span class="hero-code-keyword">SELECT</span> HoTen, Diem</span>
-<span class="hero-code-line"><span class="hero-code-keyword">FROM</span> HocSinh</span>
-<span class="hero-code-line"><span class="hero-code-keyword">WHERE</span> Diem &gt;= 6 <span class="hero-code-keyword">AND</span> Diem &lt; 8;</span>
-<span class="hero-code-line"><span class="hero-code-keyword">SELECT</span> HoTen,</span>
-<span class="hero-code-line">  <span class="hero-code-keyword">CASE</span></span>
-<span class="hero-code-line">    <span class="hero-code-keyword">WHEN</span> Diem &gt;= 8 <span class="hero-code-keyword">THEN</span> 'Giỏi'</span>
-<span class="hero-code-line">    <span class="hero-code-keyword">WHEN</span> Diem &gt;= 6.5 <span class="hero-code-keyword">THEN</span> 'Khá'</span>
-<span class="hero-code-line">    <span class="hero-code-keyword">ELSE</span> 'Cần cố gắng'</span>
-<span class="hero-code-line">  <span class="hero-code-keyword">END AS</span> XepLoai</span>
-<span class="hero-code-line"><span class="hero-code-keyword">FROM</span> HocSinh;</span>
-<span class="hero-code-line"><span class="hero-code-keyword">SELECT</span> HoTen, Diem</span>
-<span class="hero-code-line"><span class="hero-code-keyword">FROM</span> HocSinh</span>
-<span class="hero-code-line"><span class="hero-code-keyword">ORDER BY</span> Diem <span class="hero-code-keyword">DESC</span>, HoTen;</span>
-<span class="hero-code-line"><span class="hero-code-keyword">SELECT</span> H.HoTen, L.TenLop, H.Diem</span>
-<span class="hero-code-line"><span class="hero-code-keyword">FROM</span> HocSinh H</span>
-<span class="hero-code-line"><span class="hero-code-keyword">INNER JOIN</span> Lop L <span class="hero-code-keyword">ON</span> H.MaLop = L.MaLop;</span>
-<span class="hero-code-line"><span class="hero-code-keyword">UPDATE</span> HocSinh <span class="hero-code-keyword">SET</span> Diem = 8.5</span>
-<span class="hero-code-line"><span class="hero-code-keyword">WHERE</span> HoTen = 'Bình';</span>
-<span class="hero-code-line"><span class="hero-code-keyword">DELETE FROM</span> HocSinh <span class="hero-code-keyword">WHERE</span> Diem &lt; 4;</span>
-<span class="hero-code-line">-- Tổng hợp theo từng lớp học</span>
-</span><span class="hero-code-copy">
-<span class="hero-code-line">-- Thống kê kết quả học tập</span>
-<span class="hero-code-line"><span class="hero-code-keyword">SELECT</span> MaLop, AVG(Diem) <span class="hero-code-keyword">AS</span> DiemTrungBinh</span>
-<span class="hero-code-line"><span class="hero-code-keyword">FROM</span> HocSinh</span>
-<span class="hero-code-line"><span class="hero-code-keyword">GROUP BY</span> MaLop</span>
-<span class="hero-code-line"><span class="hero-code-keyword">HAVING</span> AVG(Diem) &gt;= 8;</span>
-<span class="hero-code-line"><span class="hero-code-keyword">SELECT</span> HoTen, Diem</span>
-<span class="hero-code-line"><span class="hero-code-keyword">FROM</span> HocSinh</span>
-<span class="hero-code-line"><span class="hero-code-keyword">WHERE</span> Diem &gt;= 6 <span class="hero-code-keyword">AND</span> Diem &lt; 8;</span>
-<span class="hero-code-line"><span class="hero-code-keyword">SELECT</span> HoTen,</span>
-<span class="hero-code-line">  <span class="hero-code-keyword">CASE</span></span>
-<span class="hero-code-line">    <span class="hero-code-keyword">WHEN</span> Diem &gt;= 8 <span class="hero-code-keyword">THEN</span> 'Giỏi'</span>
-<span class="hero-code-line">    <span class="hero-code-keyword">WHEN</span> Diem &gt;= 6.5 <span class="hero-code-keyword">THEN</span> 'Khá'</span>
-<span class="hero-code-line">    <span class="hero-code-keyword">ELSE</span> 'Cần cố gắng'</span>
-<span class="hero-code-line">  <span class="hero-code-keyword">END AS</span> XepLoai</span>
-<span class="hero-code-line"><span class="hero-code-keyword">FROM</span> HocSinh;</span>
-<span class="hero-code-line"><span class="hero-code-keyword">SELECT</span> HoTen, Diem</span>
-<span class="hero-code-line"><span class="hero-code-keyword">FROM</span> HocSinh</span>
-<span class="hero-code-line"><span class="hero-code-keyword">ORDER BY</span> Diem <span class="hero-code-keyword">DESC</span>, HoTen;</span>
-<span class="hero-code-line"><span class="hero-code-keyword">SELECT</span> H.HoTen, L.TenLop, H.Diem</span>
-<span class="hero-code-line"><span class="hero-code-keyword">FROM</span> HocSinh H</span>
-<span class="hero-code-line"><span class="hero-code-keyword">INNER JOIN</span> Lop L <span class="hero-code-keyword">ON</span> H.MaLop = L.MaLop;</span>
-<span class="hero-code-line"><span class="hero-code-keyword">UPDATE</span> HocSinh <span class="hero-code-keyword">SET</span> Diem = 8.5</span>
-<span class="hero-code-line"><span class="hero-code-keyword">WHERE</span> HoTen = 'Bình';</span>
-<span class="hero-code-line"><span class="hero-code-keyword">DELETE FROM</span> HocSinh <span class="hero-code-keyword">WHERE</span> Diem &lt; 4;</span>
-<span class="hero-code-line">-- Tổng hợp theo từng lớp học</span>
-</span></code></pre>
-      </div>
+<section class="landing-hero relative overflow-hidden text-white pt-10 pb-20 rounded-b-[2.5rem] shadow-2xl px-4 sm:px-6 lg:px-8" aria-labelledby="landing-title">
+  <div class="absolute inset-0 z-0 pointer-events-none select-none overflow-hidden flex flex-col justify-between py-6" aria-hidden="true">
+    <div class="hero-code-row flex w-max flex-none whitespace-nowrap" aria-hidden="true">
+      <span class="flex shrink-0 whitespace-nowrap gap-24 pr-24" style="color: rgba(224, 242, 254, 0.085) !important;">
+        <span class="font-mono text-xs sm:text-[13px] tracking-wider">SELECT ho_ten, diem FROM hoc_sinh WHERE diem &gt;= 8.0;</span>
+        <span class="font-mono text-xs sm:text-[13px] tracking-wider">CREATE TABLE lop_hoc (ma_lop VARCHAR(10) PRIMARY KEY);</span>
+        <span class="font-mono text-xs sm:text-[13px] tracking-wider">sudo apt install gimp</span>
+        <span class="font-mono text-xs sm:text-[13px] tracking-wider">UPDATE hoc_sinh SET ten = 'Nguyen Van A';</span>
+        <span class="font-mono text-xs sm:text-[13px] tracking-wider">INSERT INTO bai_thi VALUES ('TIN11', 'A1', 10);</span>
+        <span class="font-mono text-xs sm:text-[13px] tracking-wider">DELETE FROM diem WHERE id = 17;</span>
+      </span>
+      <span class="flex shrink-0 whitespace-nowrap gap-24 pr-24" aria-hidden="true" style="color: rgba(224, 242, 254, 0.085) !important;">
+        <span class="font-mono text-xs sm:text-[13px] tracking-wider">SELECT ho_ten, diem FROM hoc_sinh WHERE diem &gt;= 8.0;</span>
+        <span class="font-mono text-xs sm:text-[13px] tracking-wider">CREATE TABLE lop_hoc (ma_lop VARCHAR(10) PRIMARY KEY);</span>
+        <span class="font-mono text-xs sm:text-[13px] tracking-wider">sudo apt install gimp</span>
+        <span class="font-mono text-xs sm:text-[13px] tracking-wider">UPDATE hoc_sinh SET ten = 'Nguyen Van A';</span>
+        <span class="font-mono text-xs sm:text-[13px] tracking-wider">INSERT INTO bai_thi VALUES ('TIN11', 'A1', 10);</span>
+        <span class="font-mono text-xs sm:text-[13px] tracking-wider">DELETE FROM diem WHERE id = 17;</span>
+      </span>
+    </div>
+    <div class="hero-code-row flex w-max flex-none whitespace-nowrap" aria-hidden="true">
+      <span class="flex shrink-0 whitespace-nowrap gap-24 pr-24" style="color: rgba(224, 242, 254, 0.085) !important;">
+        <span class="font-mono text-xs sm:text-[13px] tracking-wider">SELECT ho_ten, diem FROM hoc_sinh WHERE diem &gt;= 8.0;</span>
+        <span class="font-mono text-xs sm:text-[13px] tracking-wider">CREATE TABLE lop_hoc (ma_lop VARCHAR(10) PRIMARY KEY);</span>
+        <span class="font-mono text-xs sm:text-[13px] tracking-wider">sudo apt install gimp</span>
+        <span class="font-mono text-xs sm:text-[13px] tracking-wider">UPDATE hoc_sinh SET ten = 'Nguyen Van A';</span>
+        <span class="font-mono text-xs sm:text-[13px] tracking-wider">INSERT INTO bai_thi VALUES ('TIN11', 'A1', 10);</span>
+        <span class="font-mono text-xs sm:text-[13px] tracking-wider">DELETE FROM diem WHERE id = 17;</span>
+      </span>
+      <span class="flex shrink-0 whitespace-nowrap gap-24 pr-24" aria-hidden="true" style="color: rgba(224, 242, 254, 0.085) !important;">
+        <span class="font-mono text-xs sm:text-[13px] tracking-wider">SELECT ho_ten, diem FROM hoc_sinh WHERE diem &gt;= 8.0;</span>
+        <span class="font-mono text-xs sm:text-[13px] tracking-wider">CREATE TABLE lop_hoc (ma_lop VARCHAR(10) PRIMARY KEY);</span>
+        <span class="font-mono text-xs sm:text-[13px] tracking-wider">sudo apt install gimp</span>
+        <span class="font-mono text-xs sm:text-[13px] tracking-wider">UPDATE hoc_sinh SET ten = 'Nguyen Van A';</span>
+        <span class="font-mono text-xs sm:text-[13px] tracking-wider">INSERT INTO bai_thi VALUES ('TIN11', 'A1', 10);</span>
+        <span class="font-mono text-xs sm:text-[13px] tracking-wider">DELETE FROM diem WHERE id = 17;</span>
+      </span>
+    </div>
+    <div class="hero-code-row flex w-max flex-none whitespace-nowrap" aria-hidden="true">
+      <span class="flex shrink-0 whitespace-nowrap gap-24 pr-24" style="color: rgba(224, 242, 254, 0.085) !important;">
+        <span class="font-mono text-xs sm:text-[13px] tracking-wider">SELECT ho_ten, diem FROM hoc_sinh WHERE diem &gt;= 8.0;</span>
+        <span class="font-mono text-xs sm:text-[13px] tracking-wider">CREATE TABLE lop_hoc (ma_lop VARCHAR(10) PRIMARY KEY);</span>
+        <span class="font-mono text-xs sm:text-[13px] tracking-wider">sudo apt install gimp</span>
+        <span class="font-mono text-xs sm:text-[13px] tracking-wider">UPDATE hoc_sinh SET ten = 'Nguyen Van A';</span>
+        <span class="font-mono text-xs sm:text-[13px] tracking-wider">INSERT INTO bai_thi VALUES ('TIN11', 'A1', 10);</span>
+        <span class="font-mono text-xs sm:text-[13px] tracking-wider">DELETE FROM diem WHERE id = 17;</span>
+      </span>
+      <span class="flex shrink-0 whitespace-nowrap gap-24 pr-24" aria-hidden="true" style="color: rgba(224, 242, 254, 0.085) !important;">
+        <span class="font-mono text-xs sm:text-[13px] tracking-wider">SELECT ho_ten, diem FROM hoc_sinh WHERE diem &gt;= 8.0;</span>
+        <span class="font-mono text-xs sm:text-[13px] tracking-wider">CREATE TABLE lop_hoc (ma_lop VARCHAR(10) PRIMARY KEY);</span>
+        <span class="font-mono text-xs sm:text-[13px] tracking-wider">sudo apt install gimp</span>
+        <span class="font-mono text-xs sm:text-[13px] tracking-wider">UPDATE hoc_sinh SET ten = 'Nguyen Van A';</span>
+        <span class="font-mono text-xs sm:text-[13px] tracking-wider">INSERT INTO bai_thi VALUES ('TIN11', 'A1', 10);</span>
+        <span class="font-mono text-xs sm:text-[13px] tracking-wider">DELETE FROM diem WHERE id = 17;</span>
+      </span>
+    </div>
+    <div class="hero-code-row flex w-max flex-none whitespace-nowrap" aria-hidden="true">
+      <span class="flex shrink-0 whitespace-nowrap gap-24 pr-24" style="color: rgba(224, 242, 254, 0.085) !important;">
+        <span class="font-mono text-xs sm:text-[13px] tracking-wider">SELECT ho_ten, diem FROM hoc_sinh WHERE diem &gt;= 8.0;</span>
+        <span class="font-mono text-xs sm:text-[13px] tracking-wider">CREATE TABLE lop_hoc (ma_lop VARCHAR(10) PRIMARY KEY);</span>
+        <span class="font-mono text-xs sm:text-[13px] tracking-wider">sudo apt install gimp</span>
+        <span class="font-mono text-xs sm:text-[13px] tracking-wider">UPDATE hoc_sinh SET ten = 'Nguyen Van A';</span>
+        <span class="font-mono text-xs sm:text-[13px] tracking-wider">INSERT INTO bai_thi VALUES ('TIN11', 'A1', 10);</span>
+        <span class="font-mono text-xs sm:text-[13px] tracking-wider">DELETE FROM diem WHERE id = 17;</span>
+      </span>
+      <span class="flex shrink-0 whitespace-nowrap gap-24 pr-24" aria-hidden="true" style="color: rgba(224, 242, 254, 0.085) !important;">
+        <span class="font-mono text-xs sm:text-[13px] tracking-wider">SELECT ho_ten, diem FROM hoc_sinh WHERE diem &gt;= 8.0;</span>
+        <span class="font-mono text-xs sm:text-[13px] tracking-wider">CREATE TABLE lop_hoc (ma_lop VARCHAR(10) PRIMARY KEY);</span>
+        <span class="font-mono text-xs sm:text-[13px] tracking-wider">sudo apt install gimp</span>
+        <span class="font-mono text-xs sm:text-[13px] tracking-wider">UPDATE hoc_sinh SET ten = 'Nguyen Van A';</span>
+        <span class="font-mono text-xs sm:text-[13px] tracking-wider">INSERT INTO bai_thi VALUES ('TIN11', 'A1', 10);</span>
+        <span class="font-mono text-xs sm:text-[13px] tracking-wider">DELETE FROM diem WHERE id = 17;</span>
+      </span>
+    </div>
+    <div class="hero-code-row flex w-max flex-none whitespace-nowrap" aria-hidden="true">
+      <span class="flex shrink-0 whitespace-nowrap gap-24 pr-24" style="color: rgba(224, 242, 254, 0.085) !important;">
+        <span class="font-mono text-xs sm:text-[13px] tracking-wider">SELECT ho_ten, diem FROM hoc_sinh WHERE diem &gt;= 8.0;</span>
+        <span class="font-mono text-xs sm:text-[13px] tracking-wider">CREATE TABLE lop_hoc (ma_lop VARCHAR(10) PRIMARY KEY);</span>
+        <span class="font-mono text-xs sm:text-[13px] tracking-wider">sudo apt install gimp</span>
+        <span class="font-mono text-xs sm:text-[13px] tracking-wider">UPDATE hoc_sinh SET ten = 'Nguyen Van A';</span>
+        <span class="font-mono text-xs sm:text-[13px] tracking-wider">INSERT INTO bai_thi VALUES ('TIN11', 'A1', 10);</span>
+        <span class="font-mono text-xs sm:text-[13px] tracking-wider">DELETE FROM diem WHERE id = 17;</span>
+      </span>
+      <span class="flex shrink-0 whitespace-nowrap gap-24 pr-24" aria-hidden="true" style="color: rgba(224, 242, 254, 0.085) !important;">
+        <span class="font-mono text-xs sm:text-[13px] tracking-wider">SELECT ho_ten, diem FROM hoc_sinh WHERE diem &gt;= 8.0;</span>
+        <span class="font-mono text-xs sm:text-[13px] tracking-wider">CREATE TABLE lop_hoc (ma_lop VARCHAR(10) PRIMARY KEY);</span>
+        <span class="font-mono text-xs sm:text-[13px] tracking-wider">sudo apt install gimp</span>
+        <span class="font-mono text-xs sm:text-[13px] tracking-wider">UPDATE hoc_sinh SET ten = 'Nguyen Van A';</span>
+        <span class="font-mono text-xs sm:text-[13px] tracking-wider">INSERT INTO bai_thi VALUES ('TIN11', 'A1', 10);</span>
+        <span class="font-mono text-xs sm:text-[13px] tracking-wider">DELETE FROM diem WHERE id = 17;</span>
+      </span>
+    </div>
+    <div class="hero-code-row flex w-max flex-none whitespace-nowrap" aria-hidden="true">
+      <span class="flex shrink-0 whitespace-nowrap gap-24 pr-24" style="color: rgba(224, 242, 254, 0.085) !important;">
+        <span class="font-mono text-xs sm:text-[13px] tracking-wider">SELECT ho_ten, diem FROM hoc_sinh WHERE diem &gt;= 8.0;</span>
+        <span class="font-mono text-xs sm:text-[13px] tracking-wider">CREATE TABLE lop_hoc (ma_lop VARCHAR(10) PRIMARY KEY);</span>
+        <span class="font-mono text-xs sm:text-[13px] tracking-wider">sudo apt install gimp</span>
+        <span class="font-mono text-xs sm:text-[13px] tracking-wider">UPDATE hoc_sinh SET ten = 'Nguyen Van A';</span>
+        <span class="font-mono text-xs sm:text-[13px] tracking-wider">INSERT INTO bai_thi VALUES ('TIN11', 'A1', 10);</span>
+        <span class="font-mono text-xs sm:text-[13px] tracking-wider">DELETE FROM diem WHERE id = 17;</span>
+      </span>
+      <span class="flex shrink-0 whitespace-nowrap gap-24 pr-24" aria-hidden="true" style="color: rgba(224, 242, 254, 0.085) !important;">
+        <span class="font-mono text-xs sm:text-[13px] tracking-wider">SELECT ho_ten, diem FROM hoc_sinh WHERE diem &gt;= 8.0;</span>
+        <span class="font-mono text-xs sm:text-[13px] tracking-wider">CREATE TABLE lop_hoc (ma_lop VARCHAR(10) PRIMARY KEY);</span>
+        <span class="font-mono text-xs sm:text-[13px] tracking-wider">sudo apt install gimp</span>
+        <span class="font-mono text-xs sm:text-[13px] tracking-wider">UPDATE hoc_sinh SET ten = 'Nguyen Van A';</span>
+        <span class="font-mono text-xs sm:text-[13px] tracking-wider">INSERT INTO bai_thi VALUES ('TIN11', 'A1', 10);</span>
+        <span class="font-mono text-xs sm:text-[13px] tracking-wider">DELETE FROM diem WHERE id = 17;</span>
+      </span>
     </div>
   </div>
-  <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center w-full relative z-10">
+  <div class="absolute inset-0 bg-[radial-gradient(circle_at_35%_30%,rgba(147,197,253,0.18),transparent_65%)] pointer-events-none"></div>
+  <div class="absolute -top-24 -left-24 w-[500px] h-[500px] rounded-full bg-blue-500/20 blur-[100px] pointer-events-none" aria-hidden="true"></div>
+  <div class="absolute top-1/3 right-0 w-[450px] h-[450px] rounded-full bg-cyan-400/15 blur-[90px] pointer-events-none" aria-hidden="true"></div>
+  <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center w-full max-w-7xl mx-auto relative z-10">
     <div class="lg:col-span-6 text-center flex flex-col items-center">
-      <p class="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg border border-[#CBD8EA] bg-white text-[#0B4FD8] text-xs font-bold">
+      <p class="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg border border-white/30 bg-white/15 text-white text-xs font-bold backdrop-blur-xs">
         TIN HỌC 11 · GDPT 2018
       </p>
-      <h1 id="landing-title" class="landing-hero-title mt-5 font-display uppercase text-[#0F172A]">
+      <h1 id="landing-title" class="landing-hero-title mt-5 font-display uppercase text-white" style="color: #FFFFFF !important; line-height: 1.45 !important; letter-spacing: 0.02em;">
         Hệ thống hỗ trợ học tập Tin học 11
       </h1>
-      <p class="mt-6 mx-auto max-w-2xl text-base sm:text-lg text-slate-600 leading-7">
+      <p class="mt-6 mx-auto max-w-2xl text-base sm:text-lg text-blue-100 leading-7">
         31 bài giảng, bài ôn luyện và phòng thi trực tuyến trong một không gian học tập thống nhất.
       </p>
       <div class="mt-7 flex flex-wrap justify-center gap-3">
-        <a href="{{ url_for('auth.register') }}" class="clay-btn clay-btn-primary inline-flex items-center gap-2 px-5 min-h-[44px] text-sm sm:text-base">
+        <a href="{{ url_for('auth.register') }}" class="hero-primary-btn inline-flex items-center gap-2 px-5 min-h-[44px] rounded-xl text-sm sm:text-base">
           Bắt đầu học
           <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg>
         </a>
-        <a href="{{ url_for('auth.login') }}" class="clay-btn clay-btn-secondary inline-flex items-center px-5 min-h-[44px] text-sm sm:text-base">
+        <a href="{{ url_for('auth.login') }}" class="hero-secondary-btn inline-flex items-center px-5 min-h-[44px] rounded-xl text-sm sm:text-base">
           Vào lớp bằng mã
         </a>
       </div>
     </div>
 
     <div class="lg:col-span-6 w-full">
-      <div class="hero-3d-stage bg-white/95 backdrop-blur-sm border border-slate-200/80 shadow-[0_8px_30px_rgb(15,23,42,0.06)] hover:shadow-[0_12px_35px_rgb(11,79,216,0.1)] hover:-translate-y-1 transition-all duration-300" aria-label="Khối mô hình kiến thức 3D tương tác">
-        <div class="px-4 py-3 border-b border-[#CBD8EA] flex items-center justify-between gap-3 bg-white rounded-t-[15px]">
-          <span class="text-sm font-bold text-slate-800">Mô hình kiến thức 3D</span>
-          <span class="px-2.5 py-1 rounded-md border border-[#BBD0F5] bg-[#EFF6FF] text-[#0B4FD8] text-xs font-bold">Tương tác</span>
+      <div class="hero-3d-stage bg-slate-900/45 backdrop-blur-md border border-white/15 rounded-2xl shadow-[0_20px_50px_rgba(0,0,0,0.4)] hover:-translate-y-1 transition-all duration-200" aria-label="Khối mô hình kiến thức 3D tương tác">
+        <div class="px-4 py-3 border-b border-white/10 flex items-center justify-between gap-3 bg-white/5 rounded-t-[15px]">
+          <span class="text-sm font-bold text-slate-200">Mô hình kiến thức 3D</span>
+          <span class="px-2.5 py-1 rounded-md bg-sky-500/20 text-sky-200 border border-sky-400/30 text-xs font-bold">Tương tác</span>
         </div>
-        <div id="hero-3d-canvas-wrap" class="relative h-[320px] sm:h-[360px] w-full overflow-hidden">
+        <div id="hero-3d-canvas-wrap" class="relative h-[320px] sm:h-[360px] w-full overflow-hidden bg-gradient-to-br from-slate-900 via-[#0F172A] to-[#1E3A8A]">
           <canvas id="hero-3d-canvas" aria-label="Mô hình 3D minh họa kiến thức Tin học 11"></canvas>
-          <p class="absolute top-3 left-3 px-3 py-1.5 rounded-lg bg-white border border-[#CBD8EA] text-xs font-semibold text-slate-600">
+          <p class="absolute top-3 left-3 px-3 py-1.5 rounded-lg bg-slate-950/70 border border-blue-300/40 text-xs font-semibold text-blue-100">
             Kéo chuột để xoay mô hình
           </p>
-          <div class="absolute inset-x-0 bottom-0 p-4 sm:p-5 bg-white border-t border-[#CBD8EA] flex flex-wrap items-end justify-between gap-3">
+          <div class="absolute inset-x-0 bottom-0 p-4 sm:p-5 bg-slate-950/85 backdrop-blur-sm border-t border-blue-300/30 flex flex-wrap items-end justify-between gap-3">
             <div>
-              <span id="hero-3d-mode-badge" class="block text-[#0B4FD8] font-mono text-[10px] font-bold uppercase mb-1">GIÁM SÁT PHÒNG THI</span>
-              <div id="hero-3d-mode-title" class="text-sm sm:text-base font-display font-bold text-slate-900">Giám sát phòng thi trực tuyến</div>
-              <div id="hero-3d-mode-sub" class="text-xs text-slate-600 mt-0.5">Mã PIN, theo dõi trạng thái bài thi</div>
+              <span id="hero-3d-mode-badge" class="block text-blue-300 font-mono text-[10px] font-bold uppercase mb-1">GIÁM SÁT PHÒNG THI</span>
+              <div id="hero-3d-mode-title" class="text-sm sm:text-base font-display font-bold text-white">Giám sát phòng thi trực tuyến</div>
+              <div id="hero-3d-mode-sub" class="text-xs text-blue-100 mt-0.5">Mã PIN, theo dõi trạng thái bài thi</div>
             </div>
             <div class="flex flex-wrap gap-1.5" role="tablist" aria-label="Chọn mô hình 3D">
               <button type="button" id="hero-3d-tab-os" role="tab" aria-controls="hero-3d-canvas-wrap" aria-selected="false" tabindex="-1" data-3d-mode="os" class="stage-mode-pill">Hệ điều hành</button>
@@ -425,28 +416,28 @@
   </div>
 </section>
 
-<section aria-label="Chức năng chính" class="py-6">
-  <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-    <div class="landing-card bg-white/95 backdrop-blur-sm border border-slate-200/80 shadow-[0_8px_30px_rgb(15,23,42,0.06)] hover:shadow-[0_12px_35px_rgb(11,79,216,0.1)] hover:-translate-y-1 transition-all duration-300 p-5 flex items-start gap-3.5">
-      <div class="landing-stat-icon bg-blue-50 text-blue-600 font-bold" aria-hidden="true">31</div>
-      <div><h2 class="text-base font-extrabold text-slate-900">Bài giảng SGK</h2><p class="text-sm text-slate-600 mt-1">Bám sát Kết nối tri thức</p></div>
+<section aria-label="Chức năng chính" class="bg-transparent relative z-20 pb-6">
+  <div class="max-w-5xl mx-auto feature-strip">
+    <div class="p-5 flex items-start gap-3.5 feature-card">
+      <span class="feature-icon" aria-hidden="true">31</span>
+      <div class="feature-text"><strong>Bài giảng SGK</strong><span>Kết nối tri thức</span></div>
     </div>
-    <div class="landing-card bg-white/95 backdrop-blur-sm border border-slate-200/80 shadow-[0_8px_30px_rgb(15,23,42,0.06)] hover:shadow-[0_12px_35px_rgb(11,79,216,0.1)] hover:-translate-y-1 transition-all duration-300 p-5 flex items-start gap-3.5">
-      <div class="landing-stat-icon bg-teal-50 text-teal-600 font-bold" aria-hidden="true">AI</div>
-      <div><h2 class="text-base font-extrabold text-slate-900">Trợ lý ôn tập</h2><p class="text-sm text-slate-600 mt-1">Gợi ý lộ trình học</p></div>
+    <div class="p-5 flex items-start gap-3.5 feature-card">
+      <span class="feature-icon" aria-hidden="true">AI</span>
+      <div class="feature-text"><strong>Trợ lý ôn tập</strong><span>Gợi ý lộ trình học</span></div>
     </div>
-    <div class="landing-card bg-white/95 backdrop-blur-sm border border-slate-200/80 shadow-[0_8px_30px_rgb(15,23,42,0.06)] hover:shadow-[0_12px_35px_rgb(11,79,216,0.1)] hover:-translate-y-1 transition-all duration-300 p-5 flex items-start gap-3.5">
-      <div class="landing-stat-icon bg-indigo-50 text-indigo-600 font-bold" aria-hidden="true">PIN</div>
-      <div><h2 class="text-base font-extrabold text-slate-900">Giám sát thi</h2><p class="text-sm text-slate-600 mt-1">Đảo đề và chống gian lận</p></div>
+    <div class="p-5 flex items-start gap-3.5 feature-card">
+      <span class="feature-icon" aria-hidden="true">PIN</span>
+      <div class="feature-text"><strong>Giám sát thi</strong><span>Đảo đề, chống gian lận</span></div>
     </div>
-    <div class="landing-card bg-white/95 backdrop-blur-sm border border-slate-200/80 shadow-[0_8px_30px_rgb(15,23,42,0.06)] hover:shadow-[0_12px_35px_rgb(11,79,216,0.1)] hover:-translate-y-1 transition-all duration-300 p-5 flex items-start gap-3.5">
-      <div class="landing-stat-icon bg-amber-50 text-amber-600 font-bold" aria-hidden="true">XLS</div>
-      <div><h2 class="text-base font-extrabold text-slate-900">Xuất bảng điểm</h2><p class="text-sm text-slate-600 mt-1">Chấm điểm và tải Excel</p></div>
+    <div class="p-5 flex items-start gap-3.5 feature-card">
+      <span class="feature-icon" aria-hidden="true">XLS</span>
+      <div class="feature-text"><strong>Xuất bảng điểm</strong><span>Chấm điểm, tải Excel</span></div>
     </div>
   </div>
 </section>
 
-<section id="curriculum" class="py-10">
+<section id="curriculum" class="bg-transparent relative z-10 py-10">
   <div class="flex flex-wrap items-end justify-between gap-4 mb-6">
     <div>
       <p class="text-xs font-bold uppercase tracking-wider text-[#0B4FD8]">Nội dung chương trình</p>
@@ -503,7 +494,7 @@
   </div>
 </section>
 
-<section id="question-types" class="py-10">
+<section id="question-types" class="bg-transparent relative z-10 py-10">
   <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
     <div class="lg:col-span-6 spatial-bento-card border-slate-200/90 shadow-md p-6 sm:p-7 flex flex-col">
       <div class="flex items-center justify-between flex-wrap gap-2 mb-4">
@@ -549,7 +540,7 @@
   </div>
 </section>
 
-<section id="teacher-tools" class="py-8">
+<section id="teacher-tools" class="bg-transparent relative z-10 py-8">
   <div class="ds-banner ds-banner-dark rounded-2xl p-6 sm:p-10 relative">
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
       <div class="lg:col-span-7">
@@ -557,9 +548,9 @@
         <h2 class="font-display text-2xl sm:text-3xl font-extrabold text-slate-900 mt-2" style="color: #0F172A !important;">Quản lý lớp học và tổ chức kiểm tra trực tuyến</h2>
         <p class="text-sm sm:text-base text-slate-600 leading-7 mt-4 max-w-2xl">Soạn bài giảng, nhập ngân hàng câu hỏi, tạo phòng thi có mã PIN và xuất bảng điểm ra Excel.</p>
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mt-5">
-          <div class="p-4 rounded-xl bg-white border border-[#CBD8EA]"><div class="text-sm font-bold text-slate-900">Quản lý học liệu</div><div class="text-xs text-slate-600 mt-1">Bài giảng và tài liệu</div></div>
-          <div class="p-4 rounded-xl bg-white border border-[#CBD8EA]"><div class="text-sm font-bold text-slate-900">Tổ chức phòng thi</div><div class="text-xs text-slate-600 mt-1">PIN và đảo đề</div></div>
-          <div class="p-4 rounded-xl bg-white border border-[#CBD8EA]"><div class="text-sm font-bold text-slate-900">Thống kê &amp; Excel</div><div class="text-xs text-slate-600 mt-1">Chấm và xuất điểm</div></div>
+          <div class="landing-card p-4 rounded-xl bg-white border border-[#CBD8EA]"><div class="text-sm font-bold text-slate-900">Quản lý học liệu</div><div class="text-xs text-slate-600 mt-1">Bài giảng và tài liệu</div></div>
+          <div class="landing-card p-4 rounded-xl bg-white border border-[#CBD8EA]"><div class="text-sm font-bold text-slate-900">Tổ chức phòng thi</div><div class="text-xs text-slate-600 mt-1">PIN và đảo đề</div></div>
+          <div class="landing-card p-4 rounded-xl bg-white border border-[#CBD8EA]"><div class="text-sm font-bold text-slate-900">Thống kê &amp; Excel</div><div class="text-xs text-slate-600 mt-1">Chấm và xuất điểm</div></div>
         </div>
         <a href="{{ url_for('auth.login') }}" class="clay-btn clay-btn-primary inline-flex items-center min-h-[44px] px-5 mt-5 text-sm">Đăng nhập trang Giáo viên →</a>
       </div>

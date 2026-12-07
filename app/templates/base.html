@@ -109,7 +109,7 @@
   <link rel="stylesheet" href="{{ url_for('static', filename='css/chatbot.css') }}?v=3.0">
   {% block extra_css %}{% endblock %}
 </head>
-<body class="text-slate-600 antialiased selection:bg-[#0B4FD8] selection:text-white {% block body_class %}{% endblock %}" style="background: linear-gradient(180deg, #EFF6FF 0%, #F8FAFC 100%) !important;">
+<body class="text-slate-600 antialiased selection:bg-[#0B4FD8] selection:text-white {% block body_class %}{% endblock %}" style="background: #F8FAFC !important; min-height: 100vh;">
 
   <!-- Global Top Scroll Progress Hairline -->
   <div class="global-scroll-progress" aria-hidden="true">
@@ -120,7 +120,7 @@
 
   {% if current_user.is_authenticated %}
     <!-- ================= AUTHENTICATED APP SHELL ================= -->
-    <div class="app-layout">
+    <div class="app-layout relative z-10">
 
       <!-- Mobile Drawer Backdrop -->
       <div id="sidebar-overlay" class="sidebar-overlay" onclick="toggleSidebar(false)" aria-hidden="true"></div>
@@ -354,7 +354,7 @@
           </div>
         </header>
 
-        <main id="main-content" tabindex="-1" class="app-content-body focus:outline-none">
+        <main id="main-content" tabindex="-1" class="app-content-body relative z-10 focus:outline-none">
           {% with messages = get_flashed_messages(with_categories=true) %}
             {% if messages %}
               <div class="flash-messages">
@@ -399,8 +399,8 @@
 
   {% else %}
     <!-- ================= GUEST LANDING & AUTH SHELL (v4.0 SPATIAL STUDIO) ================= -->
-    <div class="guest-nav-shell">
-      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="guest-nav-shell relative z-10">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
         <header class="flex items-center justify-between gap-4 h-16">
           <a href="{{ url_for('main.index') }}" class="flex items-center gap-2.5 shrink-0 group">
             <div class="clay-logo-icon group-hover:scale-105 transition">
@@ -435,7 +435,7 @@
       </div>
     </div>
 
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
       {% with messages = get_flashed_messages(with_categories=true) %}
         {% if messages %}
           <div class="mt-4 flash-messages">
@@ -451,7 +451,7 @@
         {% endif %}
       {% endwith %}
 
-      <main id="main-content" tabindex="-1" class="focus:outline-none">
+      <main id="main-content" tabindex="-1" class="relative z-10 focus:outline-none">
         {% block guest_content %}{{ self.content() }}{% endblock %}
       </main>
 
