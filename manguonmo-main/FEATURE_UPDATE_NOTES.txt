@@ -1,0 +1,29 @@
+CAP NHAT CHUC NANG QUAN LY HOC SINH
+
+1. Them hoc sinh vao lop:
+   - Tai trang chi tiet lop hoc, giao vien cua lop hoac Admin co the nhap username/email hoc sinh.
+   - Chi tai khoan co role=student duoc them; khong them trung.
+
+2. Admin xem chi tiet hoc sinh:
+   - Trang: /admin/students/<student_id>
+   - Hien thi thong tin tai khoan, cac lop dang tham gia va toi da 20 bai kiem tra gan day.
+   - Co lien ket tu bang quan tri tai khoan va danh sach hoc sinh cua lop.
+
+3. Admin xoa hoc sinh khoi lop:
+   - Co hop thoai xac nhan tren giao dien.
+   - Chi xoa quan he hoc sinh-lop; khong xoa tai khoan hoc sinh, bai lam hay ket qua.
+
+4. Admin doi mat khau hoc sinh:
+   - Thuc hien tai trang chi tiet hoc sinh.
+   - Mat khau moi toi thieu 8 ky tu, co xac nhan; duoc luu qua User.set_password() (hash).
+
+PHAN QUYEN:
+- Them hoc sinh: Admin hoac giao vien chu nhiem lop.
+- Xem chi tiet hoc sinh: chi Admin.
+- Xoa hoc sinh khoi lop: chi Admin.
+- Doi mat khau hoc sinh: chi Admin.
+
+KIEM TRA:
+- Python syntax: passed.
+- Jinja compile cho 3 template sua doi: passed.
+- Runtime integration tests chua chay duoc trong moi truong dong goi vi chua cai Flask va cac dependencies cua du an. Hay kiem tra tren may co .venv cua ban sau khi giai nen.

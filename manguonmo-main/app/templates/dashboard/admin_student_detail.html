@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+
+{% block title %}Chi tiết học sinh - Quản trị{% endblock %}
+
+{% block content %}
+<header class="studio-page-header" data-hero-stagger>
+  <div>
+    <div class="flex items-center gap-2 text-xs font-bold mb-1">
+      <a href="{{ url_for('main.admin_manage') }}" class="text-[#0F766E] hover:underline">← Quản trị hệ thống</a>
+      <span class="text-slate-300">/</span><span class="text-slate-500">Chi tiết học sinh</span>
+    </div>
+    <h1>{{ student.full_name }}</h1>
+    <p class="text-sm text-slate-600 mt-1">Thông tin tài khoản và hoạt động học tập</p>
+  </div>
+</header>
+
+<div class="grid grid-cols-1 lg:grid-cols-2 gap-5 mb-6">
+  <section class="clay-card">
+    <h2 class="font-display text-lg font-extrabold text-slate-900 mb-4">Thông tin học sinh</h2>
+    <dl class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
+      <div><dt class="text-slate-500">Họ và tên</dt><dd class="font-bold text-slate-900">{{ student.full_name }}</dd></div>
+      <div><dt class="text-slate-500">Tên đăng nhập</dt><dd class="font-semibold">{{ student.username }}</dd></div>
+      <div><dt class="text-slate-500">Email</dt><dd class="font-semibold break-all">{{ student.email }}</dd></div>
+      <div><dt class="text-slate-500">Vai trò</dt><dd><span class="clay-badge badge-student">Học sinh</span></dd></div>
+      <div><dt class="text-slate-500">Ngày tạo tài khoản</dt><dd class="font-semibold">{{ student.created_at.strftime('%d/%m/%Y %H:%M') if student.created_at else '—' }}</dd></div>
+      <div><dt class="text-slate-500">Số lớp đang tham gia</dt><dd class="font-semibold">{{ classrooms|length }}</dd></div>
+    </dl>
+  </section>
+
+  <section class="clay-card">
+    <h2 class="font-display text-lg font-extrabold text-slate-900 mb-2">Đổi mật khẩu học sinh</h2>
+    <p class="text-sm text-slate-600 mb-4">Đặt mật khẩu mới cho tài khoản. Mật khẩu phải có ít nhất 8 ký tự. Không hiển thị mật khẩu hiện tại.</p>
+    <form method="POST" action="{{ url_for('main.admin_reset_student_password', student_id=student.id) }}" onsubmit="return confirm('Xác nhận đổi mật khẩu cho học sinh này?');">
+      <div class="clay-input-group">
+        <label for="new-password" class="clay-label">Mật khẩu mới</label>
+        <input id="new-password" name="new_password" type="password" class="clay-input" minlength="8" autocomplete="new-password" required>
+      </div>
+      <div class="clay-input-group">
+        <label for="confirm-password" class="clay-label">Xác nhận mật khẩu mới</label>
+        <input id="confirm-password" name="confirm_password" type="password" class="clay-input" minlength="8" autocomplete="new-password" required>
+      </div>
+      <button type="submit" class="clay-btn clay-btn-primary mt-2">Cập nhật mật khẩu</button>
+    </form>
+  </section>
+</div>
+
+<section class="clay-card mb-6">
+  <h2 class="font-display text-lg font-extrabold text-slate-900 mb-4">Lớp học đang tham gia ({{ classrooms|length }})</h2>
+  {% if classrooms %}
+  <div class="overflow-x-auto"><table class="clay-doc-table"><thead><tr><th>Lớp học</th><th>Mã lớp</th><th>Giáo viên</th><th></th></tr></thead><tbody>
+    {% for classroom in classrooms %}
+    <tr><td class="font-bold">{{ classroom.name }}</td><td><code>{{ classroom.code }}</code></td><td>{{ classroom.teacher.full_name if classroom.teacher else '—' }}</td><td><a class="clay-btn clay-btn-secondary clay-btn-sm" href="{{ url_for('main.classroom_detail', class_id=classroom.id) }}">Mở lớp</a></td></tr>
+    {% endfor %}
+  </tbody></table></div>
+  {% else %}<p class="text-sm text-slate-600">Học sinh chưa tham gia lớp học nào.</p>{% endif %}
+</section>
+
+<section class="clay-card">
+  <h2 class="font-display text-lg font-extrabold text-slate-900 mb-4">Bài kiểm tra gần đây</h2>
+  {% if submissions %}
+  <div class="overflow-x-auto"><table class="clay-doc-table"><thead><tr><th>Mã bài làm</th><th>Đề kiểm tra</th><th>Điểm</th><th>Trạng thái</th></tr></thead><tbody>
+    {% for submission in submissions %}
+    <tr><td>#{{ submission.id }}</td><td>{{ submission.exam.title if submission.exam else 'Đề kiểm tra đã lưu' }}</td><td>{{ submission.score }}</td><td>{{ submission.status or '—' }}</td></tr>
+    {% endfor %}
+  </tbody></table></div>
+  {% else %}<p class="text-sm text-slate-600">Chưa có bài kiểm tra nào được ghi nhận.</p>{% endif %}
+</section>
+{% endblock %}

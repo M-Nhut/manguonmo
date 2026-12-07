@@ -1,0 +1,145 @@
+{% extends "base.html" %}
+
+{% block title %}Đăng ký tài khoản - Tin học 11{% endblock %}
+
+{% block content %}
+<div class="max-w-5xl mx-auto my-8 sm:my-12 relative">
+  <div class="pro-mesh-orb w-72 h-72 bg-teal-300/50 -top-14 -right-12" aria-hidden="true"></div>
+  <div class="pro-mesh-orb pro-mesh-orb-2 w-72 h-72 bg-indigo-300/45 -bottom-14 -left-12" aria-hidden="true"></div>
+
+  <div class="relative z-10 grid grid-cols-1 lg:grid-cols-12 rounded-3xl overflow-hidden bg-white/95 backdrop-blur-md border border-slate-200/90 shadow-2xl" data-hero-stagger>
+
+    <!-- Left 5 Cols: 3D Spatial Onboarding Panel -->
+    <div class="lg:col-span-5 ds-banner-dark relative p-8 sm:p-10 flex flex-col justify-between text-white overflow-hidden">
+      <div class="holo-grid-floor absolute inset-x-0 bottom-0 h-44 opacity-55 pointer-events-none" aria-hidden="true"></div>
+
+      <div class="relative z-10 space-y-2">
+        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-teal-500/20 border border-teal-400/35 text-teal-200 text-[11px] font-bold uppercase tracking-wider">
+          Miễn phí • GDPT 2018
+        </span>
+        <p class="font-display text-2xl font-extrabold tracking-tight text-white">
+          Khởi tạo hồ sơ học tập
+        </p>
+        <p class="text-sm text-sky-200 font-medium">
+          Mở khóa toàn bộ 31 bài giảng, Đấu trường 60FPS &amp; AI Lộ trình học.
+        </p>
+      </div>
+
+      <div class="relative z-10 my-7" aria-hidden="true">
+        <div class="auth-3d-scene">
+          <div class="auth-3d-orbit"></div>
+          <div class="auth-3d-orbit auth-3d-orbit-2"></div>
+          <div class="auth-3d-core">
+            <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/>
+              <circle cx="9" cy="7" r="4"/>
+              <line x1="19" y1="8" x2="19" y2="14"/>
+              <line x1="22" y1="11" x2="16" y2="11"/>
+            </svg>
+          </div>
+        </div>
+      </div>
+
+      <div class="relative z-10 pt-5 border-t border-white/15 grid grid-cols-2 gap-3 text-center">
+        <div class="p-3 rounded-2xl bg-white/8 border border-white/15">
+          <div class="font-mono text-lg font-extrabold text-teal-300">31</div>
+          <div class="text-xs text-slate-200">Bài học SGK</div>
+        </div>
+        <div class="p-3 rounded-2xl bg-white/8 border border-white/15">
+          <div class="font-mono text-lg font-extrabold text-sky-300">4 Game</div>
+          <div class="text-xs text-slate-200">Đấu trường BXH</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right 7 Cols: Registration Form -->
+    <div class="lg:col-span-7 p-7 sm:p-10 bg-white">
+      <div class="mb-6">
+        <span class="inline-block px-3 py-1 rounded-full bg-teal-50 border border-teal-200 text-[#0F766E] text-xs font-bold uppercase tracking-wide mb-2">
+          Tạo tài khoản mới
+        </span>
+        <h1 class="font-display text-2xl sm:text-3xl font-extrabold text-slate-900">Đăng Ký Tài Khoản</h1>
+        <p class="text-slate-600 text-sm mt-1">Chọn vai trò Học sinh hoặc Giáo viên để bắt đầu học &amp; giảng dạy</p>
+      </div>
+
+      <form method="POST" action="{{ url_for('auth.register') }}" id="register-form">
+        <div class="clay-input-group">
+          <label for="reg_full_name" class="clay-label">Họ và tên đầy đủ <span class="text-[#BE123C]" aria-hidden="true">*</span></label>
+          <input type="text" id="reg_full_name" name="full_name" class="clay-input" placeholder="Ví dụ: Nguyễn Văn Nam" required autocomplete="name">
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div class="clay-input-group">
+            <label for="reg_username" class="clay-label">Tên tài khoản <span class="text-[#BE123C]" aria-hidden="true">*</span></label>
+            <input type="text" id="reg_username" name="username" class="clay-input" placeholder="nam.nguyen" required autocomplete="username" autocorrect="off" autocapitalize="none" spellcheck="false">
+          </div>
+          <div class="clay-input-group">
+            <label for="reg_email" class="clay-label">Địa chỉ Email <span class="text-[#BE123C]" aria-hidden="true">*</span></label>
+            <input type="email" id="reg_email" name="email" class="clay-input" placeholder="nam@gmail.com" required autocomplete="email" autocorrect="off" autocapitalize="none" spellcheck="false">
+          </div>
+        </div>
+
+        <div class="clay-input-group">
+          <label for="reg_role" class="clay-label">Vai trò trong hệ thống <span class="text-[#BE123C]" aria-hidden="true">*</span></label>
+          <select id="reg_role" name="role" class="clay-select cursor-pointer">
+            <option value="student">Học sinh (Tham gia lớp học, đọc học liệu, làm bài thi)</option>
+            <option value="teacher">Giáo viên (Quản lý lớp học, đăng tài liệu, tạo đề thi)</option>
+          </select>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div class="clay-input-group">
+            <label for="reg_password" class="clay-label">Mật khẩu <span class="text-[#BE123C]" aria-hidden="true">*</span></label>
+            <input type="password" id="reg_password" name="password" class="clay-input" placeholder="Nhập mật khẩu" required autocomplete="new-password" minlength="6">
+          </div>
+          <div class="clay-input-group">
+            <label for="reg_confirm_password" class="clay-label">Xác nhận mật khẩu <span class="text-[#BE123C]" aria-hidden="true">*</span></label>
+            <input type="password" id="reg_confirm_password" name="confirm_password" class="clay-input" placeholder="Nhập lại mật khẩu" required autocomplete="new-password" aria-describedby="reg-pwd-error">
+            <p id="reg-pwd-error" class="hidden text-xs font-semibold text-[#BE123C] mt-1.5" role="alert">Mật khẩu xác nhận chưa trùng khớp.</p>
+          </div>
+        </div>
+
+        <button type="submit" data-magnetic="0.14" class="clay-btn clay-btn-primary w-full py-3.5 mt-2 text-base">
+          Hoàn Tất Đăng Ký
+        </button>
+      </form>
+
+      <div class="text-center mt-5 text-sm text-slate-600">
+        Đã có tài khoản? <a href="{{ url_for('auth.login') }}" class="text-[#0B4FD8] font-bold hover:underline">Đăng nhập ngay</a>
+      </div>
+    </div>
+
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  document.addEventListener('DOMContentLoaded', () => {
+    const pwd = document.getElementById('reg_password');
+    const confirmPwd = document.getElementById('reg_confirm_password');
+    const errEl = document.getElementById('reg-pwd-error');
+    const form = document.getElementById('register-form');
+    if (!pwd || !confirmPwd || !errEl || !form) return;
+
+    const validateMatch = () => {
+      const mismatch = confirmPwd.value && pwd.value !== confirmPwd.value;
+      confirmPwd.setCustomValidity(mismatch ? 'Mật khẩu xác nhận không khớp.' : '');
+      confirmPwd.setAttribute('aria-invalid', mismatch ? 'true' : 'false');
+      errEl.classList.toggle('hidden', !mismatch);
+    };
+
+    confirmPwd.addEventListener('blur', validateMatch);
+    confirmPwd.addEventListener('input', () => {
+      if (pwd.value === confirmPwd.value) validateMatch();
+    });
+    form.addEventListener('submit', (e) => {
+      validateMatch();
+      if (!form.checkValidity()) {
+        e.preventDefault();
+        confirmPwd.focus();
+      }
+    });
+  });
+</script>
+{% endblock %}

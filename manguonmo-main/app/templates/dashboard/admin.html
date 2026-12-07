@@ -1,0 +1,125 @@
+{% extends 'base.html' %}
+{% block title %}Quản Trị Hệ Thống{% endblock %}
+
+{% block content %}
+<!-- 1. MINIMAL STUDIO HEADER -->
+<header class="studio-page-header" data-hero-stagger>
+  <h1>Quản Trị &amp; Giám Sát An Ninh Thi</h1>
+  <div class="flex flex-wrap items-center gap-2">
+    <a href="{{ url_for('main.lessons_list') }}" class="clay-btn clay-btn-secondary clay-btn-sm">
+      31 Bài SGK
+    </a>
+    <a href="{{ url_for('main.exams_list') }}" class="clay-btn clay-btn-secondary clay-btn-sm">
+      Phòng thi
+    </a>
+    <a href="{{ url_for('main.admin_manage') }}" data-magnetic="0.14" class="clay-btn clay-btn-primary clay-btn-sm">
+      Quản lý →
+    </a>
+  </div>
+</header>
+
+<!-- 2. 4 COMPACT KPI TILES -->
+<div class="grid grid-cols-2 xl:grid-cols-4 gap-4 mb-6" data-reveal-group>
+  <div data-reveal class="clay-card p-4 flex items-center gap-3.5">
+    <span class="w-10 h-10 rounded-xl bg-blue-50 border border-blue-200 text-[#0B4FD8] flex items-center justify-center shrink-0" aria-hidden="true">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+    </span>
+    <div>
+      <div class="text-2xl font-extrabold text-slate-900 font-mono tabular-nums leading-none" data-countup="{{ stats.total_users }}">{{ stats.total_users }}</div>
+      <div class="text-xs font-semibold text-slate-600 mt-1">{{ stats.total_teachers }} GV • {{ stats.total_students }} HS</div>
+    </div>
+  </div>
+
+  <div data-reveal class="clay-card p-4 flex items-center gap-3.5">
+    <span class="w-10 h-10 rounded-xl bg-teal-50 border border-teal-200 text-[#0F766E] flex items-center justify-center shrink-0" aria-hidden="true">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+    </span>
+    <div>
+      <div class="text-2xl font-extrabold text-[#0B4FD8] font-mono tabular-nums leading-none" data-countup="{{ stats.total_lessons }}">{{ stats.total_lessons }}</div>
+      <div class="text-xs font-semibold text-slate-600 mt-1">Bài • {{ stats.total_classes }} lớp</div>
+    </div>
+  </div>
+
+  <div data-reveal class="clay-card p-4 flex items-center gap-3.5">
+    <span class="w-10 h-10 rounded-xl bg-emerald-50 border border-emerald-200 text-[#047857] flex items-center justify-center shrink-0" aria-hidden="true">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+    </span>
+    <div>
+      <div class="text-2xl font-extrabold text-[#047857] font-mono tabular-nums leading-none" data-countup="{{ stats.total_exams }}">{{ stats.total_exams }}</div>
+      <div class="text-xs font-semibold text-slate-600 mt-1">{{ stats.open_exams }} đề đang mở</div>
+    </div>
+  </div>
+
+  <div data-reveal class="clay-card p-4 flex items-center gap-3.5">
+    <span class="w-10 h-10 rounded-xl bg-rose-50 border border-rose-200 text-[#BE123C] flex items-center justify-center shrink-0" aria-hidden="true">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M12 8v4"/><path d="M12 16h.01"/></svg>
+    </span>
+    <div>
+      <div class="text-2xl font-extrabold text-[#BE123C] font-mono tabular-nums leading-none" data-countup="{{ stats.total_violations }}">{{ stats.total_violations }}</div>
+      <div class="text-xs font-semibold text-slate-600 mt-1">Vi phạm • {{ stats.auto_locked_count }} khóa</div>
+    </div>
+  </div>
+</div>
+
+<!-- 3. 2-COLUMN SECURITY & ROLES -->
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+  <!-- Left 7 Cols: Anti-Cheat Feed -->
+  <section class="lg:col-span-7 bg-white rounded-2xl border border-slate-200 p-5 shadow-xs">
+    <div class="flex items-center justify-between gap-2 mb-4">
+      <h2 class="font-display text-lg font-extrabold text-slate-900">Nhật ký Anti-Cheat</h2>
+      <span class="px-2.5 py-0.5 rounded-md bg-rose-50 border border-rose-200 text-[#BE123C] font-mono text-xs font-bold">{{ stats.total_violations }} lỗi</span>
+    </div>
+
+    {% if recent_violations %}
+    <div class="space-y-2.5">
+      {% for log in recent_violations %}
+      <div class="px-3.5 py-3 rounded-xl border border-slate-200 bg-white flex flex-wrap items-center justify-between gap-3">
+        <div class="min-w-0 flex-1 space-y-1">
+          <div class="flex flex-wrap items-center gap-2 text-xs">
+            <span class="px-2 py-0.5 rounded bg-rose-50 border border-rose-200 text-[#BE123C] font-mono font-bold">{{ log.event_type }}</span>
+            <span class="font-bold text-slate-900 text-sm">{{ log.submission.student.full_name }}</span>
+          </div>
+          <div class="text-xs text-slate-600 truncate">
+            {{ log.submission.exam.title }} • {{ log.timestamp.strftime('%H:%M %d/%m') }}
+          </div>
+        </div>
+        <a href="{{ url_for('main.proctoring_report', submission_id=log.submission_id) }}" class="clay-btn clay-btn-secondary clay-btn-sm shrink-0">
+          Xem
+        </a>
+      </div>
+      {% endfor %}
+    </div>
+    {% else %}
+    <p class="text-xs text-slate-500 text-center py-6">Chưa có cảnh báo vi phạm.</p>
+    {% endif %}
+  </section>
+
+  <!-- Right 5 Cols: Role Management -->
+  <section class="lg:col-span-5 bg-white rounded-2xl border border-slate-200 p-5 shadow-xs">
+    <div class="flex items-center justify-between gap-2 mb-4">
+      <h2 class="font-display text-lg font-extrabold text-slate-900">Phân quyền</h2>
+      <span class="px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 font-mono text-xs font-bold">{{ stats.total_users }}</span>
+    </div>
+
+    <div class="space-y-2">
+      {% for u in users %}
+      <div class="px-3 py-2.5 rounded-xl border border-slate-200 bg-white flex items-center justify-between gap-2">
+        <div class="min-w-0">
+          <div class="text-sm font-bold text-slate-900 truncate">{{ u.full_name }}</div>
+          <div class="text-xs text-slate-500 font-mono truncate">@{{ u.username }}</div>
+        </div>
+        <form action="{{ url_for('main.update_user_role', user_id=u.id) }}" method="POST" class="flex items-center gap-1.5 shrink-0">
+          <label for="admin-role-{{ u.id }}" class="sr-only">Vai trò của {{ u.full_name }}</label>
+          <select id="admin-role-{{ u.id }}" name="role" class="clay-select py-1 px-2 text-xs min-h-[34px] w-[112px]">
+            <option value="student" {% if u.role == 'student' %}selected{% endif %}>Học sinh</option>
+            <option value="teacher" {% if u.role == 'teacher' %}selected{% endif %}>Giáo viên</option>
+            <option value="admin" {% if u.role == 'admin' %}selected{% endif %}>Quản trị</option>
+          </select>
+          <button type="submit" class="clay-btn clay-btn-secondary clay-btn-sm">Lưu</button>
+        </form>
+      </div>
+      {% endfor %}
+    </div>
+  </section>
+</div>
+{% endblock %}
