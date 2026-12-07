@@ -4,8 +4,30 @@
 
 {% block extra_css %}
 <style>
-  .login-form .clay-input-group { margin-bottom: 0.75rem; }
+  .login-form .clay-input-group { margin-bottom: 0.85rem; }
   .login-form > .clay-input-group > .clay-label { margin-bottom: 4px; }
+  @keyframes loginLogoFloat {
+    0%, 100% { transform: translateY(-10px); }
+    50% { transform: translateY(10px); }
+  }
+  @keyframes loginShadowPulse {
+    0%, 100% { transform: scaleX(0.86); opacity: 0.16; }
+    50% { transform: scaleX(1.04); opacity: 0.28; }
+  }
+  .login-logo-float {
+    animation: loginLogoFloat 3.4s ease-in-out infinite;
+    will-change: transform;
+  }
+  .login-logo-shadow {
+    animation: loginShadowPulse 3.4s ease-in-out infinite;
+    will-change: transform, opacity;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .login-logo-float,
+    .login-logo-shadow {
+      animation: none;
+    }
+  }
   @media (max-width: 639px) {
     .guest-nav-shell header > div:last-child > a:first-child { display: none; }
   }
@@ -16,48 +38,20 @@
 {% endblock %}
 
 {% block content %}
-<div class="max-w-5xl mx-auto my-6 sm:my-8">
+<div class="max-w-4xl mx-auto my-8 sm:my-12">
   <div class="grid grid-cols-1 md:grid-cols-12 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm" data-hero-stagger>
 
-    <section class="login-intro-panel md:col-span-5 flex flex-col justify-between gap-6 bg-[#0B4FD8] p-6 text-white sm:p-8 lg:p-10" aria-label="Giới thiệu nền tảng">
-      <div class="flex items-center gap-3">
-        <div class="flex h-12 px-2 shrink-0 items-center justify-center rounded-xl bg-white shadow-xs">
-          <img src="{{ url_for('static', filename='img/logo-th.png') }}"
-               alt="Logo Tin Học 11"
-               class="h-9 w-auto object-contain">
-        </div>
-        <div>
-          <p class="font-display text-xl font-bold tracking-tight text-white">Tin Học 11</p>
-          <p class="text-sm font-medium text-white/80">GDPT 2018 · Học tập trực tuyến</p>
-        </div>
-      </div>
-
-      <img
-        src="{{ url_for('static', filename='img/posters/poster_a_os.jpg') }}"
-        alt="Máy tính và hệ điều hành"
-        width="640"
-        height="480"
-        class="w-full rounded-xl border border-white/30 object-cover"
-      >
-
-      <ul class="space-y-3 border-t border-white/25 pt-5 text-sm">
-        <li class="flex items-start gap-2.5">
-          <svg class="mt-0.5 h-4 w-4 shrink-0 text-white/80" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg>
-          <span>7 chủ đề, 31 bài học theo chương trình</span>
-        </li>
-        <li class="flex items-start gap-2.5">
-          <svg class="mt-0.5 h-4 w-4 shrink-0 text-white/80" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg>
-          <span>Luyện tập trắc nghiệm và ôn tập</span>
-        </li>
-        <li class="flex items-start gap-2.5">
-          <svg class="mt-0.5 h-4 w-4 shrink-0 text-white/80" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg>
-          <span>Giám sát phòng thi trực tuyến</span>
-        </li>
-      </ul>
+    <!-- Left Panel: Clean Floating System Logo Only -->
+    <section class="md:col-span-5 flex flex-col items-center justify-center bg-gradient-to-br from-[#EFF6FF] via-white to-[#DBEAFE] border-b md:border-b-0 md:border-r border-slate-200 p-8 sm:p-10 min-h-[260px] md:min-h-[420px]" aria-label="Logo hệ thống">
+      <img src="{{ url_for('static', filename='img/logo-th.png') }}"
+           alt="Logo Hệ thống Tin Học 11"
+           class="login-logo-float w-56 sm:w-64 max-w-full h-auto object-contain select-none">
+      <div class="login-logo-shadow mt-5 h-3 w-36 rounded-full bg-slate-900 blur-sm" aria-hidden="true"></div>
     </section>
 
-    <section class="md:col-span-7 bg-white p-6 sm:p-8 lg:p-10" aria-labelledby="login-heading">
-      <div class="mb-5">
+    <!-- Right Panel: Login Form Only -->
+    <section class="md:col-span-7 flex flex-col justify-center bg-white p-6 sm:p-8 lg:p-10" aria-labelledby="login-heading">
+      <div class="mb-6">
         <h1 id="login-heading" class="font-display text-2xl font-bold text-slate-900 sm:text-3xl">Đăng nhập</h1>
         <p class="mt-1 text-sm text-slate-600">Đăng nhập để tiếp tục học tập và làm bài.</p>
       </div>
@@ -99,7 +93,7 @@
                  autocomplete="current-password">
         </div>
 
-        <div class="mb-4 flex items-center justify-between text-sm">
+        <div class="mb-5 flex items-center justify-between text-sm">
           <label for="remember_check" class="inline-flex items-center gap-2.5 min-h-[36px] cursor-pointer text-slate-700 font-medium">
             <input type="checkbox" id="remember_check" name="remember" class="w-4 h-4 accent-[#0B4FD8] rounded">
             <span>Ghi nhớ đăng nhập</span>
@@ -111,26 +105,8 @@
         </button>
       </form>
 
-      <div class="mt-4 text-center text-sm text-slate-600">
+      <div class="mt-5 text-center text-sm text-slate-600">
         Chưa có tài khoản? <a href="{{ url_for('auth.register') }}" class="text-[#0B4FD8] font-bold hover:underline">Đăng ký mới</a>
-      </div>
-
-      <div class="mt-5 border-t border-slate-200 pt-4">
-        <h2 class="mb-2 text-xs font-semibold text-slate-600">Tài khoản dùng thử</h2>
-        <div class="grid grid-cols-3 gap-2">
-          <button type="button" onclick="fillDemo('hs.nam', 'student123')" class="min-h-11 rounded-lg border border-slate-200 bg-white px-2 py-1.5 text-center transition hover:border-[#0B4FD8] hover:bg-blue-50 focus-visible:outline-2 focus-visible:outline-[#0B4FD8] cursor-pointer">
-            <span class="block text-xs font-semibold text-slate-800">Học sinh</span>
-            <span class="block font-mono text-xs text-slate-600">hs.nam</span>
-          </button>
-          <button type="button" onclick="fillDemo('gv.huong', 'teacher123')" class="min-h-11 rounded-lg border border-slate-200 bg-white px-2 py-1.5 text-center transition hover:border-[#0B4FD8] hover:bg-blue-50 focus-visible:outline-2 focus-visible:outline-[#0B4FD8] cursor-pointer">
-            <span class="block text-xs font-semibold text-slate-800">Giáo viên</span>
-            <span class="block font-mono text-xs text-slate-600">gv.huong</span>
-          </button>
-          <button type="button" onclick="fillDemo('admin', 'admin123')" class="min-h-11 rounded-lg border border-slate-200 bg-white px-2 py-1.5 text-center transition hover:border-[#0B4FD8] hover:bg-blue-50 focus-visible:outline-2 focus-visible:outline-[#0B4FD8] cursor-pointer">
-            <span class="block text-xs font-semibold text-slate-800">Quản trị</span>
-            <span class="block font-mono text-xs text-slate-600">admin</span>
-          </button>
-        </div>
       </div>
     </section>
 
@@ -140,17 +116,6 @@
 
 {% block extra_js %}
 <script>
-  function fillDemo(username, password) {
-    const loginInput = document.getElementById('login_input');
-    const passInput = document.getElementById('password_input');
-    if (loginInput && passInput) {
-      loginInput.value = username;
-      passInput.value = password;
-      const submitBtn = document.getElementById('login-submit-btn');
-      if (submitBtn) submitBtn.focus();
-    }
-  }
-
   function togglePasswordField(inputId, btn) {
     const inp = document.getElementById(inputId);
     if (!inp) return;
