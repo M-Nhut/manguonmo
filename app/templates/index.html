@@ -1,251 +1,660 @@
 {% extends "base.html" %}
 
-{% block title %}Tin Học 11 — Nền Tảng Học Tập &amp; Khảo Thí Trực Tuyến{% endblock %}
+{% block title %}Tin Học 11 - Học tập và kiểm tra trực tuyến{% endblock %}
+
+{% block extra_css %}
+<style>
+  ::selection { background: #0B4FD8; color: #FFFFFF; }
+  .guest-nav-shell {
+    background: rgba(255, 255, 255, 0.96) !important;
+    backdrop-filter: none !important;
+  }
+  .guest-nav-link,
+  .guest-nav-shell a {
+    color: #334155;
+  }
+  .guest-nav-link:hover,
+  .guest-nav-shell a:hover {
+    color: #0B4FD8;
+  }
+  .spatial-dot-grid,
+  .pro-mesh-orb,
+  .holo-grid-floor { display: none !important; }
+  .text-gradient-brand { color: #0B4FD8 !important; -webkit-text-fill-color: #0B4FD8 !important; }
+  .clay-btn-primary,
+  a.clay-btn-primary,
+  button.clay-btn-primary {
+    background: #0B4FD8 !important;
+    border: 1px solid #0B4FD8 !important;
+    box-shadow: none !important;
+  }
+  .clay-btn-primary::after { display: none; }
+  .clay-btn-primary:hover,
+  a.clay-btn-primary:hover,
+  button.clay-btn-primary:hover {
+    background: #093EB0 !important;
+  }
+  .clay-logo-icon,
+  .skip-link { background: #0B4FD8 !important; box-shadow: none !important; }
+  .landing-hero {
+    min-height: 560px;
+    display: flex;
+    align-items: center;
+    position: relative;
+    overflow: hidden;
+    background: linear-gradient(180deg, #EFF6FF 0%, #F8FAFC 100%);
+  }
+  .landing-hero-title {
+    font-size: clamp(2.8rem, 3.2vw, 3.2rem);
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    line-height: 1.08;
+    text-wrap: balance;
+  }
+  .hero-code-bg {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    overflow: hidden;
+    mask-image:
+      linear-gradient(to bottom, transparent 0%, #000 14%, #000 86%, transparent 100%),
+      radial-gradient(ellipse 70% 78% at 27% 46%, transparent 0%, #000 100%);
+    mask-composite: intersect;
+    -webkit-mask-image:
+      linear-gradient(to bottom, transparent 0%, #000 14%, #000 86%, transparent 100%),
+      radial-gradient(ellipse 70% 78% at 27% 46%, transparent 0%, #000 100%);
+    -webkit-mask-composite: source-in;
+  }
+  .hero-code-columns {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: clamp(1rem, 3vw, 3rem);
+    height: 100%;
+    padding: 1.5rem;
+  }
+  .hero-code-column {
+    min-width: 0;
+    overflow: hidden;
+  }
+  .hero-code-track {
+    margin: 0;
+    color: rgba(15, 23, 42, 0.07);
+    white-space: normal;
+    will-change: transform;
+  }
+  .hero-code-track code {
+    display: block;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0;
+    line-height: 0;
+  }
+  .hero-code-copy {
+    display: block;
+  }
+  .hero-code-line {
+    display: block;
+    color: rgba(15, 23, 42, 0.07);
+    font-size: 13px;
+    line-height: 1.9;
+    white-space: pre;
+  }
+  .hero-code-keyword {
+    color: rgba(11, 79, 216, 0.11);
+  }
+  .hero-code-column:nth-child(1) .hero-code-track {
+    animation: hero-code-scroll 70s linear infinite;
+  }
+  .hero-code-column:nth-child(2) .hero-code-track {
+    animation: hero-code-scroll 95s linear infinite reverse;
+  }
+  .hero-code-column:nth-child(3) .hero-code-track {
+    animation: hero-code-scroll 82s linear infinite;
+  }
+  @keyframes hero-code-scroll {
+    from { transform: translateY(0); }
+    to { transform: translateY(-50%); }
+  }
+  @media (max-width: 1023px) {
+    .hero-code-columns { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .hero-code-column:nth-child(3) { display: none; }
+  }
+  @media (max-width: 639px) {
+    .hero-code-bg { display: none; }
+    .landing-hero-title { font-size: clamp(2rem, 8vw, 2.6rem); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .hero-code-track {
+      animation: none !important;
+      transform: none !important;
+      will-change: auto;
+    }
+  }
+  .landing-card,
+  .spatial-bento-card {
+    border-radius: 16px;
+  }
+  .landing-card:hover,
+  .spatial-bento-card:hover {
+    border-color: #93B4F1;
+  }
+  .hero-3d-stage {
+    border-radius: 16px;
+  }
+  .hero-3d-stage canvas { background: #EFF6FF; }
+  .stage-mode-pill {
+    min-height: 44px;
+    color: #334155;
+    background: #FFFFFF;
+    border: 1px solid #CBD5E1;
+    backdrop-filter: none;
+  }
+  .stage-mode-pill:hover,
+  .stage-mode-pill.is-active {
+    color: #FFFFFF;
+    background: #0B4FD8;
+    border-color: #0B4FD8;
+    box-shadow: none;
+  }
+  .stage-mode-pill:focus-visible {
+    outline: 3px solid #0B4FD8;
+    outline-offset: 3px;
+  }
+  .ds-banner-dark {
+    background: #EAF2FF !important;
+    border: 1px solid #C6D6F1;
+    box-shadow: none !important;
+  }
+  .landing-stat-icon {
+    width: 48px;
+    height: 48px;
+    border-radius: 12px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .landing-answer {
+    min-height: 44px;
+  }
+  .landing-answer.correct {
+    background: #EFF6FF;
+    border: 2px solid #0B4FD8;
+    color: #093EB0;
+  }
+  .landing-answer.incorrect {
+    background: #F8FAFC;
+    border: 2px solid #64748B;
+    color: #334155;
+  }
+  .topic-card img {
+    background: #EDF3FC;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      scroll-behavior: auto !important;
+    }
+  }
+</style>
+{% endblock %}
 
 {% block content %}
-<!-- =========================================================================
-     1. MINIMAL 3D SPATIAL HERO
-     ========================================================================= -->
-<section class="relative pt-8 pb-12 lg:pt-14 lg:pb-16 overflow-hidden">
-  <div class="absolute inset-0 spatial-dot-grid opacity-45 pointer-events-none" aria-hidden="true"></div>
-  <div class="pro-mesh-orb w-96 h-96 bg-teal-300/50 -top-28 -left-20" data-parallax="-14" aria-hidden="true"></div>
-  <div class="pro-mesh-orb pro-mesh-orb-2 w-80 h-80 bg-blue-300/50 top-10 -right-16" data-parallax="12" aria-hidden="true"></div>
-
-  <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center relative z-10">
-
-    <!-- Left 6 Cols: Crisp Headline, 2 CTAs & 1-Click Demo Pills -->
-    <div class="lg:col-span-6 space-y-6">
-      <div data-hero-stagger class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/95 border border-teal-200 text-[#0F766E] text-xs font-bold tracking-wide uppercase">
-        <span class="w-2 h-2 rounded-full bg-[#0D9488] animate-live-dot" aria-hidden="true"></span>
-        <span>Tin Học 11 • GDPT 2018</span>
+<section class="landing-hero py-10 lg:py-14" aria-labelledby="landing-title">
+  <div class="hero-code-bg" aria-hidden="true">
+    <div class="hero-code-columns">
+      <div class="hero-code-column">
+        <pre class="hero-code-track"><code><span class="hero-code-copy">
+<span class="hero-code-line">-- Hồ sơ và điểm số học sinh</span>
+<span class="hero-code-line"><span class="hero-code-keyword">CREATE TABLE</span> HocSinh (</span>
+<span class="hero-code-line">  MaHS INT <span class="hero-code-keyword">PRIMARY KEY</span>,</span>
+<span class="hero-code-line">  HoTen VARCHAR(100) <span class="hero-code-keyword">NOT NULL</span>,</span>
+<span class="hero-code-line">  MaLop VARCHAR(10),</span>
+<span class="hero-code-line">  Diem DECIMAL(4,2)</span>
+<span class="hero-code-line">);</span>
+<span class="hero-code-line"><span class="hero-code-keyword">INSERT INTO</span> HocSinh (MaHS, HoTen, MaLop, Diem)</span>
+<span class="hero-code-line"><span class="hero-code-keyword">VALUES</span> (101, 'An', '11A1', 9.2);</span>
+<span class="hero-code-line"><span class="hero-code-keyword">SELECT</span> HoTen, Diem</span>
+<span class="hero-code-line"><span class="hero-code-keyword">FROM</span> HocSinh</span>
+<span class="hero-code-line"><span class="hero-code-keyword">WHERE</span> Diem &gt;= 8</span>
+<span class="hero-code-line"><span class="hero-code-keyword">ORDER BY</span> Diem <span class="hero-code-keyword">DESC</span>;</span>
+<span class="hero-code-line"><span class="hero-code-keyword">UPDATE</span> HocSinh</span>
+<span class="hero-code-line"><span class="hero-code-keyword">SET</span> Diem = 9.5</span>
+<span class="hero-code-line"><span class="hero-code-keyword">WHERE</span> MaHS = 101;</span>
+<span class="hero-code-line"><span class="hero-code-keyword">DELETE FROM</span> HocSinh</span>
+<span class="hero-code-line"><span class="hero-code-keyword">WHERE</span> MaHS = 105;</span>
+<span class="hero-code-line"><span class="hero-code-keyword">SELECT</span> MaLop, AVG(Diem) <span class="hero-code-keyword">AS</span> DiemTB</span>
+<span class="hero-code-line"><span class="hero-code-keyword">FROM</span> HocSinh</span>
+<span class="hero-code-line"><span class="hero-code-keyword">GROUP BY</span> MaLop;</span>
+<span class="hero-code-line"><span class="hero-code-keyword">SELECT</span> H.HoTen, L.TenLop</span>
+<span class="hero-code-line"><span class="hero-code-keyword">FROM</span> HocSinh <span class="hero-code-keyword">AS</span> H</span>
+<span class="hero-code-line"><span class="hero-code-keyword">JOIN</span> Lop <span class="hero-code-keyword">AS</span> L <span class="hero-code-keyword">ON</span> H.MaLop = L.MaLop;</span>
+<span class="hero-code-line"><span class="hero-code-keyword">SELECT</span> COUNT(*) <span class="hero-code-keyword">AS</span> SoLuong <span class="hero-code-keyword">FROM</span> HocSinh;</span>
+<span class="hero-code-line">-- Truy vấn dữ liệu có cấu trúc</span>
+</span><span class="hero-code-copy">
+<span class="hero-code-line">-- Hồ sơ và điểm số học sinh</span>
+<span class="hero-code-line"><span class="hero-code-keyword">CREATE TABLE</span> HocSinh (</span>
+<span class="hero-code-line">  MaHS INT <span class="hero-code-keyword">PRIMARY KEY</span>,</span>
+<span class="hero-code-line">  HoTen VARCHAR(100) <span class="hero-code-keyword">NOT NULL</span>,</span>
+<span class="hero-code-line">  MaLop VARCHAR(10),</span>
+<span class="hero-code-line">  Diem DECIMAL(4,2)</span>
+<span class="hero-code-line">);</span>
+<span class="hero-code-line"><span class="hero-code-keyword">INSERT INTO</span> HocSinh (MaHS, HoTen, MaLop, Diem)</span>
+<span class="hero-code-line"><span class="hero-code-keyword">VALUES</span> (101, 'An', '11A1', 9.2);</span>
+<span class="hero-code-line"><span class="hero-code-keyword">SELECT</span> HoTen, Diem</span>
+<span class="hero-code-line"><span class="hero-code-keyword">FROM</span> HocSinh</span>
+<span class="hero-code-line"><span class="hero-code-keyword">WHERE</span> Diem &gt;= 8</span>
+<span class="hero-code-line"><span class="hero-code-keyword">ORDER BY</span> Diem <span class="hero-code-keyword">DESC</span>;</span>
+<span class="hero-code-line"><span class="hero-code-keyword">UPDATE</span> HocSinh</span>
+<span class="hero-code-line"><span class="hero-code-keyword">SET</span> Diem = 9.5</span>
+<span class="hero-code-line"><span class="hero-code-keyword">WHERE</span> MaHS = 101;</span>
+<span class="hero-code-line"><span class="hero-code-keyword">DELETE FROM</span> HocSinh</span>
+<span class="hero-code-line"><span class="hero-code-keyword">WHERE</span> MaHS = 105;</span>
+<span class="hero-code-line"><span class="hero-code-keyword">SELECT</span> MaLop, AVG(Diem) <span class="hero-code-keyword">AS</span> DiemTB</span>
+<span class="hero-code-line"><span class="hero-code-keyword">FROM</span> HocSinh</span>
+<span class="hero-code-line"><span class="hero-code-keyword">GROUP BY</span> MaLop;</span>
+<span class="hero-code-line"><span class="hero-code-keyword">SELECT</span> H.HoTen, L.TenLop</span>
+<span class="hero-code-line"><span class="hero-code-keyword">FROM</span> HocSinh <span class="hero-code-keyword">AS</span> H</span>
+<span class="hero-code-line"><span class="hero-code-keyword">JOIN</span> Lop <span class="hero-code-keyword">AS</span> L <span class="hero-code-keyword">ON</span> H.MaLop = L.MaLop;</span>
+<span class="hero-code-line"><span class="hero-code-keyword">SELECT</span> COUNT(*) <span class="hero-code-keyword">AS</span> SoLuong <span class="hero-code-keyword">FROM</span> HocSinh;</span>
+<span class="hero-code-line">-- Truy vấn dữ liệu có cấu trúc</span>
+</span></code></pre>
       </div>
-
-      <h1 data-hero-stagger class="font-display text-4xl sm:text-5xl xl:text-[3.35rem] font-extrabold text-slate-900 tracking-tight leading-[1.1]">
-        Học Tin học 11
-        <span class="block text-gradient-brand mt-1.5">trực quan 3D &amp; thông minh.</span>
-      </h1>
-
-      <p data-hero-stagger class="text-base sm:text-lg text-slate-600 leading-relaxed max-w-lg">
-        31 bài SGK Kết nối tri thức, Đấu trường 60FPS, Trợ lý AI và phòng thi Anti-Cheat.
+      <div class="hero-code-column">
+        <pre class="hero-code-track"><code><span class="hero-code-copy">
+<span class="hero-code-line">-- Danh mục lớp học</span>
+<span class="hero-code-line"><span class="hero-code-keyword">CREATE TABLE</span> Lop (</span>
+<span class="hero-code-line">  MaLop VARCHAR(10) <span class="hero-code-keyword">PRIMARY KEY</span>,</span>
+<span class="hero-code-line">  TenLop VARCHAR(40) <span class="hero-code-keyword">NOT NULL</span>,</span>
+<span class="hero-code-line">  NamHoc INT</span>
+<span class="hero-code-line">);</span>
+<span class="hero-code-line"><span class="hero-code-keyword">INSERT INTO</span> Lop (MaLop, TenLop, NamHoc)</span>
+<span class="hero-code-line"><span class="hero-code-keyword">VALUES</span> ('11A1', 'Lớp 11A1', 2025);</span>
+<span class="hero-code-line"><span class="hero-code-keyword">SELECT</span> MaLop, TenLop</span>
+<span class="hero-code-line"><span class="hero-code-keyword">FROM</span> Lop</span>
+<span class="hero-code-line"><span class="hero-code-keyword">WHERE</span> NamHoc = 2025;</span>
+<span class="hero-code-line"><span class="hero-code-keyword">UPDATE</span> Lop</span>
+<span class="hero-code-line"><span class="hero-code-keyword">SET</span> TenLop = 'Lớp 11A1 mới'</span>
+<span class="hero-code-line"><span class="hero-code-keyword">WHERE</span> MaLop = '11A1';</span>
+<span class="hero-code-line"><span class="hero-code-keyword">SELECT</span> TenLop, COUNT(H.MaHS) <span class="hero-code-keyword">AS</span> SiSo</span>
+<span class="hero-code-line"><span class="hero-code-keyword">FROM</span> Lop <span class="hero-code-keyword">AS</span> L</span>
+<span class="hero-code-line"><span class="hero-code-keyword">LEFT JOIN</span> HocSinh <span class="hero-code-keyword">AS</span> H <span class="hero-code-keyword">ON</span> H.MaLop = L.MaLop</span>
+<span class="hero-code-line"><span class="hero-code-keyword">GROUP BY</span> TenLop;</span>
+<span class="hero-code-line"><span class="hero-code-keyword">SELECT</span> H.HoTen, L.TenLop</span>
+<span class="hero-code-line"><span class="hero-code-keyword">FROM</span> HocSinh H</span>
+<span class="hero-code-line"><span class="hero-code-keyword">JOIN</span> Lop L <span class="hero-code-keyword">ON</span> H.MaLop = L.MaLop;</span>
+<span class="hero-code-line"><span class="hero-code-keyword">DELETE FROM</span> Lop</span>
+<span class="hero-code-line"><span class="hero-code-keyword">WHERE</span> MaLop = '11A3';</span>
+<span class="hero-code-line"><span class="hero-code-keyword">SELECT</span> COUNT(*) <span class="hero-code-keyword">FROM</span> Lop;</span>
+<span class="hero-code-line"><span class="hero-code-keyword">SELECT</span> MaLop, TenLop <span class="hero-code-keyword">FROM</span> Lop</span>
+<span class="hero-code-line"><span class="hero-code-keyword">ORDER BY</span> TenLop <span class="hero-code-keyword">ASC</span>;</span>
+</span><span class="hero-code-copy">
+<span class="hero-code-line">-- Danh mục lớp học</span>
+<span class="hero-code-line"><span class="hero-code-keyword">CREATE TABLE</span> Lop (</span>
+<span class="hero-code-line">  MaLop VARCHAR(10) <span class="hero-code-keyword">PRIMARY KEY</span>,</span>
+<span class="hero-code-line">  TenLop VARCHAR(40) <span class="hero-code-keyword">NOT NULL</span>,</span>
+<span class="hero-code-line">  NamHoc INT</span>
+<span class="hero-code-line">);</span>
+<span class="hero-code-line"><span class="hero-code-keyword">INSERT INTO</span> Lop (MaLop, TenLop, NamHoc)</span>
+<span class="hero-code-line"><span class="hero-code-keyword">VALUES</span> ('11A1', 'Lớp 11A1', 2025);</span>
+<span class="hero-code-line"><span class="hero-code-keyword">SELECT</span> MaLop, TenLop</span>
+<span class="hero-code-line"><span class="hero-code-keyword">FROM</span> Lop</span>
+<span class="hero-code-line"><span class="hero-code-keyword">WHERE</span> NamHoc = 2025;</span>
+<span class="hero-code-line"><span class="hero-code-keyword">UPDATE</span> Lop</span>
+<span class="hero-code-line"><span class="hero-code-keyword">SET</span> TenLop = 'Lớp 11A1 mới'</span>
+<span class="hero-code-line"><span class="hero-code-keyword">WHERE</span> MaLop = '11A1';</span>
+<span class="hero-code-line"><span class="hero-code-keyword">SELECT</span> TenLop, COUNT(H.MaHS) <span class="hero-code-keyword">AS</span> SiSo</span>
+<span class="hero-code-line"><span class="hero-code-keyword">FROM</span> Lop <span class="hero-code-keyword">AS</span> L</span>
+<span class="hero-code-line"><span class="hero-code-keyword">LEFT JOIN</span> HocSinh <span class="hero-code-keyword">AS</span> H <span class="hero-code-keyword">ON</span> H.MaLop = L.MaLop</span>
+<span class="hero-code-line"><span class="hero-code-keyword">GROUP BY</span> TenLop;</span>
+<span class="hero-code-line"><span class="hero-code-keyword">SELECT</span> H.HoTen, L.TenLop</span>
+<span class="hero-code-line"><span class="hero-code-keyword">FROM</span> HocSinh H</span>
+<span class="hero-code-line"><span class="hero-code-keyword">JOIN</span> Lop L <span class="hero-code-keyword">ON</span> H.MaLop = L.MaLop;</span>
+<span class="hero-code-line"><span class="hero-code-keyword">DELETE FROM</span> Lop</span>
+<span class="hero-code-line"><span class="hero-code-keyword">WHERE</span> MaLop = '11A3';</span>
+<span class="hero-code-line"><span class="hero-code-keyword">SELECT</span> COUNT(*) <span class="hero-code-keyword">FROM</span> Lop;</span>
+<span class="hero-code-line"><span class="hero-code-keyword">SELECT</span> MaLop, TenLop <span class="hero-code-keyword">FROM</span> Lop</span>
+<span class="hero-code-line"><span class="hero-code-keyword">ORDER BY</span> TenLop <span class="hero-code-keyword">ASC</span>;</span>
+</span></code></pre>
+      </div>
+      <div class="hero-code-column">
+        <pre class="hero-code-track"><code><span class="hero-code-copy">
+<span class="hero-code-line">-- Thống kê kết quả học tập</span>
+<span class="hero-code-line"><span class="hero-code-keyword">SELECT</span> MaLop, AVG(Diem) <span class="hero-code-keyword">AS</span> DiemTrungBinh</span>
+<span class="hero-code-line"><span class="hero-code-keyword">FROM</span> HocSinh</span>
+<span class="hero-code-line"><span class="hero-code-keyword">GROUP BY</span> MaLop</span>
+<span class="hero-code-line"><span class="hero-code-keyword">HAVING</span> AVG(Diem) &gt;= 8;</span>
+<span class="hero-code-line"><span class="hero-code-keyword">SELECT</span> HoTen, Diem</span>
+<span class="hero-code-line"><span class="hero-code-keyword">FROM</span> HocSinh</span>
+<span class="hero-code-line"><span class="hero-code-keyword">WHERE</span> Diem &gt;= 6 <span class="hero-code-keyword">AND</span> Diem &lt; 8;</span>
+<span class="hero-code-line"><span class="hero-code-keyword">SELECT</span> HoTen,</span>
+<span class="hero-code-line">  <span class="hero-code-keyword">CASE</span></span>
+<span class="hero-code-line">    <span class="hero-code-keyword">WHEN</span> Diem &gt;= 8 <span class="hero-code-keyword">THEN</span> 'Giỏi'</span>
+<span class="hero-code-line">    <span class="hero-code-keyword">WHEN</span> Diem &gt;= 6.5 <span class="hero-code-keyword">THEN</span> 'Khá'</span>
+<span class="hero-code-line">    <span class="hero-code-keyword">ELSE</span> 'Cần cố gắng'</span>
+<span class="hero-code-line">  <span class="hero-code-keyword">END AS</span> XepLoai</span>
+<span class="hero-code-line"><span class="hero-code-keyword">FROM</span> HocSinh;</span>
+<span class="hero-code-line"><span class="hero-code-keyword">SELECT</span> HoTen, Diem</span>
+<span class="hero-code-line"><span class="hero-code-keyword">FROM</span> HocSinh</span>
+<span class="hero-code-line"><span class="hero-code-keyword">ORDER BY</span> Diem <span class="hero-code-keyword">DESC</span>, HoTen;</span>
+<span class="hero-code-line"><span class="hero-code-keyword">SELECT</span> H.HoTen, L.TenLop, H.Diem</span>
+<span class="hero-code-line"><span class="hero-code-keyword">FROM</span> HocSinh H</span>
+<span class="hero-code-line"><span class="hero-code-keyword">INNER JOIN</span> Lop L <span class="hero-code-keyword">ON</span> H.MaLop = L.MaLop;</span>
+<span class="hero-code-line"><span class="hero-code-keyword">UPDATE</span> HocSinh <span class="hero-code-keyword">SET</span> Diem = 8.5</span>
+<span class="hero-code-line"><span class="hero-code-keyword">WHERE</span> HoTen = 'Bình';</span>
+<span class="hero-code-line"><span class="hero-code-keyword">DELETE FROM</span> HocSinh <span class="hero-code-keyword">WHERE</span> Diem &lt; 4;</span>
+<span class="hero-code-line">-- Tổng hợp theo từng lớp học</span>
+</span><span class="hero-code-copy">
+<span class="hero-code-line">-- Thống kê kết quả học tập</span>
+<span class="hero-code-line"><span class="hero-code-keyword">SELECT</span> MaLop, AVG(Diem) <span class="hero-code-keyword">AS</span> DiemTrungBinh</span>
+<span class="hero-code-line"><span class="hero-code-keyword">FROM</span> HocSinh</span>
+<span class="hero-code-line"><span class="hero-code-keyword">GROUP BY</span> MaLop</span>
+<span class="hero-code-line"><span class="hero-code-keyword">HAVING</span> AVG(Diem) &gt;= 8;</span>
+<span class="hero-code-line"><span class="hero-code-keyword">SELECT</span> HoTen, Diem</span>
+<span class="hero-code-line"><span class="hero-code-keyword">FROM</span> HocSinh</span>
+<span class="hero-code-line"><span class="hero-code-keyword">WHERE</span> Diem &gt;= 6 <span class="hero-code-keyword">AND</span> Diem &lt; 8;</span>
+<span class="hero-code-line"><span class="hero-code-keyword">SELECT</span> HoTen,</span>
+<span class="hero-code-line">  <span class="hero-code-keyword">CASE</span></span>
+<span class="hero-code-line">    <span class="hero-code-keyword">WHEN</span> Diem &gt;= 8 <span class="hero-code-keyword">THEN</span> 'Giỏi'</span>
+<span class="hero-code-line">    <span class="hero-code-keyword">WHEN</span> Diem &gt;= 6.5 <span class="hero-code-keyword">THEN</span> 'Khá'</span>
+<span class="hero-code-line">    <span class="hero-code-keyword">ELSE</span> 'Cần cố gắng'</span>
+<span class="hero-code-line">  <span class="hero-code-keyword">END AS</span> XepLoai</span>
+<span class="hero-code-line"><span class="hero-code-keyword">FROM</span> HocSinh;</span>
+<span class="hero-code-line"><span class="hero-code-keyword">SELECT</span> HoTen, Diem</span>
+<span class="hero-code-line"><span class="hero-code-keyword">FROM</span> HocSinh</span>
+<span class="hero-code-line"><span class="hero-code-keyword">ORDER BY</span> Diem <span class="hero-code-keyword">DESC</span>, HoTen;</span>
+<span class="hero-code-line"><span class="hero-code-keyword">SELECT</span> H.HoTen, L.TenLop, H.Diem</span>
+<span class="hero-code-line"><span class="hero-code-keyword">FROM</span> HocSinh H</span>
+<span class="hero-code-line"><span class="hero-code-keyword">INNER JOIN</span> Lop L <span class="hero-code-keyword">ON</span> H.MaLop = L.MaLop;</span>
+<span class="hero-code-line"><span class="hero-code-keyword">UPDATE</span> HocSinh <span class="hero-code-keyword">SET</span> Diem = 8.5</span>
+<span class="hero-code-line"><span class="hero-code-keyword">WHERE</span> HoTen = 'Bình';</span>
+<span class="hero-code-line"><span class="hero-code-keyword">DELETE FROM</span> HocSinh <span class="hero-code-keyword">WHERE</span> Diem &lt; 4;</span>
+<span class="hero-code-line">-- Tổng hợp theo từng lớp học</span>
+</span></code></pre>
+      </div>
+    </div>
+  </div>
+  <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center w-full relative z-10">
+    <div class="lg:col-span-6 text-center flex flex-col items-center">
+      <p class="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg border border-[#CBD8EA] bg-white text-[#0B4FD8] text-xs font-bold">
+        TIN HỌC 11 · GDPT 2018
       </p>
-
-      <!-- Main CTAs -->
-      <div data-hero-stagger class="flex flex-wrap items-center gap-3 pt-1">
-        <a href="{{ url_for('auth.register') }}"
-           data-magnetic="0.18"
-           class="clay-btn clay-btn-primary text-white px-6 py-3.5 text-sm sm:text-base">
-          <span>Bắt đầu miễn phí</span>
-          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+      <h1 id="landing-title" class="landing-hero-title mt-5 font-display uppercase text-[#0F172A]">
+        Hệ thống hỗ trợ học tập Tin học 11
+      </h1>
+      <p class="mt-6 mx-auto max-w-2xl text-base sm:text-lg text-slate-600 leading-7">
+        31 bài giảng, bài ôn luyện và phòng thi trực tuyến trong một không gian học tập thống nhất.
+      </p>
+      <div class="mt-7 flex flex-wrap justify-center gap-3">
+        <a href="{{ url_for('auth.register') }}" class="clay-btn clay-btn-primary inline-flex items-center gap-2 px-5 min-h-[44px] text-sm sm:text-base">
+          Bắt đầu học
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg>
         </a>
-        <a href="{{ url_for('auth.login') }}"
-           data-magnetic="0.14"
-           class="clay-btn clay-btn-secondary text-slate-900 px-6 py-3.5 text-sm sm:text-base">
-          <span>Đăng nhập</span>
+        <a href="{{ url_for('auth.login') }}" class="clay-btn clay-btn-secondary inline-flex items-center px-5 min-h-[44px] text-sm sm:text-base">
+          Vào lớp bằng mã
         </a>
-      </div>
-
-      <!-- Compact 1-Row 1-Click Demo Pills -->
-      <div data-hero-stagger class="pt-4 border-t border-slate-200/80 flex flex-wrap items-center gap-2">
-        <span class="text-xs font-bold text-slate-500 mr-1">Dùng thử nhanh:</span>
-
-        <form method="POST" action="{{ url_for('auth.login') }}">
-          <input type="hidden" name="login_input" value="hs.nam">
-          <input type="hidden" name="password" value="student123">
-          <button type="submit" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white border border-slate-200 hover:border-[#047857] hover:bg-emerald-50/60 text-xs font-bold text-slate-800 hover:text-[#047857] transition cursor-pointer">
-            <span class="w-2 h-2 rounded-full bg-emerald-500" aria-hidden="true"></span>
-            Học sinh
-          </button>
-        </form>
-
-        <form method="POST" action="{{ url_for('auth.login') }}">
-          <input type="hidden" name="login_input" value="gv.huong">
-          <input type="hidden" name="password" value="teacher123">
-          <button type="submit" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white border border-slate-200 hover:border-[#0B4FD8] hover:bg-blue-50/60 text-xs font-bold text-slate-800 hover:text-[#0B4FD8] transition cursor-pointer">
-            <span class="w-2 h-2 rounded-full bg-[#0B4FD8]" aria-hidden="true"></span>
-            Giáo viên
-          </button>
-        </form>
-
-        <form method="POST" action="{{ url_for('auth.login') }}">
-          <input type="hidden" name="login_input" value="admin">
-          <input type="hidden" name="password" value="admin123">
-          <button type="submit" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white border border-slate-200 hover:border-amber-600 hover:bg-amber-50/60 text-xs font-bold text-slate-800 hover:text-amber-800 transition cursor-pointer">
-            <span class="w-2 h-2 rounded-full bg-amber-600" aria-hidden="true"></span>
-            Quản trị
-          </button>
-        </form>
       </div>
     </div>
 
-    <!-- Right 6 Cols: Pure Interactive 3D Knowledge Core Stage -->
-    <div data-hero-stagger class="lg:col-span-6 relative">
-      <div class="hero-3d-stage">
-        <div class="px-4 py-2.5 bg-slate-950/60 backdrop-blur-md border-b border-white/10 flex items-center justify-between gap-2 relative z-10">
-          <div class="flex items-center gap-1.5" aria-hidden="true">
-            <span class="w-2.5 h-2.5 rounded-full bg-rose-400"></span>
-            <span class="w-2.5 h-2.5 rounded-full bg-amber-400"></span>
-            <span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
-          </div>
-          <span class="text-xs font-mono font-semibold text-slate-300">tin11.studio</span>
-          <span class="inline-flex items-center gap-1.5 text-xs font-bold text-teal-200 bg-teal-500/20 border border-teal-400/35 px-2 py-0.5 rounded-full">
-            <span class="w-1.5 h-1.5 rounded-full bg-teal-300 animate-live-dot" aria-hidden="true"></span>
-            3D
-          </span>
+    <div class="lg:col-span-6 w-full">
+      <div class="hero-3d-stage bg-white/95 backdrop-blur-sm border border-slate-200/80 shadow-[0_8px_30px_rgb(15,23,42,0.06)] hover:shadow-[0_12px_35px_rgb(11,79,216,0.1)] hover:-translate-y-1 transition-all duration-300" aria-label="Khối mô hình kiến thức 3D tương tác">
+        <div class="px-4 py-3 border-b border-[#CBD8EA] flex items-center justify-between gap-3 bg-white rounded-t-[15px]">
+          <span class="text-sm font-bold text-slate-800">Mô hình kiến thức 3D</span>
+          <span class="px-2.5 py-1 rounded-md border border-[#BBD0F5] bg-[#EFF6FF] text-[#0B4FD8] text-xs font-bold">Tương tác</span>
         </div>
-
-        <!-- [VỊ TRÍ ẢNH 1 - HERO 3D STAGE]: Không gian 3D tương tác Three.js -->
         <div id="hero-3d-canvas-wrap" class="relative h-[320px] sm:h-[360px] w-full overflow-hidden">
-          <div class="holo-grid-floor absolute inset-x-0 bottom-0 h-44 pointer-events-none" aria-hidden="true"></div>
-          <canvas id="hero-3d-canvas" aria-label="Mô hình 3D tương tác Tin học 11"></canvas>
-
-          <div class="absolute inset-x-0 bottom-0 p-4 sm:p-5 bg-gradient-to-t from-slate-950/90 via-slate-950/40 to-transparent z-10 flex flex-wrap items-end justify-between gap-3">
+          <canvas id="hero-3d-canvas" aria-label="Mô hình 3D minh họa kiến thức Tin học 11"></canvas>
+          <p class="absolute top-3 left-3 px-3 py-1.5 rounded-lg bg-white border border-[#CBD8EA] text-xs font-semibold text-slate-600">
+            Kéo chuột để xoay mô hình
+          </p>
+          <div class="absolute inset-x-0 bottom-0 p-4 sm:p-5 bg-white border-t border-[#CBD8EA] flex flex-wrap items-end justify-between gap-3">
             <div>
-              <span id="hero-3d-mode-badge" class="inline-block px-2 py-0.5 rounded-md bg-teal-500/25 border border-teal-400/40 text-teal-200 font-mono text-xs font-bold uppercase mb-1">
-                CHỦ ĐỀ 1 • 5 BÀI
-              </span>
-              <div id="hero-3d-mode-title" class="text-sm sm:text-base font-display font-bold text-white leading-snug">
-                Hệ điều hành &amp; Kiến trúc 3D
-              </div>
-              <div id="hero-3d-mode-sub" class="text-xs text-slate-300 font-medium">
-                Linux • CPU • I/O
-              </div>
+              <span id="hero-3d-mode-badge" class="block text-[#0B4FD8] font-mono text-[10px] font-bold uppercase mb-1">GIÁM SÁT PHÒNG THI</span>
+              <div id="hero-3d-mode-title" class="text-sm sm:text-base font-display font-bold text-slate-900">Giám sát phòng thi trực tuyến</div>
+              <div id="hero-3d-mode-sub" class="text-xs text-slate-600 mt-0.5">Mã PIN, theo dõi trạng thái bài thi</div>
             </div>
-
-            <div class="flex items-center gap-1.5" role="group" aria-label="Chọn mô hình 3D">
-              <button type="button" data-3d-mode="os" aria-pressed="true" class="stage-mode-pill is-active">HĐH</button>
-              <button type="button" data-3d-mode="sql" aria-pressed="false" class="stage-mode-pill">SQL</button>
-              <button type="button" data-3d-mode="shield" aria-pressed="false" class="stage-mode-pill">Anti-Cheat</button>
+            <div class="flex flex-wrap gap-1.5" role="tablist" aria-label="Chọn mô hình 3D">
+              <button type="button" id="hero-3d-tab-os" role="tab" aria-controls="hero-3d-canvas-wrap" aria-selected="false" tabindex="-1" data-3d-mode="os" class="stage-mode-pill">Hệ điều hành</button>
+              <button type="button" id="hero-3d-tab-sql" role="tab" aria-controls="hero-3d-canvas-wrap" aria-selected="false" tabindex="-1" data-3d-mode="sql" class="stage-mode-pill">SQL</button>
+              <button type="button" id="hero-3d-tab-shield" role="tab" aria-controls="hero-3d-canvas-wrap" aria-selected="true" tabindex="0" data-3d-mode="shield" class="stage-mode-pill is-active">Phòng thi</button>
             </div>
           </div>
         </div>
       </div>
     </div>
-
   </div>
 </section>
 
-<!-- =========================================================================
-     2. 4 VISUAL POSTER TRACKS (#curriculum)
-     ========================================================================= -->
-<section id="curriculum" class="py-10">
-  <div class="flex flex-wrap items-center justify-between gap-3 mb-5" data-reveal>
-    <div class="flex flex-wrap items-center gap-2.5">
-      <h2 class="font-display text-2xl font-extrabold text-slate-900 tracking-tight">
-        4 Mảng Kiến Thức Cốt Lõi
-      </h2>
-      <span class="px-2.5 py-0.5 rounded-full bg-teal-50 border border-teal-200 text-[#0F766E] text-xs font-bold">
-        7 Chủ Đề • 31 Bài SGK
-      </span>
+<section aria-label="Chức năng chính" class="py-6">
+  <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+    <div class="landing-card bg-white/95 backdrop-blur-sm border border-slate-200/80 shadow-[0_8px_30px_rgb(15,23,42,0.06)] hover:shadow-[0_12px_35px_rgb(11,79,216,0.1)] hover:-translate-y-1 transition-all duration-300 p-5 flex items-start gap-3.5">
+      <div class="landing-stat-icon bg-blue-50 text-blue-600 font-bold" aria-hidden="true">31</div>
+      <div><h2 class="text-base font-extrabold text-slate-900">Bài giảng SGK</h2><p class="text-sm text-slate-600 mt-1">Bám sát Kết nối tri thức</p></div>
     </div>
-    <a href="{{ url_for('auth.login') }}" class="text-sm font-bold text-[#0B4FD8] hover:underline">
-      Mở kho bài học →
-    </a>
-  </div>
-
-  <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4" data-reveal-group>
-    <article data-reveal class="topic-poster-card pro-card-tilt group overflow-hidden">
-      <div class="relative aspect-[16/10] bg-slate-900 poster-shine">
-        <img src="{{ url_for('static', filename='img/posters/poster_a_hardware.jpg') }}"
-             alt="Máy tính và Hệ điều hành"
-             loading="lazy"
-             class="w-full h-full object-cover block group-hover:scale-105 transition duration-500 motion-reduce:transform-none">
-        <div class="absolute inset-0 bg-gradient-to-t from-slate-950/90 via-slate-950/25 to-transparent" aria-hidden="true"></div>
-        <span class="absolute top-2.5 left-2.5 px-2 py-0.5 rounded-md bg-slate-950/75 text-white font-mono text-xs font-bold">01</span>
-        <span class="absolute top-2.5 right-2.5 px-2 py-0.5 rounded-md bg-white/95 text-[#0F766E] font-mono text-xs font-extrabold">5 bài</span>
-        <h3 class="absolute bottom-3 left-3.5 right-3.5 font-display text-base font-extrabold text-white leading-snug">
-          <a href="{{ url_for('auth.login') }}" class="card-link after:absolute after:inset-0 text-white hover:text-teal-200 transition-colors">
-            Máy tính &amp; Hệ điều hành
-          </a>
-        </h3>
-      </div>
-    </article>
-
-    <article data-reveal class="topic-poster-card pro-card-tilt group overflow-hidden">
-      <div class="relative aspect-[16/10] bg-slate-900 poster-shine">
-        <img src="{{ url_for('static', filename='img/posters/poster_c_cloud.jpg') }}"
-             alt="Lưu trữ và An toàn số"
-             loading="lazy"
-             class="w-full h-full object-cover block group-hover:scale-105 transition duration-500 motion-reduce:transform-none">
-        <div class="absolute inset-0 bg-gradient-to-t from-slate-950/90 via-slate-950/25 to-transparent" aria-hidden="true"></div>
-        <span class="absolute top-2.5 left-2.5 px-2 py-0.5 rounded-md bg-slate-950/75 text-white font-mono text-xs font-bold">02</span>
-        <span class="absolute top-2.5 right-2.5 px-2 py-0.5 rounded-md bg-white/95 text-[#0F766E] font-mono text-xs font-extrabold">4 bài</span>
-        <h3 class="absolute bottom-3 left-3.5 right-3.5 font-display text-base font-extrabold text-white leading-snug">
-          <a href="{{ url_for('auth.login') }}" class="card-link after:absolute after:inset-0 text-white hover:text-teal-200 transition-colors">
-            Lưu trữ &amp; An toàn số
-          </a>
-        </h3>
-      </div>
-    </article>
-
-    <article data-reveal class="topic-poster-card pro-card-tilt group overflow-hidden">
-      <div class="relative aspect-[16/10] bg-slate-900 poster-shine">
-        <img src="{{ url_for('static', filename='img/posters/poster_f_database.jpg') }}"
-             alt="Cơ sở dữ liệu và SQL"
-             loading="lazy"
-             class="w-full h-full object-cover block group-hover:scale-105 transition duration-500 motion-reduce:transform-none">
-        <div class="absolute inset-0 bg-gradient-to-t from-slate-950/90 via-slate-950/25 to-transparent" aria-hidden="true"></div>
-        <span class="absolute top-2.5 left-2.5 px-2 py-0.5 rounded-md bg-slate-950/75 text-white font-mono text-xs font-bold">03</span>
-        <span class="absolute top-2.5 right-2.5 px-2 py-0.5 rounded-md bg-white/95 text-[#0F766E] font-mono text-xs font-extrabold">15 bài</span>
-        <h3 class="absolute bottom-3 left-3.5 right-3.5 font-display text-base font-extrabold text-white leading-snug">
-          <a href="{{ url_for('auth.login') }}" class="card-link after:absolute after:inset-0 text-white hover:text-teal-200 transition-colors">
-            Cơ sở dữ liệu &amp; SQL
-          </a>
-        </h3>
-      </div>
-    </article>
-
-    <article data-reveal class="topic-poster-card pro-card-tilt group overflow-hidden">
-      <div class="relative aspect-[16/10] bg-slate-900 poster-shine">
-        <img src="{{ url_for('static', filename='img/posters/poster_e_gimp.jpg') }}"
-             alt="Thiết kế ảnh và Dựng phim"
-             loading="lazy"
-             class="w-full h-full object-cover block group-hover:scale-105 transition duration-500 motion-reduce:transform-none">
-        <div class="absolute inset-0 bg-gradient-to-t from-slate-950/90 via-slate-950/25 to-transparent" aria-hidden="true"></div>
-        <span class="absolute top-2.5 left-2.5 px-2 py-0.5 rounded-md bg-slate-950/75 text-white font-mono text-xs font-bold">04</span>
-        <span class="absolute top-2.5 right-2.5 px-2 py-0.5 rounded-md bg-white/95 text-[#0F766E] font-mono text-xs font-extrabold">7 bài</span>
-        <h3 class="absolute bottom-3 left-3.5 right-3.5 font-display text-base font-extrabold text-white leading-snug">
-          <a href="{{ url_for('auth.login') }}" class="card-link after:absolute after:inset-0 text-white hover:text-teal-200 transition-colors">
-            Thiết kế ảnh &amp; Dựng phim
-          </a>
-        </h3>
-      </div>
-    </article>
+    <div class="landing-card bg-white/95 backdrop-blur-sm border border-slate-200/80 shadow-[0_8px_30px_rgb(15,23,42,0.06)] hover:shadow-[0_12px_35px_rgb(11,79,216,0.1)] hover:-translate-y-1 transition-all duration-300 p-5 flex items-start gap-3.5">
+      <div class="landing-stat-icon bg-teal-50 text-teal-600 font-bold" aria-hidden="true">AI</div>
+      <div><h2 class="text-base font-extrabold text-slate-900">Trợ lý ôn tập</h2><p class="text-sm text-slate-600 mt-1">Gợi ý lộ trình học</p></div>
+    </div>
+    <div class="landing-card bg-white/95 backdrop-blur-sm border border-slate-200/80 shadow-[0_8px_30px_rgb(15,23,42,0.06)] hover:shadow-[0_12px_35px_rgb(11,79,216,0.1)] hover:-translate-y-1 transition-all duration-300 p-5 flex items-start gap-3.5">
+      <div class="landing-stat-icon bg-indigo-50 text-indigo-600 font-bold" aria-hidden="true">PIN</div>
+      <div><h2 class="text-base font-extrabold text-slate-900">Giám sát thi</h2><p class="text-sm text-slate-600 mt-1">Đảo đề và chống gian lận</p></div>
+    </div>
+    <div class="landing-card bg-white/95 backdrop-blur-sm border border-slate-200/80 shadow-[0_8px_30px_rgb(15,23,42,0.06)] hover:shadow-[0_12px_35px_rgb(11,79,216,0.1)] hover:-translate-y-1 transition-all duration-300 p-5 flex items-start gap-3.5">
+      <div class="landing-stat-icon bg-amber-50 text-amber-600 font-bold" aria-hidden="true">XLS</div>
+      <div><h2 class="text-base font-extrabold text-slate-900">Xuất bảng điểm</h2><p class="text-sm text-slate-600 mt-1">Chấm điểm và tải Excel</p></div>
+    </div>
   </div>
 </section>
 
-<!-- =========================================================================
-     3. COMPACT FINAL CTA BANNER (STUDENTS + TEACHERS)
-     ========================================================================= -->
-<section id="teacher-tools" class="py-8" data-reveal>
-  <div class="ds-banner ds-banner-dark rounded-3xl p-6 sm:p-8 shadow-xl relative overflow-hidden">
-    <div class="holo-grid-floor absolute inset-x-0 bottom-0 h-36 opacity-40 pointer-events-none" aria-hidden="true"></div>
-    <div class="relative z-10 flex flex-wrap items-center justify-between gap-6">
-      <div class="space-y-3">
-        <h2 class="font-display text-2xl sm:text-3xl font-extrabold text-white tracking-tight">
-          Học tập &amp; Khảo thí trên một nền tảng
-        </h2>
-        <div class="flex flex-wrap items-center gap-2 text-xs font-bold text-slate-200">
-          <span class="px-2.5 py-1 rounded-full bg-white/10 border border-white/15">Đấu trường 60FPS</span>
-          <span class="px-2.5 py-1 rounded-full bg-white/10 border border-white/15">Anti-Cheat 7 cảm biến</span>
-          <span class="px-2.5 py-1 rounded-full bg-white/10 border border-white/15">Xuất Excel 1 chạm</span>
+<section id="curriculum" class="py-10">
+  <div class="flex flex-wrap items-end justify-between gap-4 mb-6">
+    <div>
+      <p class="text-xs font-bold uppercase tracking-wider text-[#0B4FD8]">Nội dung chương trình</p>
+      <h2 class="font-display text-2xl sm:text-3xl font-extrabold text-slate-900 mt-1">4 chủ đề chính</h2>
+    </div>
+    <a href="{{ url_for('auth.login') }}" class="text-sm font-bold text-[#0B4FD8] hover:underline">Xem toàn bộ bài giảng →</a>
+  </div>
+
+  <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+    <article class="topic-card spatial-bento-card bg-white/95 backdrop-blur-sm border border-slate-200/80 shadow-[0_8px_30px_rgb(15,23,42,0.06)] hover:shadow-[0_12px_35px_rgb(11,79,216,0.1)] hover:-translate-y-1 transition-all duration-300 overflow-hidden flex flex-col">
+      <img src="{{ url_for('static', filename='img/posters/poster_a_hardware.jpg') }}" alt="Máy tính và hệ điều hành" loading="lazy" width="640" height="360" class="w-full aspect-[16/9] object-cover">
+      <div class="p-5 flex-1 flex flex-col">
+        <p class="text-xs font-bold text-[#0B4FD8] uppercase">01 · Hệ thống</p>
+        <h3 class="font-display text-lg font-extrabold text-slate-900 mt-1">Máy tính &amp; Hệ điều hành</h3>
+        <p class="text-sm text-slate-600 mt-2 leading-6">Phần mềm nguồn mở, kiến trúc phần cứng và thiết bị số.</p>
+        <div class="mt-4 pt-3 border-t border-slate-200 flex items-center justify-between text-xs font-bold">
+          <span class="text-slate-500">Chủ đề 1 · 5 bài</span><a href="{{ url_for('auth.login') }}" class="text-[#0B4FD8] min-h-[44px] inline-flex items-center">Học ngay →</a>
         </div>
       </div>
+    </article>
+    <article class="topic-card spatial-bento-card bg-white/95 backdrop-blur-sm border border-slate-200/80 shadow-[0_8px_30px_rgb(15,23,42,0.06)] hover:shadow-[0_12px_35px_rgb(11,79,216,0.1)] hover:-translate-y-1 transition-all duration-300 overflow-hidden flex flex-col">
+      <img src="{{ url_for('static', filename='img/posters/poster_c_cloud.jpg') }}" alt="Lưu trữ và an toàn số" loading="lazy" width="640" height="360" class="w-full aspect-[16/9] object-cover">
+      <div class="p-5 flex-1 flex flex-col">
+        <p class="text-xs font-bold text-[#0B4FD8] uppercase">02 · Internet</p>
+        <h3 class="font-display text-lg font-extrabold text-slate-900 mt-1">Lưu trữ &amp; An toàn số</h3>
+        <p class="text-sm text-slate-600 mt-2 leading-6">Đám mây, tìm kiếm thông tin và giao tiếp mạng an toàn.</p>
+        <div class="mt-4 pt-3 border-t border-slate-200 flex items-center justify-between text-xs font-bold">
+          <span class="text-slate-500">Chủ đề 2 &amp; 3 · 4 bài</span><a href="{{ url_for('auth.login') }}" class="text-[#0B4FD8] min-h-[44px] inline-flex items-center">Học ngay →</a>
+        </div>
+      </div>
+    </article>
+    <article class="topic-card spatial-bento-card bg-white/95 backdrop-blur-sm border border-slate-200/80 shadow-[0_8px_30px_rgb(15,23,42,0.06)] hover:shadow-[0_12px_35px_rgb(11,79,216,0.1)] hover:-translate-y-1 transition-all duration-300 overflow-hidden flex flex-col">
+      <img src="{{ url_for('static', filename='img/posters/poster_f_database.jpg') }}" alt="Cơ sở dữ liệu và SQL" loading="lazy" width="640" height="360" class="w-full aspect-[16/9] object-cover">
+      <div class="p-5 flex-1 flex flex-col">
+        <p class="text-xs font-bold text-[#0B4FD8] uppercase">03 · Dữ liệu</p>
+        <h3 class="font-display text-lg font-extrabold text-slate-900 mt-1">Cơ sở dữ liệu &amp; SQL</h3>
+        <p class="text-sm text-slate-600 mt-2 leading-6">Thiết kế bảng và thực hành truy vấn SQL cơ bản.</p>
+        <div class="mt-4 pt-3 border-t border-slate-200 flex items-center justify-between text-xs font-bold">
+          <span class="text-slate-500">Chủ đề 4–6 · 15 bài</span><a href="{{ url_for('auth.login') }}" class="text-[#0B4FD8] min-h-[44px] inline-flex items-center">Học ngay →</a>
+        </div>
+      </div>
+    </article>
+    <article class="topic-card spatial-bento-card bg-white/95 backdrop-blur-sm border border-slate-200/80 shadow-[0_8px_30px_rgb(15,23,42,0.06)] hover:shadow-[0_12px_35px_rgb(11,79,216,0.1)] hover:-translate-y-1 transition-all duration-300 overflow-hidden flex flex-col">
+      <img src="{{ url_for('static', filename='img/posters/poster_e_gimp.jpg') }}" alt="Thiết kế ảnh và dựng phim" loading="lazy" width="640" height="360" class="w-full aspect-[16/9] object-cover">
+      <div class="p-5 flex-1 flex flex-col">
+        <p class="text-xs font-bold text-[#0B4FD8] uppercase">04 · Đa phương tiện</p>
+        <h3 class="font-display text-lg font-extrabold text-slate-900 mt-1">Thiết kế ảnh &amp; Dựng phim</h3>
+        <p class="text-sm text-slate-600 mt-2 leading-6">Chỉnh ảnh bằng GIMP và biên tập video cơ bản.</p>
+        <div class="mt-4 pt-3 border-t border-slate-200 flex items-center justify-between text-xs font-bold">
+          <span class="text-slate-500">Chủ đề 7 · 7 bài</span><a href="{{ url_for('auth.login') }}" class="text-[#0B4FD8] min-h-[44px] inline-flex items-center">Học ngay →</a>
+        </div>
+      </div>
+    </article>
+  </div>
+</section>
 
-      <div class="flex flex-wrap items-center gap-3">
-        <a href="{{ url_for('auth.register') }}" data-magnetic="0.16" class="inline-flex items-center gap-2 min-h-[44px] px-5 py-2.5 rounded-xl bg-white hover:bg-teal-50 text-slate-900 font-bold text-sm transition shadow-md">
-          <span>Tạo tài khoản</span>
-          <span aria-hidden="true">→</span>
-        </a>
-        <a href="{{ url_for('auth.login') }}" class="inline-flex items-center min-h-[44px] px-5 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/20 text-white font-bold text-sm transition">
-          Vào lớp ngay
-        </a>
+<section id="question-types" class="py-10">
+  <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+    <div class="lg:col-span-6 spatial-bento-card border-slate-200/90 shadow-md p-6 sm:p-7 flex flex-col">
+      <div class="flex items-center justify-between flex-wrap gap-2 mb-4">
+        <span class="px-3 py-1.5 rounded-lg border border-[#C9D8F2] bg-[#EFF6FF] text-xs font-bold text-[#0B4FD8]">GÓC ÔN LUYỆN</span>
+        <span class="text-xs font-mono text-slate-600" id="landing-quiz-counter">Câu 1/3 · Cấu trúc đề chuẩn</span>
+      </div>
+      <h2 class="font-display text-xl font-extrabold text-slate-900 mb-2">Làm thử câu hỏi trắc nghiệm</h2>
+      <p class="text-sm text-slate-600 mb-5">Chọn một đáp án để kiểm tra kết quả.</p>
+      <div class="p-4 sm:p-5 rounded-xl bg-slate-50 border border-slate-200 mb-4">
+        <p class="text-sm font-bold text-slate-900 mb-3.5" id="landing-quiz-question">Câu hỏi SQL: Mệnh đề nào dùng để lọc các bản ghi thỏa mãn điều kiện?</p>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-sm" id="landing-quiz-demo" role="group" aria-labelledby="landing-quiz-question">
+          <button type="button" aria-pressed="false" onclick="demoPick(this, false)" class="landing-answer p-3 rounded-lg bg-white border border-slate-300 text-left font-medium text-slate-800 cursor-pointer">A. ORDER BY</button>
+          <button type="button" aria-pressed="false" onclick="demoPick(this, true)" class="landing-answer p-3 rounded-lg bg-white border border-slate-300 text-left font-medium text-slate-800 cursor-pointer">B. WHERE</button>
+          <button type="button" aria-pressed="false" onclick="demoPick(this, false)" class="landing-answer p-3 rounded-lg bg-white border border-slate-300 text-left font-medium text-slate-800 cursor-pointer">C. SELECT</button>
+          <button type="button" aria-pressed="false" onclick="demoPick(this, false)" class="landing-answer p-3 rounded-lg bg-white border border-slate-300 text-left font-medium text-slate-800 cursor-pointer">D. GROUP BY</button>
+        </div>
+        <div id="landing-quiz-feedback" aria-live="polite" class="hidden mt-3 text-xs font-bold px-3.5 py-2.5 rounded-lg"></div>
+      </div>
+      <div class="mt-auto pt-3 flex items-center justify-between flex-wrap gap-3 border-t border-slate-200">
+        <button type="button" onclick="nextDemoQuestion()" class="min-h-[44px] px-3 rounded-lg bg-[#EFF6FF] border border-[#C9D8F2] text-xs font-bold text-[#0B4FD8] cursor-pointer">Câu hỏi khác</button>
+        <a href="{{ url_for('auth.login') }}" class="text-sm font-bold text-[#0B4FD8] hover:underline">Luyện đề đầy đủ →</a>
+      </div>
+    </div>
+
+    <div id="modes" class="lg:col-span-6 spatial-bento-card border-slate-200/90 shadow-md overflow-hidden flex flex-col">
+      <div class="grid grid-cols-2 border-b border-slate-200 bg-slate-50" role="tablist" aria-label="Hình thức học tập">
+        <button type="button" role="tab" id="tab-btn-free" aria-selected="true" tabindex="0" onclick="switchLearningMode('free')" class="min-h-[44px] px-4 text-sm font-bold text-[#0B4FD8] bg-white border-b-2 border-[#0B4FD8] cursor-pointer">Học sinh tự do</button>
+        <button type="button" role="tab" id="tab-btn-class" aria-selected="false" tabindex="-1" onclick="switchLearningMode('class')" class="min-h-[44px] px-4 text-sm font-bold text-slate-600 border-b-2 border-transparent cursor-pointer">Lớp học theo mã</button>
+      </div>
+      <div id="tab-panel-free" role="tabpanel" aria-labelledby="tab-btn-free" class="p-6 flex-1 flex flex-col">
+        <img src="{{ url_for('static', filename='img/posters/poster_f_web.jpg') }}" alt="Học tự do qua kho học liệu" loading="lazy" width="640" height="360" class="w-full h-36 object-cover block rounded-xl border border-slate-200 mb-4">
+        <h3 class="font-display text-xl font-extrabold text-slate-900 mb-2">Tự học qua kho tài liệu chung</h3>
+        <p class="text-sm text-slate-600 leading-6 mb-5">Xem bài giảng, tài liệu, video và luyện đề theo từng chủ đề.</p>
+        <div class="mt-auto"><a href="{{ url_for('auth.register') }}" class="clay-btn clay-btn-primary inline-flex items-center min-h-[44px] px-5 text-sm">Đăng ký học tự do →</a></div>
+      </div>
+      <div id="tab-panel-class" role="tabpanel" aria-labelledby="tab-btn-class" hidden class="hidden p-6 flex-1 flex-col">
+        <img src="{{ url_for('static', filename='img/posters/poster_a_os.jpg') }}" alt="Lớp học theo mã" loading="lazy" width="640" height="360" class="w-full h-36 object-cover block rounded-xl border border-slate-200 mb-4">
+        <h3 class="font-display text-xl font-extrabold text-slate-900 mb-2">Tham gia lớp học của giáo viên</h3>
+        <p class="text-sm text-slate-600 leading-6 mb-5">Nhập mã lớp <code class="font-mono text-[#0B4FD8] font-bold">TIN11-A1</code>, làm bài có PIN và nhận điểm sau khi nộp.</p>
+        <div class="mt-auto"><a href="{{ url_for('auth.login') }}" class="clay-btn clay-btn-primary inline-flex items-center min-h-[44px] px-5 text-sm">Đăng nhập vào lớp →</a></div>
       </div>
     </div>
   </div>
 </section>
+
+<section id="teacher-tools" class="py-8">
+  <div class="ds-banner ds-banner-dark rounded-2xl p-6 sm:p-10 relative">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+      <div class="lg:col-span-7">
+        <p class="text-xs font-bold uppercase tracking-wider text-[#0B4FD8]">Dành cho Giáo viên &amp; Quản trị</p>
+        <h2 class="font-display text-2xl sm:text-3xl font-extrabold text-slate-900 mt-2" style="color: #0F172A !important;">Quản lý lớp học và tổ chức kiểm tra trực tuyến</h2>
+        <p class="text-sm sm:text-base text-slate-600 leading-7 mt-4 max-w-2xl">Soạn bài giảng, nhập ngân hàng câu hỏi, tạo phòng thi có mã PIN và xuất bảng điểm ra Excel.</p>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mt-5">
+          <div class="p-4 rounded-xl bg-white border border-[#CBD8EA]"><div class="text-sm font-bold text-slate-900">Quản lý học liệu</div><div class="text-xs text-slate-600 mt-1">Bài giảng và tài liệu</div></div>
+          <div class="p-4 rounded-xl bg-white border border-[#CBD8EA]"><div class="text-sm font-bold text-slate-900">Tổ chức phòng thi</div><div class="text-xs text-slate-600 mt-1">PIN và đảo đề</div></div>
+          <div class="p-4 rounded-xl bg-white border border-[#CBD8EA]"><div class="text-sm font-bold text-slate-900">Thống kê &amp; Excel</div><div class="text-xs text-slate-600 mt-1">Chấm và xuất điểm</div></div>
+        </div>
+        <a href="{{ url_for('auth.login') }}" class="clay-btn clay-btn-primary inline-flex items-center min-h-[44px] px-5 mt-5 text-sm">Đăng nhập trang Giáo viên →</a>
+      </div>
+      <div class="lg:col-span-5">
+        <img src="{{ url_for('static', filename='img/posters/poster_f_database.jpg') }}" alt="Công cụ quản lý lớp học cho giáo viên" loading="lazy" width="640" height="400" class="w-full aspect-[16/10] object-cover block rounded-xl border border-[#CBD8EA]">
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+const LANDING_DEMO_QUESTIONS = [
+  { q: 'Câu hỏi SQL: Mệnh đề nào dùng để lọc các bản ghi thỏa mãn điều kiện?', options: ['A. ORDER BY','B. WHERE','C. SELECT','D. GROUP BY'], correct: 1, ok: 'Chính xác. Mệnh đề WHERE dùng để lọc bản ghi theo điều kiện.', bad: 'Chưa đúng. Hãy thử chọn đáp án B (WHERE).' },
+  { q: 'Câu hỏi HĐH: Hệ điều hành nào sau đây thuộc nhóm phần mềm nguồn mở?', options: ['A. Windows 11','B. macOS','C. Ubuntu Linux','D. iOS'], correct: 2, ok: 'Chính xác. Ubuntu Linux là hệ điều hành mã nguồn mở phổ biến.', bad: 'Chưa đúng. Hãy thử chọn đáp án C (Ubuntu Linux).' },
+  { q: 'Câu hỏi CSDL: Khóa chính có đặc điểm gì?', options: ['A. Cho phép trùng lặp và NULL','B. Xác định duy nhất mỗi bản ghi và không NULL','C. Chỉ dùng cho kiểu văn bản','D. Không thể liên kết khóa ngoài'], correct: 1, ok: 'Chính xác. Khóa chính xác định duy nhất từng bản ghi.', bad: 'Chưa đúng. Hãy thử chọn đáp án B.' }
+];
+let demoIdx = 0;
+
+function demoPick(btn, isCorrect) {
+  document.querySelectorAll('#landing-quiz-demo button').forEach((b) => {
+    b.className = 'landing-answer p-3 rounded-lg bg-white border border-slate-300 text-left font-medium text-slate-800 cursor-pointer';
+    b.setAttribute('aria-pressed', 'false');
+  });
+  btn.setAttribute('aria-pressed', 'true');
+  const item = LANDING_DEMO_QUESTIONS[demoIdx] || LANDING_DEMO_QUESTIONS[0];
+  const feedback = document.getElementById('landing-quiz-feedback');
+  feedback.classList.remove('hidden');
+  if (isCorrect) {
+    btn.classList.add('correct');
+    feedback.className = 'mt-3 text-xs font-bold px-3.5 py-2.5 rounded-lg bg-[#EFF6FF] text-[#093EB0] border border-[#BBD0F5]';
+    feedback.textContent = item.ok;
+  } else {
+    btn.classList.add('incorrect');
+    feedback.className = 'mt-3 text-xs font-bold px-3.5 py-2.5 rounded-lg bg-slate-100 text-slate-700 border border-slate-300';
+    feedback.textContent = item.bad;
+  }
+}
+
+function nextDemoQuestion() {
+  demoIdx = (demoIdx + 1) % LANDING_DEMO_QUESTIONS.length;
+  const item = LANDING_DEMO_QUESTIONS[demoIdx];
+  document.getElementById('landing-quiz-question').textContent = item.q;
+  document.getElementById('landing-quiz-counter').textContent = `Câu ${demoIdx + 1}/${LANDING_DEMO_QUESTIONS.length} · Cấu trúc đề chuẩn`;
+  const feedback = document.getElementById('landing-quiz-feedback');
+  feedback.classList.add('hidden');
+  const box = document.getElementById('landing-quiz-demo');
+  box.innerHTML = '';
+  item.options.forEach((opt, i) => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.setAttribute('aria-pressed', 'false');
+    b.className = 'landing-answer p-3 rounded-lg bg-white border border-slate-300 text-left font-medium text-slate-800 cursor-pointer';
+    b.textContent = opt;
+    b.onclick = () => demoPick(b, i === item.correct);
+    box.appendChild(b);
+  });
+}
+
+function switchLearningMode(mode, shouldFocusTab) {
+  const btnFree = document.getElementById('tab-btn-free');
+  const btnClass = document.getElementById('tab-btn-class');
+  const panelFree = document.getElementById('tab-panel-free');
+  const panelClass = document.getElementById('tab-panel-class');
+  const isFree = mode === 'free';
+  btnFree.setAttribute('aria-selected', isFree ? 'true' : 'false');
+  btnClass.setAttribute('aria-selected', isFree ? 'false' : 'true');
+  btnFree.tabIndex = isFree ? 0 : -1;
+  btnClass.tabIndex = isFree ? -1 : 0;
+  btnFree.className = isFree ? 'min-h-[44px] px-4 text-sm font-bold text-[#0B4FD8] bg-white border-b-2 border-[#0B4FD8] cursor-pointer' : 'min-h-[44px] px-4 text-sm font-bold text-slate-600 border-b-2 border-transparent cursor-pointer';
+  btnClass.className = !isFree ? 'min-h-[44px] px-4 text-sm font-bold text-[#0B4FD8] bg-white border-b-2 border-[#0B4FD8] cursor-pointer' : 'min-h-[44px] px-4 text-sm font-bold text-slate-600 border-b-2 border-transparent cursor-pointer';
+  panelFree.hidden = !isFree;
+  panelClass.hidden = isFree;
+  panelFree.classList.toggle('hidden', !isFree);
+  panelClass.classList.toggle('hidden', isFree);
+  panelFree.classList.toggle('flex', isFree);
+  panelClass.classList.toggle('flex', !isFree);
+  if (shouldFocusTab) (isFree ? btnFree : btnClass).focus();
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+  const tabs = [document.getElementById('tab-btn-free'), document.getElementById('tab-btn-class')].filter(Boolean);
+  tabs.forEach((tab, idx) => {
+    tab.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+        e.preventDefault();
+        const nextIdx = (idx + 1) % tabs.length;
+        switchLearningMode(nextIdx === 0 ? 'free' : 'class', true);
+      }
+    });
+  });
+});
+</script>
 {% endblock %}
 
 {% block extra_js %}
 <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js" defer></script>
-<script src="{{ url_for('static', filename='js/landing-3d.js') }}?v=4.0" defer></script>
+<script src="{{ url_for('static', filename='js/landing-3d.js') }}?v=4.2" defer></script>
 {% endblock %}

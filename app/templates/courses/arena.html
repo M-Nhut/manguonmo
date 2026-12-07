@@ -51,10 +51,10 @@
   .esports-mode-card {
     position: relative;
     text-align: left;
-    border-radius: 20px;
+    border-radius: 12px;
     overflow: hidden;
     background: #FFFFFF;
-    border: 1.5px solid #E2E8F0;
+    border: 1px solid #E2E8F0;
     box-shadow: var(--shadow-card);
     transition: transform 0.24s var(--ease-out-expo), border-color 0.2s ease, box-shadow 0.24s ease;
     cursor: pointer;
@@ -63,14 +63,14 @@
     min-width: 0;
   }
   .esports-mode-card:hover {
-    border-color: rgba(13, 148, 136, 0.72);
-    box-shadow: var(--shadow-hover);
+    border-color: #93B4F1;
+    box-shadow: var(--shadow-card);
   }
   .esports-mode-card.active {
-    border: 2px solid #0D9488;
+    border: 1px solid #0B4FD8;
     background-color: #FFFFFF;
-    background-image: linear-gradient(180deg, #FFFFFF 0%, #F0FDFA 100%);
-    box-shadow: 0 0 0 3px rgba(13, 148, 136, 0.18), var(--shadow-card);
+    background-image: none;
+    box-shadow: 0 0 0 2px #DBEAFE;
   }
   .esports-mode-thumb {
     position: relative;
@@ -102,8 +102,8 @@
     width: 100%;
     min-width: 0;
     background-color: #FFFFFF;
-    background-image: linear-gradient(180deg, #FFFFFF 0%, #F8FAFC 100%);
-    border: 1.5px solid rgba(13, 148, 136, 0.24);
+    background-image: none;
+    border: 1px solid #E2E8F0;
     color: var(--color-text-title);
     border-radius: 22px;
     box-shadow: var(--shadow-card);
@@ -131,9 +131,9 @@
   #arena-stage-root.is-in-match,
   #arena-stage-root.is-expanded {
     background: #F8FAFC !important;
-    border-color: rgba(13, 148, 136, 0.38) !important;
+    border-color: #CBD5E1 !important;
     color: #0F172A !important;
-    box-shadow: 0 22px 48px -18px rgba(15, 23, 42, 0.16);
+    box-shadow: var(--shadow-card);
   }
   .esports-stage-card.is-expanded {
     position: fixed !important;
@@ -144,7 +144,7 @@
     max-height: calc(100dvh - 20px) !important;
     margin: auto !important;
     background: #F8FAFC !important;
-    border: 2px solid rgba(13, 148, 136, 0.48) !important;
+    border: 1px solid #CBD5E1 !important;
     display: flex !important;
     flex-direction: column !important;
     overflow-y: auto !important;
@@ -177,7 +177,7 @@
   /* Post-Match Result Card keeps crisp Aero-Teal Studio contrast */
   #arena-result-screen:not(.hidden) {
     background-color: #FFFFFF;
-    background-image: linear-gradient(180deg, #FFFFFF 0%, #F8FAFC 100%);
+    background-image: none;
     color: #0F172A;
     flex: 1;
   }
@@ -418,7 +418,7 @@
     min-width: 32px;
     height: 32px;
     border-radius: 9px;
-    background: linear-gradient(135deg, #0D9488, #0B4FD8);
+    background: #0B4FD8;
     color: #FFFFFF;
     font-size: 14px;
     font-weight: 900;
@@ -501,7 +501,7 @@
   }
   .arena-lb-header {
     padding: 18px 18px 14px;
-    background: linear-gradient(135deg, #FFFFFF 0%, #F0FDFA 65%, #EFF6FF 100%);
+    background: #FFFFFF;
     border-bottom: 1px solid #E2E8F0;
   }
   .arena-podium {
@@ -510,7 +510,7 @@
     align-items: end;
     gap: 8px;
     padding: 20px 12px 14px;
-    background: linear-gradient(180deg, #F8FAFC 0%, #FFFFFF 100%);
+    background: #F8FAFC;
     border-bottom: 1px solid #E2E8F0;
   }
   .podium-col {
@@ -526,16 +526,16 @@
     overflow: hidden;
   }
   .podium-col.rank-1 {
-    background: linear-gradient(165deg, #FFFBEB 0%, #FFFFFF 65%, #EFF6FF 100%);
+    background: #FFFFFF;
     border-color: #F59E0B;
     box-shadow: 0 12px 24px -12px rgba(245, 158, 11, 0.28);
   }
   .podium-col.rank-2 {
-    background: linear-gradient(165deg, #F8FAFC 0%, #FFFFFF 65%, #EFF6FF 100%);
+    background: #FFFFFF;
     border-color: #94A3B8;
   }
   .podium-col.rank-3 {
-    background: linear-gradient(165deg, #FFF7ED 0%, #FFFFFF 65%, #F8FAFC 100%);
+    background: #FFFFFF;
     border-color: #D97706;
   }
   .podium-avatar {
@@ -876,11 +876,11 @@
       class="esports-mode-card pro-card-tilt group active" onclick="selectArenaMode('boss_rpg')">
       <div class="esports-mode-thumb poster-shine">
         <img src="{{ url_for('static', filename='img/arena/poster_boss_rpg.png') }}?v=9" alt="Thánh Địa Vượt Ải 2D — Hiệp Sĩ Diệt Boss" />
-        <span class="absolute top-2 left-2 px-2 py-0.5 rounded-md bg-rose-600/95 text-white text-[10px] font-extrabold uppercase shadow-sm">60FPS SKELETAL 2D</span>
+        <span class="absolute top-2 left-2 px-2 py-0.5 rounded-md bg-[#0B4FD8] text-white text-[10px] font-extrabold uppercase shadow-sm">Luyện tập trắc nghiệm</span>
       </div>
       <div class="esports-mode-body">
         <div class="font-display text-sm font-extrabold text-slate-900">Thánh Địa Vượt Ải 2D</div>
-        <div class="text-xs font-medium text-slate-600 mt-1 leading-relaxed">Hiệp Sĩ Diệt Boss: Chuyển động xương 60FPS, Né Hoàn Hảo [Shift], combo 3 đòn [J], giải câu hỏi mở Cổng &amp; phá Khiên Boss!</div>
+        <div class="text-xs font-medium text-slate-600 mt-1 leading-relaxed">Vượt chướng ngại vật và trả lời câu hỏi Tin học 11 để mở các chặng tiếp theo.</div>
       </div>
     </button>
 
@@ -986,7 +986,7 @@
           <div class="relative z-10 min-h-[220px] sm:min-h-[256px] flex flex-col justify-end p-5 text-left">
             <div class="flex flex-wrap items-center gap-2 mb-1.5">
               <span id="lobby-mode-badge" class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold uppercase bg-rose-600 text-white">
-                60FPS SKELETAL PLATFORMER • HỌC &amp; CHIẾN ĐẤU
+                LUYỆN TẬP TRẮC NGHIỆM • CHẾ ĐỘ VƯỢT ẢI
               </span>
               <span class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-amber-400/20 text-amber-200 border border-amber-300/40">
                 {{ weekly_campaign.short_title }}
@@ -996,7 +996,7 @@
               Thánh Địa Vượt Ải 2D — Thử Thách Tri Thức
             </h2>
             <p id="lobby-mode-desc" class="text-slate-100 text-xs sm:text-sm mt-1 leading-relaxed">
-              Chuyển động khớp xương 60FPS mượt mà, đánh combo 3 đòn [J], lướt né hoàn hảo [Shift], nhảy bật lò xo &amp; đáp đất giáng đòn [S]. Trả lời câu hỏi Tin học 11 hiển thị đầy đủ bên dưới để nạp Nội Năng, nhận giải thích tức thì, mở Cổng &amp; phá Khiên Boss!
+              Điều khiển nhân vật vượt chướng ngại vật và trả lời câu hỏi Tin học 11 để tiếp tục màn chơi.
             </p>
           </div>
         </div>
@@ -1015,7 +1015,7 @@
           </div>
           <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 min-w-0">
             <div class="text-[10px] font-extrabold uppercase text-[#B45309]">⚡ Chuyển Động &amp; Cơ Chế</div>
-            <div class="text-xs font-medium text-slate-600 mt-1 leading-relaxed">Xương khớp 60FPS chuẩn tốc độ mọi màn hình, Coyote-Time nhảy mượt, Lướt Né Hoàn Hảo &amp; Buff Tri Thức!</div>
+            <div class="text-xs font-medium text-slate-600 mt-1 leading-relaxed">Điều khiển nhân vật, vượt chướng ngại vật và trả lời câu hỏi trong mỗi màn chơi.</div>
           </div>
           <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 min-w-0">
             <div class="text-[10px] font-extrabold uppercase text-[#047857]">📘 Ôn Tập Thực Chiến</div>
@@ -1556,13 +1556,13 @@
           </div>
           <div class="min-w-0">
             <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-teal-50 border border-teal-200 text-[#0F766E] text-[10px] font-extrabold uppercase">
-              ✨ STUDIO CHUYỂN ĐỘNG KHỚP XƯƠNG 60 FPS REAL-TIME
+              Bộ hoạt ảnh nhân vật
             </div>
             <h3 id="preview-champ-title" class="font-display text-lg font-extrabold text-slate-900 mt-1">
               Kaelen — Phong Kiếm Sư
             </h3>
             <p class="text-xs text-slate-600 mt-0.5 leading-relaxed">
-              Chuyển động khớp xương ghép trực tiếp từ bộ PNG tách rời: nhịp thở <code class="font-mono text-[#B45309] font-bold">IDLE</code> êm dịu, <code class="font-mono text-[#0B4FD8] font-bold">WALK, RUN, JUMP, ATTACK, SKILL</code> mượt 60 FPS!
+              Hoạt ảnh nhân vật được ghép từ các hình PNG riêng cho từng trạng thái chuyển động.
             </p>
             <div class="flex flex-wrap items-center gap-1.5 mt-2.5">
               <button type="button" class="anim-state-btn active" onclick="setShopPreviewAnimRow(0, this)">0. IDLE</button>
@@ -2249,7 +2249,7 @@
       ctx.fillStyle = '#38BDF8';
       ctx.font = '800 10px Inter, sans-serif';
       ctx.textAlign = 'center';
-      ctx.fillText('60 FPS BONE RIG LIVE', W / 2, H - 6);
+      ctx.fillText('XEM TRƯỚC HOẠT ẢNH', W / 2, H - 6);
     }
     shopPreviewRaf = requestAnimationFrame(stepShopPreview);
   }
@@ -2309,7 +2309,7 @@
           <div class="h-32 rounded-xl bg-slate-900 border border-slate-800 flex items-center justify-center p-2 mb-2.5 relative cursor-pointer"
                onclick="previewHeroInStudio('${h.id}')">
             <img src="${ARENA_SPRITE_URLS[h.sprite]}?v=9" alt="${h.name}" class="h-28 w-28 object-contain" />
-            <span class="absolute top-2 left-2 px-2 py-0.5 rounded bg-teal-500/30 text-teal-200 text-[10px] font-black">▶ Xem 60FPS</span>
+            <span class="absolute top-2 left-2 px-2 py-0.5 rounded bg-[#0B4FD8] text-white text-[10px] font-black">▶ Xem trước trò chơi</span>
             <span class="absolute top-2 right-2 px-2 py-0.5 rounded bg-amber-400 text-slate-950 text-[10px] font-black">${h.skill2}</span>
           </div>
           <div class="font-display font-extrabold text-sm text-slate-900">${h.name}</div>
@@ -2511,9 +2511,9 @@
 
   const MODE_LOBBY_META = {
     boss_rpg: {
-      badge: '60FPS SKELETAL PLATFORMER • HỌC & CHIẾN ĐẤU',
+      badge: 'LUYỆN TẬP TRẮC NGHIỆM • CHẾ ĐỘ VƯỢT ẢI',
       title: 'Thánh Địa Vượt Ải 2D — Thử Thách Tri Thức',
-      desc: 'Chuyển động xương khớp 60FPS mượt mà, nhảy Coyote-Time, Đập Đất [S], Né Hoàn Hảo [Shift] & Combo 3 đòn [J]. Giải câu hỏi Tin học 11 ngay bên dưới để nạp Nội Năng, nhận giải thích, mở Cổng & phá Khiên Boss!',
+      desc: 'Điều khiển nhân vật vượt chướng ngại vật và trả lời câu hỏi Tin học 11 để tiếp tục màn chơi.',
       img: {{ url_for('static', filename='img/arena/poster_boss_rpg.png') | tojson }} + '?v=9'
     },
     space_shooter: {

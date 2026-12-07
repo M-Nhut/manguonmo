@@ -1,6 +1,6 @@
 /* ==========================================================================
    TIN HỌC 11 (ỨNG DỤNG) - THREE-LAYER DESIGN TOKENS
-   v4.0 UI/UX Pro Max — Aero-Teal Spatial Kinetic Studio
+   v5.0 Minimalism & Flat Educational UI
    Layer 1: Primitives -> Layer 2: Semantic -> Layer 3: Component
    ========================================================================== */
 
@@ -20,15 +20,15 @@
   --primitive-slate-900: #0F172A;
   --primitive-slate-950: #020617;
 
-  /* Education Teal (Primary Kinetic Accent) */
-  --primitive-teal-50: #F0FDFA;
-  --primitive-teal-100: #CCFBF1;
-  --primitive-teal-200: #99F6E4;
-  --primitive-teal-400: #2DD4BF;
-  --primitive-teal-500: #14B8A6;
-  --primitive-teal-600: #0D9488;
-  --primitive-teal-700: #0F766E;
-  --primitive-teal-900: #134E4A;
+  /* Brand aliases retained for components that still use legacy token names */
+  --primitive-teal-50: #EFF6FF;
+  --primitive-teal-100: #DBEAFE;
+  --primitive-teal-200: #BFDBFE;
+  --primitive-teal-400: #60A5FA;
+  --primitive-teal-500: #2563EB;
+  --primitive-teal-600: #0B4FD8;
+  --primitive-teal-700: #093EB0;
+  --primitive-teal-900: #062466;
 
   /* Academic Cobalt */
   --primitive-cobalt-50: #EFF6FF;
@@ -41,23 +41,23 @@
   --primitive-cobalt-800: #08328C;
   --primitive-cobalt-900: #062466;
 
-  --primitive-indigo-50: #EEF2FF;
-  --primitive-indigo-200: #C7D2FE;
-  --primitive-indigo-500: #6366F1;
-  --primitive-indigo-600: #4F46E5;
-  --primitive-indigo-700: #4338CA;
+  --primitive-indigo-50: #EFF6FF;
+  --primitive-indigo-200: #BFDBFE;
+  --primitive-indigo-500: #2563EB;
+  --primitive-indigo-600: #0B4FD8;
+  --primitive-indigo-700: #093EB0;
 
-  --primitive-violet-50: #F5F3FF;
-  --primitive-violet-200: #DDD6FE;
-  --primitive-violet-700: #6D28D9;
+  --primitive-violet-50: #EFF6FF;
+  --primitive-violet-200: #BFDBFE;
+  --primitive-violet-700: #093EB0;
 
   --primitive-coral-50: #FFF7ED;
   --primitive-coral-200: #FED7AA;
   --primitive-coral-700: #C2410C;
 
-  --primitive-sky-50: #F0F9FF;
-  --primitive-sky-200: #BAE6FD;
-  --primitive-sky-700: #0369A1;
+  --primitive-sky-50: #EFF6FF;
+  --primitive-sky-200: #BFDBFE;
+  --primitive-sky-700: #093EB0;
 
   --primitive-emerald-50: #ECFDF5;
   --primitive-emerald-200: #A7F3D0;
@@ -91,16 +91,16 @@
   --radius-full: 9999px;
 
   /* ---------------- LAYER 2: SEMANTIC TOKENS ---------------- */
-  --color-bg-canvas: #F2F8FA;
+  --color-bg-canvas: #F8FAFC;
   --color-bg-surface: var(--primitive-white);
-  --color-bg-subtle: #EBF3F6;
+  --color-bg-subtle: var(--primitive-slate-100);
   --color-bg-inset: var(--primitive-slate-50);
-  --color-bg-glass: rgba(255, 255, 255, 0.78);
-  --color-bg-glass-strong: rgba(255, 255, 255, 0.92);
-  --color-glass-highlight: rgba(255, 255, 255, 0.92);
+  --color-bg-glass: #FFFFFF;
+  --color-bg-glass-strong: #FFFFFF;
+  --color-glass-highlight: #FFFFFF;
 
   --color-text-title: var(--primitive-slate-900);
-  --color-text-body: var(--primitive-slate-700);
+  --color-text-body: var(--primitive-slate-600);
   --color-text-muted: var(--primitive-slate-600);
   --color-text-placeholder: var(--primitive-slate-500);
 
@@ -110,18 +110,18 @@
   --color-primary-soft: var(--primitive-cobalt-50);
   --color-primary-border: var(--primitive-cobalt-200);
 
-  --color-teal: var(--primitive-teal-600);
-  --color-teal-dark: var(--primitive-teal-700);
-  --color-teal-soft: var(--primitive-teal-50);
-  --color-teal-border: var(--primitive-teal-200);
+  --color-teal: var(--color-primary);
+  --color-teal-dark: var(--color-primary-hover);
+  --color-teal-soft: var(--color-primary-soft);
+  --color-teal-border: var(--color-primary-border);
 
-  --color-secondary: var(--primitive-indigo-700);
-  --color-secondary-soft: var(--primitive-indigo-50);
-  --color-secondary-border: var(--primitive-indigo-200);
+  --color-secondary: var(--color-primary);
+  --color-secondary-soft: var(--color-primary-soft);
+  --color-secondary-border: var(--color-primary-border);
 
-  --color-accent: var(--primitive-amber-600);
-  --color-accent-soft: var(--primitive-amber-50);
-  --color-accent-border: var(--primitive-amber-200);
+  --color-accent: var(--color-primary);
+  --color-accent-soft: var(--color-primary-soft);
+  --color-accent-border: var(--color-primary-border);
 
   --color-success: var(--primitive-emerald-700);
   --color-success-soft: var(--primitive-emerald-50);
@@ -136,10 +136,10 @@
   --color-danger-soft: var(--primitive-rose-50);
   --color-danger-border: var(--primitive-rose-200);
 
-  --color-border-subtle: rgba(203, 213, 225, 0.72);
+  --color-border-subtle: var(--primitive-slate-200);
   --color-border-strong: var(--primitive-slate-300);
   --color-border-control: var(--primitive-slate-500);
-  --color-focus-ring: var(--primitive-teal-600);
+  --color-focus-ring: var(--color-primary);
 
   /* Document Format Tokens */
   --doc-pptx: var(--primitive-amber-800);
@@ -155,19 +155,19 @@
   --doc-pdf-border: var(--primitive-rose-200);
 
   /* ---------------- LAYER 3: COMPONENT & SPATIAL TOKENS ---------------- */
-  --shadow-xs: 0 1px 2px rgba(15, 23, 42, 0.04), inset 0 1px 0 rgba(255, 255, 255, 0.9);
-  --shadow-card: 0 10px 28px -10px rgba(15, 23, 42, 0.08), 0 2px 6px -2px rgba(15, 23, 42, 0.04), inset 0 1px 0 rgba(255, 255, 255, 0.95);
-  --shadow-hover: 0 26px 54px -16px rgba(13, 148, 136, 0.24), 0 10px 22px -8px rgba(11, 79, 216, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.98);
-  --shadow-spatial-3d: 0 36px 80px -20px rgba(15, 23, 42, 0.24), 0 14px 32px -12px rgba(13, 148, 136, 0.22);
-  --shadow-primary: 0 10px 26px -6px rgba(11, 79, 216, 0.48), inset 0 1px 0 rgba(255, 255, 255, 0.28);
-  --shadow-modal: 0 36px 76px -18px rgba(15, 23, 42, 0.36), 0 10px 24px rgba(15, 23, 42, 0.1);
+  --shadow-xs: 0 1px 2px rgba(15, 23, 42, 0.05);
+  --shadow-card: 0 1px 3px rgba(15, 23, 42, 0.07);
+  --shadow-hover: 0 3px 8px rgba(15, 23, 42, 0.09);
+  --shadow-spatial-3d: 0 4px 12px rgba(15, 23, 42, 0.1);
+  --shadow-primary: 0 1px 3px rgba(15, 23, 42, 0.12);
+  --shadow-modal: 0 8px 24px rgba(15, 23, 42, 0.14);
 
-  /* Modern Aero-Teal + Cobalt Spatial Brand Gradients */
-  --gradient-brand: linear-gradient(135deg, #0D9488 0%, #0B4FD8 65%, #4338CA 100%);
-  --gradient-brand-hover: linear-gradient(135deg, #0F766E 0%, #093EB0 65%, #3730A3 100%);
-  --gradient-hero-text: linear-gradient(115deg, #0D9488 0%, #0B4FD8 48%, #4F46E5 100%);
-  --gradient-progress: linear-gradient(90deg, #0D9488 0%, #0B4FD8 55%, #F59E0B 100%);
-  --gradient-prism-border: linear-gradient(135deg, rgba(13, 148, 136, 0.42), rgba(11, 79, 216, 0.34), rgba(217, 119, 6, 0.28));
+  /* Solid brand values retained for legacy selectors */
+  --gradient-brand: #0B4FD8;
+  --gradient-brand-hover: #093EB0;
+  --gradient-hero-text: #0B4FD8;
+  --gradient-progress: #0B4FD8;
+  --gradient-prism-border: #CBD5E1;
 
   --sidebar-width: 268px;
   --topbar-height: 66px;
