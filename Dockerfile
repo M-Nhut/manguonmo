@@ -21,5 +21,5 @@ ENV PYTHONUNBUFFERED=1
 
 EXPOSE 5050
 
-# Initialize DB and start server with Gunicorn
-CMD ["sh", "-c", "python seed.py && gunicorn -w 2 -b 0.0.0.0:5050 'app:create_app()'"]
+# Initialize DB and start server with Gunicorn (uses Render's injected $PORT)
+CMD ["sh", "-c", "python seed.py && gunicorn --workers 2 --threads 4 --timeout 120 --bind 0.0.0.0:${PORT:-5050} 'app:create_app()'"]
