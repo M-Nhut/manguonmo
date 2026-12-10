@@ -3007,6 +3007,96 @@ def exam_builder():
     )
 
 
+def _collect_lesson_context_for_exam_builder(payload, user):
+    """Fetch real Lesson records from SQLite matching selected topics/lessons (+ teacher's classroom lessons)."""
+    import re
+    pub_hub = ensure_public_hub()
+
+    selected_topics = {
+        int(x) for x in (payload.get('selected_topics') or []) if str(x).isdigit()
+    }
+    selected_lessons = {
+        int(x) for x in (payload.get('selected_lessons') or []) if str(x).isdigit()
+    }
+    classroom_id = payload.get('classroom_id')
+    try:
+        classroom_id = int(classroom_id) if classroom_id not in (None, '', '0', 0) else None
+    except (TypeError, ValueError):
+        classroom_id = None
+
+    # Candidate classrooms: teacher's own classes (prioritized) + public hub (fallback/base)
+    teacher_class_ids = [
+        c.id for c in Classroom.query.filter_by(teacher_id=user.id).all()
+    ]
+    if classroom_id and classroom_id in teacher_class_ids:
+        prioritized_class_ids = [classroom_id] + [cid for cid in teacher_class_ids if cid != classroom_id]
+    else:
+        prioritized_class_ids = list(teacher_class_ids)
+    if pub_hub and pub_hub.id not in prioritized_class_ids:
+        prioritized_class_ids.append(pub_hub.id)
+
+    if not prioritized_class_ids:
+        return []
+
+    rows = (
+        db.session.query(Lesson, Course)
+        .join(Course, Lesson.course_id == Course.id)
+        .filter(Course.classroom_id.in_(prioritized_class_ids))
+        .order_by(Course.id.asc(), Lesson.order_index.asc(), Lesson.id.asc())
+        .all()
+    )
+
+    class_rank = {cid: idx for idx, cid in enumerate(prioritized_class_ids)}
+
+    def _extract_num(pattern, text, fallback=0):
+        m = re.search(pattern, str(text or ''), flags=re.IGNORECASE)
+        return int(m.group(1)) if m else fallback
+
+    matched = []
+    seen_keys = {}
+    for lesson, course in rows:
+        t_num = _extract_num(r'Chủ\s*đề\s*(\d+)', course.title, 0)
+        l_num = _extract_num(r'Bài\s*(\d+)', lesson.title, lesson.order_index or 0)
+        is_teacher_custom = (pub_hub is None or course.classroom_id != pub_hub.id)
+
+        include = False
+        if selected_lessons:
+            if l_num in selected_lessons:
+                include = True
+            elif is_teacher_custom and classroom_id and course.classroom_id == classroom_id:
+                include = True
+        elif selected_topics:
+            if t_num in selected_topics:
+                include = True
+            elif is_teacher_custom and (classroom_id is None or course.classroom_id == classroom_id):
+                include = True
+        else:
+            include = True
+
+        if not include:
+            continue
+
+        dedup_key = ('lnum', l_num) if l_num > 0 and not is_teacher_custom else ('id', lesson.id)
+        rank = class_rank.get(course.classroom_id, 999)
+        prev = seen_keys.get(dedup_key)
+        if prev is not None and prev[0] <= rank:
+            continue
+
+        item = {
+            'id': lesson.id,
+            'topic_num': t_num,
+            'lesson_num': l_num,
+            'course_title': course.title,
+            'title': lesson.title,
+            'content': lesson.content or '',
+        }
+        seen_keys[dedup_key] = (rank, item)
+
+    matched = [pair[1] for pair in seen_keys.values()]
+    matched.sort(key=lambda x: (x['topic_num'] or 99, x['lesson_num'] or 999, x['id']))
+    return matched
+
+
 @main_bp.route('/api/teacher/exam-builder/generate', methods=['POST'])
 @login_required
 @teacher_required
@@ -3021,12 +3111,14 @@ def api_exam_builder_generate():
             .limit(80)
             .all()
         )
+    lesson_context_items = _collect_lesson_context_for_exam_builder(payload, current_user)
     spec = generate_bgd_exam(
         payload,
         db_questions=db_questions,
         gemini_api_key=current_app.config.get('GEMINI_API_KEY', ''),
         gemini_model=current_app.config.get('GEMINI_MODEL', 'gemini-3.5-flash'),
         gemini_fallback=current_app.config.get('GEMINI_FALLBACK_MODEL', 'gemini-2.5-flash'),
+        lesson_context_items=lesson_context_items,
     )
     return jsonify({'success': True, 'spec': spec})
 
@@ -3060,7 +3152,14 @@ def api_exam_builder_export_docx():
     if payload.get('part1') is not None or payload.get('part2') is not None or payload.get('part3') is not None:
         spec = payload
     else:
-        spec = generate_bgd_exam(payload)
+        lesson_context_items = _collect_lesson_context_for_exam_builder(payload, current_user)
+        spec = generate_bgd_exam(
+            payload,
+            gemini_api_key=current_app.config.get('GEMINI_API_KEY', ''),
+            gemini_model=current_app.config.get('GEMINI_MODEL', 'gemini-3.5-flash'),
+            gemini_fallback=current_app.config.get('GEMINI_FALLBACK_MODEL', 'gemini-2.5-flash'),
+            lesson_context_items=lesson_context_items,
+        )
 
     buf = build_bgd_docx(spec)
     code = secure_filename(str(spec.get('exam_code') or '101')) or '101'

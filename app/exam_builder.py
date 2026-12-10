@@ -602,13 +602,69 @@ def _call_gemini_exam_json(api_key, model_name, system_prompt, user_prompt):
     return _extract_json_block(text_out)
 
 
+def _clean_lesson_text(raw_text):
+    """Strip HTML tags and normalize whitespace while preserving headings, bullets, and SQL snippets."""
+    txt = str(raw_text or '')
+    if not txt.strip():
+        return ''
+    txt = re.sub(r'<br\s*/?>', '\n', txt, flags=re.IGNORECASE)
+    txt = re.sub(r'</(p|div|li|h[1-6]|tr)>', '\n', txt, flags=re.IGNORECASE)
+    txt = re.sub(r'<[^>]+>', ' ', txt)
+    txt = re.sub(r'[ \t]+', ' ', txt)
+    txt = re.sub(r'\n{3,}', '\n\n', txt)
+    return txt.strip()
+
+
+def _build_lesson_grounding_prompt(lesson_context_items, max_total_chars=18000):
+    """Build a bounded RAG grounding block from real DB Lesson records + concise source metadata."""
+    items = [item for item in (lesson_context_items or []) if isinstance(item, dict) and (item.get('title') or item.get('content'))]
+    if not items:
+        return '', []
+
+    per_lesson_limit = max(450, min(2400, max_total_chars // max(1, len(items))))
+    blocks = []
+    sources_meta = []
+    used_chars = 0
+
+    for item in items:
+        title = str(item.get('title') or '').strip()
+        course_title = str(item.get('course_title') or '').strip()
+        cleaned = _clean_lesson_text(item.get('content') or '')
+        if not title and not cleaned:
+            continue
+
+        snippet = cleaned[:per_lesson_limit]
+        if len(cleaned) > per_lesson_limit:
+            snippet = snippet.rsplit(' ', 1)[0] + '...'
+
+        header = f"### [Chủ đề {item.get('topic_num', 0)} | Bài {item.get('lesson_num', 0)}] {title}"
+        if course_title:
+            header += f" ({course_title})"
+        block = f"{header}\n{snippet}" if snippet else header
+
+        if used_chars + len(block) > max_total_chars and blocks:
+            break
+        blocks.append(block)
+        used_chars += len(block)
+        sources_meta.append({
+            'id': item.get('id'),
+            'topic_num': int(item.get('topic_num') or 0),
+            'lesson_num': int(item.get('lesson_num') or 0),
+            'title': title,
+            'course_title': course_title,
+        })
+
+    return '\n\n'.join(blocks), sources_meta
+
+
 def _generate_questions_with_ai(
     api_key, primary_model, fallback_model,
     selected_topics, selected_lessons,
     part1_count, part2_count, part3_count,
-    difficulty_weights, exam_header_title, ai_prompt
+    difficulty_weights, exam_header_title, ai_prompt,
+    lesson_context_items=None,
 ):
-    """Generate fresh syllabus-grounded BGD questions via Gemini JSON API."""
+    """Generate fresh syllabus-grounded BGD questions via Gemini JSON API using real DB Lesson content."""
     # Build grounded curriculum context for selected topics/lessons
     lesson_set = set(selected_lessons or [])
     topic_set = set(selected_topics or [1, 2, 3, 4, 5, 6, 7])
@@ -625,6 +681,8 @@ def _generate_questions_with_ai(
             t_lessons = [f"Bài {l_num}: {l_title}" for l_num, l_title, _pg, _c in topic['lessons']]
         scope_lines.append(f"- Chủ đề {topic['topic_num']} ({topic['title']}): " + '; '.join(t_lessons))
 
+    lesson_grounding_text, _sources_meta = _build_lesson_grounding_prompt(lesson_context_items)
+
     p1_q = _compute_level_quotas(part1_count, difficulty_weights)
     p2_q = _compute_level_quotas(part2_count, difficulty_weights)
     p3_q = _compute_level_quotas(part3_count, difficulty_weights)
@@ -632,13 +690,26 @@ def _generate_questions_with_ai(
     system_prompt = (
         "Bạn là chuyên gia ra đề kiểm tra môn Tin học lớp 11 (SGK Kết nối tri thức, Chương trình GDPT 2018 - Định hướng Tin học ứng dụng) "
         "của Bộ Giáo dục và Đào tạo Việt Nam. "
-        "Hãy soạn đề thi chính xác khoa học, ngôn ngữ tiếng Việt chuẩn mực, bám sát phạm vi bài học và phân bổ mức độ nhận thức NB/TH/VD/VDC. "
+        "Hãy soạn đề thi chính xác khoa học, ngôn ngữ tiếng Việt chuẩn mực, phân bổ đúng mức độ nhận thức NB/TH/VD/VDC. "
+        "Khi được cung cấp TÀI LIỆU BÀI HỌC THỰC TẾ từ hệ thống, BẮT BUỘC ưu tiên khai thác trực tiếp kiến thức, khái niệm, ví dụ và câu lệnh từ chính tài liệu bài học đó. "
         "CHỈ trả về một đối tượng JSON hợp lệ theo đúng schema được yêu cầu."
     )
 
+    grounding_section = ""
+    if lesson_grounding_text:
+        grounding_section = f"""
+
+TÀI LIỆU BÀI HỌC THỰC TẾ TRÊN HỆ THỐNG (NGUỒN DỮ LIỆU CHÍNH ĐỂ RA ĐỀ):
+{lesson_grounding_text}
+
+QUY TẮC BẮT BUỘC KHI RA ĐỀ TỪ TÀI LIỆU BÀI HỌC:
+- Mọi câu hỏi, phương án đúng, ngữ liệu Đúng/Sai và hướng dẫn chấm tự luận PHẢI bám sát nội dung trong phần TÀI LIỆU BÀI HỌC THỰC TẾ ở trên.
+- Ưu tiên khai thác trực tiếp các khái niệm, ví dụ, bảng dữ liệu, câu lệnh SQL hoặc tình huống có trong bài học đã cung cấp.
+- Ghi đúng `topic_num` và `lesson_num` tương ứng với bài học nguồn."""
+
     user_prompt = f"""Soạn bộ câu hỏi cho: {exam_header_title} — Môn Tin học 11.
 Phạm vi kiến thức:
-{chr(10).join(scope_lines)}
+{chr(10).join(scope_lines)}{grounding_section}
 
 Số lượng và phân bổ mức độ yêu cầu:
 - part1 (Trắc nghiệm 4 phương án A/B/C/D): {part1_count} câu (NB: {p1_q['NB']}, TH: {p1_q['TH']}, VD: {p1_q['VD']}, VDC: {p1_q['VDC']}).
@@ -797,7 +868,14 @@ def swap_single_question(part_name, selected_topics, selected_lessons, target_le
     return q
 
 
-def generate_bgd_exam(payload, db_questions=None, gemini_api_key='', gemini_model='gemini-3.5-flash', gemini_fallback='gemini-2.5-flash'):
+def generate_bgd_exam(
+    payload,
+    db_questions=None,
+    gemini_api_key='',
+    gemini_model='gemini-3.5-flash',
+    gemini_fallback='gemini-2.5-flash',
+    lesson_context_items=None,
+):
     """
     Generate a structured BGD exam specification using either:
       - generation_mode == 'bank': random draw from Question Bank weighted by NB/TH/VD/VDC levels
@@ -856,6 +934,7 @@ def generate_bgd_exam(payload, db_questions=None, gemini_api_key='', gemini_mode
     ai_source = 'bank'
     ai_notice = ''
     part1, part2, part3 = [], [], []
+    _grounding_preview, lesson_sources = _build_lesson_grounding_prompt(lesson_context_items)
 
     if generation_mode == 'ai':
         if (gemini_api_key or '').strip():
@@ -872,6 +951,7 @@ def generate_bgd_exam(payload, db_questions=None, gemini_api_key='', gemini_mode
                     difficulty_weights=difficulty_weights,
                     exam_header_title=exam_header_title,
                     ai_prompt=payload.get('ai_prompt') or '',
+                    lesson_context_items=lesson_context_items,
                 )
                 part1, part2, part3 = ai_p1, ai_p2, ai_p3
                 ai_source = 'ai'
@@ -883,7 +963,10 @@ def generate_bgd_exam(payload, db_questions=None, gemini_api_key='', gemini_mode
                     part2.extend(_pick_by_difficulty(tf_pool, part2_count - len(part2), selected_lessons, selected_topics, difficulty_weights))
                 if len(part3) < part3_count:
                     part3.extend(_pick_by_difficulty(essay_pool, part3_count - len(part3), selected_lessons, selected_topics, difficulty_weights))
-                ai_notice = 'Đề thi mới đã được AI biên soạn theo đúng ma trận Chủ đề & mức độ đã chọn.'
+                if lesson_sources:
+                    ai_notice = f'AI đã biên soạn đề trực tiếp từ nội dung của {len(lesson_sources)} bài học trong hệ thống theo đúng ma trận mức độ.'
+                else:
+                    ai_notice = 'Đề thi mới đã được AI biên soạn theo đúng ma trận Chủ đề & mức độ đã chọn.'
             except Exception as exc:
                 ai_source = 'bank_fallback'
                 ai_notice = f'Không thể gọi AI lúc này ({str(exc)[:90]}). Hệ thống đã tự động bốc đề từ Ngân hàng câu hỏi theo đúng mức độ.'
@@ -928,6 +1011,8 @@ def generate_bgd_exam(payload, db_questions=None, gemini_api_key='', gemini_mode
         'generation_mode': generation_mode,
         'source': ai_source,
         'notice': ai_notice,
+        'lesson_sources': lesson_sources,
+        'grounded_lessons_count': len(lesson_sources),
         'difficulty_weights': difficulty_weights,
         'part1_pts': part1_pts,
         'part2_pts': part2_pts,

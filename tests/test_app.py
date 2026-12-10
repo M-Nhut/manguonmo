@@ -1047,6 +1047,60 @@ def test_exam_builder_difficulty_weights_swap_and_ai_mode(client, monkeypatch):
     full_text = '\n'.join(p.text for p in doc.paragraphs)
     assert 'Câu hỏi AI mới' in full_text
     assert 'Bảng Ma Trận Phân Bố Câu Hỏi' in full_text
+    assert spec_ai['grounded_lessons_count'] > 0
+    assert len(spec_ai['lesson_sources']) == spec_ai['grounded_lessons_count']
+
+
+def test_ai_exam_builder_grounds_from_db_lessons(client, monkeypatch):
+    """AI Exam Builder must automatically read real Lesson.content from SQLite into the Gemini prompt."""
+    import app.exam_builder as eb
+    from app.routes import ensure_public_hub
+
+    ensure_public_hub()
+    # Edit a real Topic 1 Lesson in DB with a unique custom knowledge snippet
+    lesson_1 = Lesson.query.filter(Lesson.title.ilike('%Bài 1%')).first()
+    assert lesson_1 is not None
+    unique_marker = 'KIEN_THUC_TU_CHINH_SUA_HDH_LINUX_2026'
+    lesson_1.content = (lesson_1.content or '') + f'\n## Ghi chú giáo viên\n- {unique_marker}'
+    db.session.commit()
+
+    captured = {}
+
+    def spy_ai_call(api_key, model_name, system_prompt, user_prompt):
+        captured['system_prompt'] = system_prompt
+        captured['user_prompt'] = user_prompt
+        return {
+            'part1': [{
+                'topic_num': 1, 'lesson_num': 1, 'level': 'NB',
+                'content': 'Câu hỏi bám sát bài học 1?',
+                'option_a': 'A1', 'option_b': 'B1', 'option_c': 'C1', 'option_d': 'D1',
+                'correct_option': 'A',
+            }],
+            'part2': [],
+            'part3': [],
+        }
+
+    monkeypatch.setattr(eb, '_call_gemini_exam_json', spy_ai_call)
+    client.application.config['GEMINI_API_KEY'] = 'test-key'
+
+    client.post('/auth/login', data={'login_input': 'test_teacher', 'password': 'pass123'})
+    resp = client.post('/api/teacher/exam-builder/generate', json={
+        'generation_mode': 'ai',
+        'selected_topics': [1],
+        'selected_lessons': [1],
+        'difficulty_weights': {'NB': 100, 'TH': 0, 'VD': 0, 'VDC': 0},
+        'part1_count': 1, 'part1_pts': 10.0,
+        'part2_count': 0, 'part2_pts': 0.0,
+        'part3_count': 0, 'part3_pts': 0.0,
+    })
+    assert resp.status_code == 200
+    spec = resp.get_json()['spec']
+    assert spec['source'] == 'ai'
+    assert spec['grounded_lessons_count'] >= 1
+    assert any('Bài 1' in s['title'] for s in spec['lesson_sources'])
+    assert 'TÀI LIỆU BÀI HỌC THỰC TẾ TRÊN HỆ THỐNG' in captured['user_prompt']
+    assert unique_marker in captured['user_prompt']
+
 
 
 

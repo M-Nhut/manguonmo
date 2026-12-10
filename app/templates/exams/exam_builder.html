@@ -180,8 +180,8 @@
                   class="clay-textarea text-sm"
                   rows="2"
                   placeholder="VD: Tăng cường câu hỏi thực tế về truy vấn SQL 2 bảng quản lý thư viện và tình huống an toàn mạng học đường..."></textarea>
-        <p class="text-[11px] text-slate-600">
-          AI sẽ bám sát đúng Kỳ thi, Chủ đề/Bài học, Số câu từng phần và Tỉ lệ mức độ bạn cấu hình bên dưới để biên soạn câu hỏi mới.
+        <p class="text-xs text-indigo-700 font-medium">
+          AI tự động đọc trực tiếp nội dung các bài học đã chọn trong hệ thống để biên soạn câu hỏi, đáp án và hướng dẫn chấm theo đúng ma trận.
         </p>
       </div>
 
@@ -509,8 +509,10 @@ function toggleAllTopics(checked) {
 function collectPayload() {
   const selectedTopics = Array.from(document.querySelectorAll('.eb-topic-cb:checked')).map(cb => parseInt(cb.value));
   const selectedLessons = Array.from(document.querySelectorAll('.eb-lesson-cb:checked')).map(cb => parseInt(cb.value));
+  const pubClassEl = document.getElementById('pub-class-id');
   return {
     generation_mode: currentMode,
+    classroom_id: pubClassEl ? (parseInt(pubClassEl.value) || null) : null,
     ai_prompt: (document.getElementById('eb-ai-prompt')?.value || '').trim(),
     difficulty_weights: {
       NB: parseInt(document.getElementById('eb-w-nb').value) || 0,
@@ -593,7 +595,8 @@ function renderA4Preview(spec) {
 
   if (srcBadge) {
     if (spec.source === 'ai') {
-      srcBadge.textContent = 'AI Biên Soạn Mới';
+      const cnt = Number(spec.grounded_lessons_count || 0);
+      srcBadge.textContent = cnt > 0 ? `AI từ ${cnt} bài học` : 'AI Biên Soạn Mới';
       srcBadge.className = 'px-2.5 py-0.5 rounded-md bg-indigo-50 text-indigo-800 border border-indigo-200 font-extrabold';
     } else {
       srcBadge.textContent = 'Ngân Hàng Theo Mức Độ';
@@ -602,12 +605,21 @@ function renderA4Preview(spec) {
   }
 
   if (notice) {
+    const sources = Array.isArray(spec.lesson_sources) ? spec.lesson_sources : [];
     if (spec.notice) {
       notice.classList.remove('hidden');
       notice.className = spec.source === 'ai'
-        ? 'p-3.5 rounded-xl border border-indigo-200 bg-indigo-50/70 text-indigo-900 text-xs font-semibold'
-        : 'p-3.5 rounded-xl border border-amber-200 bg-amber-50/80 text-amber-900 text-xs font-semibold';
-      notice.textContent = spec.notice;
+        ? 'p-3.5 rounded-xl border border-indigo-200 bg-indigo-50/70 text-indigo-900 text-xs font-semibold space-y-2'
+        : 'p-3.5 rounded-xl border border-amber-200 bg-amber-50/80 text-amber-900 text-xs font-semibold space-y-2';
+      let html = `<div>${escapeHtml(spec.notice)}</div>`;
+      if (sources.length > 0 && spec.generation_mode === 'ai') {
+        const previewItems = sources.slice(0, 6).map(s =>
+          `<span class="inline-block px-2 py-0.5 rounded-md bg-white/90 border border-indigo-200 text-indigo-800 font-semibold">${escapeHtml(s.title)}</span>`
+        ).join(' ');
+        const more = sources.length > 6 ? `<span class="inline-block px-2 py-0.5 rounded-md bg-indigo-100 text-indigo-900 font-bold">+${sources.length - 6} bài khác</span>` : '';
+        html += `<div class="flex flex-wrap gap-1.5 pt-0.5">${previewItems} ${more}</div>`;
+      }
+      notice.innerHTML = html;
     } else {
       notice.classList.add('hidden');
     }
